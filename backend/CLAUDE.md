@@ -86,7 +86,17 @@ Ví dụ "người học publish một phiên bản đề":
 - ✅ Test chạy trên MySQL `ielts_prep_test`; cấu hình DB và `APP_KEY` riêng cho test nằm trong `phpunit.xml`, không cần `.env`.
 - ✅ Testsuite: `Domain` (`tests/Domain`) và `App` (`tests/App`).
 - Output của `php artisan test` và `pint` ở dạng JSON gọn (package dev `laravel/pao` có sẵn trong skeleton).
-- ⏳ Hỗ trợ Laravel 13 của Sanctum, Fortify, Larastan, Deptrac, `spatie/laravel-data`, `spatie/laravel-model-states`, `spatie/typescript-transformer` → M0-03.
+- Package (M0-03, `composer require --dry-run`, cài chung không xung đột):
+
+  | Package | Bản | Kết luận | Cài ở |
+  | --- | --- | --- | --- |
+  | `laravel/sanctum` | 4.3.3 | Dùng | M0-06 |
+  | `laravel/fortify` | 1.41.0 | Dùng (kéo theo `laravel/passkeys`, thư viện QR cho 2FA) | M0-06 |
+  | `larastan/larastan` (dev) | 3.13.0 (PHPStan 2.3.1) | Dùng | M0-04 |
+  | `deptrac/deptrac` (dev) | 4.7.2 | Dùng | M0-04 |
+  | `spatie/laravel-data` | 4.23.0 | Dùng | M0-05 |
+  | `spatie/laravel-typescript-transformer` | 3.3.0 | Dùng | M0-07 / M1-08 |
+  | `spatie/laravel-model-states` | 2.13+ cần PHP 8.4 | **Không dùng** → tự viết (ADR-0015) | — |
 
 ## Hook đang bật
 

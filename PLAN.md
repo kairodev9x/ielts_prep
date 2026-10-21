@@ -17,12 +17,12 @@ Mục tiêu: repo chạy được, CI bắt được vi phạm kiến trúc **tr
   Xong khi: `docker compose up -d` lên, kết nối được từ host.
 - [x] **M0-02 Scaffold Laravel 13** trong `backend/` (thư mục đã có `CLAUDE.md` → tạo project ở thư mục tạm rồi chuyển vào, giữ nguyên `CLAUDE.md`). Dời app path sang `src/App`, PSR-4 `App\`, `Domain\`, `Support\`. Cấu hình MySQL, queue `database`. Cập nhật mục Lệnh và "Laravel 13 — cần kiểm chứng" trong `backend/CLAUDE.md`.
   Xong khi: `php artisan about` chạy, route `/api/health` trả 200, test mặc định xanh.
-- [ ] **M0-03 Kiểm tra package.** Thử cài Sanctum, Fortify, Larastan, Deptrac, `spatie/laravel-data`, `spatie/laravel-model-states`, `spatie/typescript-transformer` trên Laravel 13.
+- [x] **M0-03 Kiểm tra package.** Thử cài Sanctum, Fortify, Larastan, Deptrac, `spatie/laravel-data`, `spatie/laravel-model-states`, `spatie/typescript-transformer` trên Laravel 13.
   Xong khi: mỗi package có kết luận "dùng" hoặc "tự viết"; ADR liên quan (0008, 0010, 0013) được cập nhật nếu kết luận khác dự kiến.
 - [ ] **M0-04 Hàng rào chất lượng.** Pint, Larastan level max, Deptrac với layer theo `ARCHITECTURE.md` §10 (domain còn rỗng, chỉ thư mục + class placeholder trong Shared). `scripts/check.sh` chạy toàn bộ kiểm tra backend + frontend (bỏ qua phần chưa scaffold).
   Xong khi: `scripts/check.sh` xanh; thêm thử một import vi phạm thì Deptrac báo đỏ và hook báo lại (rồi xoá).
-- [ ] **M0-05 Shared kernel.** `QuestionType`, `Module`, `Skill`, value object `Band`, base `DomainException`, base State/DTO nếu M0-03 kết luận tự viết.
-  Xong khi: unit test cho `Band` (biên 0, 9, bước 0.5, giá trị sai).
+- [ ] **M0-05 Shared kernel.** Cài `spatie/laravel-data`. `QuestionType`, `Module`, `Skill`, value object `Band`, base `DomainException`, State machine tự viết + `StateCast` (ADR-0015).
+  Xong khi: unit test cho `Band` (biên 0, 9, bước 0.5, giá trị sai) và cho State (transition hợp lệ / không hợp lệ, cast lưu và đọc lại).
 - [ ] **M0-06 Auth.** Sanctum SPA + Fortify headless (register, login, logout, `GET /api/me`). CORS + stateful domain cho Vite dev server.
   Xong khi: HTTP test đăng ký/đăng nhập/đăng xuất; gọi `/api/me` khi chưa login trả 401.
 - [ ] **M0-07 Scaffold frontend.** Chốt cách làm CSS trước (ADR-0013). Vite + React 19 + TS strict, ESLint, Vitest, React Router, TanStack Query, API client có XSRF, Vite proxy `/api` `/sanctum`. Trang S-01, S-02, logout. Thư mục đã có `CLAUDE.md` → giữ nguyên.

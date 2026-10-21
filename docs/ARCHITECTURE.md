@@ -254,13 +254,13 @@ Cú pháp chính xác kiểm chứng khi cài (M0-04). DTO mà Contracts trả v
 
 Danh sách đầy đủ và nội dung: [`docs/adr/README.md`](adr/README.md). Tóm tắt:
 
-0001 modular monolith · 0002 bản nháp trong Exam · 0003 version đã publish bất biến · 0004 Module Academic/GT · 0005 AnswerKey + ScoringPolicy · 0006 `learner_id` mọi nơi · 0007 Practice/Test · 0008 AI sau interface · 0009 queue database · 0010 Sanctum + Fortify · 0011 cách tính mastery · 0012 giới hạn import + chọn trang · 0013 stack frontend · 0014 tham chiếu chéo domain bằng ID.
+0001 modular monolith · 0002 bản nháp trong Exam · 0003 version đã publish bất biến · 0004 Module Academic/GT · 0005 AnswerKey + ScoringPolicy · 0006 `learner_id` mọi nơi · 0007 Practice/Test · 0008 AI sau interface · 0009 queue database · 0010 Sanctum + Fortify · 0011 cách tính mastery · 0012 giới hạn import + chọn trang · 0013 stack frontend · 0014 tham chiếu chéo domain bằng ID · 0015 tự viết State machine.
 
 ## 12. Rủi ro
 
 - **Chất lượng extract:** PDF scan, 2 cột, đáp án ở cuối sách. Giảm bằng bước review bắt buộc + bộ eval.
 - **Bản quyền:** thư viện riêng, không chia sẻ; PDF thật không commit vào git.
-- **Tương thích package:** `spatie/laravel-data`, `spatie/laravel-model-states` phải kiểm tra hỗ trợ Laravel 13 khi cài; không hỗ trợ → tự viết State và DTO (base class trong Shared).
+- **Tương thích package (đã kiểm tra M0-03):** Sanctum, Fortify, Larastan, Deptrac, `spatie/laravel-data`, `spatie/laravel-typescript-transformer` chạy trên Laravel 13 + PHP 8.3. `spatie/laravel-model-states` cần PHP 8.4 → tự viết State (ADR-0015). Package mới về sau có thể đòi PHP 8.4; khi đó cân nhắc nâng PHP.
 - **Khuynh hướng của AI:** Claude Code hay quay về Laravel truyền thống. Giữ bằng `CLAUDE.md`, Deptrac, và review từng dòng reference implementation (M1).
 
 ## 13. Câu hỏi còn mở

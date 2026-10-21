@@ -5,10 +5,15 @@ Cập nhật cuối mỗi phiên. Mới nhất ở trên.
 ## Trạng thái hiện tại
 
 - **Milestone:** M0 — Chuẩn bị
-- **Task tiếp theo:** M0-03 Kiểm tra package trên Laravel 13
-- **Đang vướng:** người dùng cần tạo `backend/.env` (`cp .env.example .env && php artisan key:generate`) để chạy `php artisan serve`.
+- **Task tiếp theo:** M0-04 Hàng rào chất lượng (Pint, Larastan, Deptrac, `scripts/check.sh`)
+- **Đang vướng:** —
 
 ## Nhật ký
+
+### 2026-10-21 (phiên 4)
+- Người dùng cho phép làm tuần tự theo PLAN không cần hỏi, chỉ dừng khi có vấn đề; task xong thì tự commit. Đã ghi vào `CLAUDE.md`.
+- Người dùng đã tạo `backend/.env`; `php artisan serve` + `/api/health` trả 200.
+- Xong M0-03: 6/7 package dùng được trên Laravel 13 + PHP 8.3 (bảng chi tiết trong `backend/CLAUDE.md`). `spatie/laravel-model-states` bản hỗ trợ Laravel 13 cần PHP 8.4 → ADR-0015 tự viết State trong Shared (làm ở M0-05).
 
 ### 2026-10-21 (phiên 3)
 - Xong M0-00: PHP 8.3.6, Composer 2.10.3, Node 24.22.0 (mặc định nvm vẫn là Node 10).

@@ -16,13 +16,15 @@ Không chắc một quy tắc → hỏi, đừng đoán. Tài liệu mâu thuẫ
 
 ## Quy trình mỗi phiên
 
-1. Đọc `PROGRESS.md`, xác nhận với người dùng task sẽ làm (một task duy nhất).
-2. Task có nhiều hơn ~3 file hoặc có lựa chọn thiết kế → viết cách tiếp cận ngắn (file nào, class nào, vì sao), **chờ xác nhận** rồi mới code.
-3. Code + test cùng lúc. Không có test thì task chưa xong.
-4. Chạy kiểm tra (`scripts/check.sh` khi đã có từ M0-04; trước đó chạy từng lệnh ở mục Lệnh). Phải xanh.
-5. Cập nhật `PROGRESS.md`: đã xong gì, vướng gì, task tiếp theo, quyết định kỹ thuật mới. Tick checkbox trong `PLAN.md`.
-6. Quyết định kiến trúc mới → đề xuất một file ADR trong `docs/adr/`, không tự ý sửa `ARCHITECTURE.md` mà không nói.
-7. Commit chỉ khi người dùng yêu cầu. Message tiếng Anh, Conventional Commits (`feat:`, `fix:`, `refactor:`, `test:`, `docs:`, `chore:`).
+Người dùng đã cho phép: **làm lần lượt các task theo `PLAN.md`, không cần hỏi trước — chỉ dừng lại hỏi khi có vấn đề** (kết quả khác ADR, phải thêm package/công cụ ngoài kế hoạch, cần quyết định sản phẩm, bị chặn bởi môi trường, hoặc kiểm tra đỏ mà không sửa được trong phạm vi task).
+
+1. Đọc `PROGRESS.md`, lấy task tiếp theo (một task một lần).
+2. Code + test cùng lúc. Không có test thì task chưa xong.
+3. Chạy kiểm tra (`scripts/check.sh` khi đã có từ M0-04; trước đó chạy từng lệnh ở mục Lệnh). Phải xanh.
+4. Cập nhật `PROGRESS.md`: đã xong gì, vướng gì, task tiếp theo, quyết định kỹ thuật mới. Tick checkbox trong `PLAN.md`.
+5. Quyết định kiến trúc mới → viết ADR trong `docs/adr/` và nêu rõ khi báo cáo; quyết định lệch ADR đã chấp nhận → dừng lại hỏi.
+6. Task xong và xanh → commit một dòng ngắn, tiếng Anh, Conventional Commits (`feat:`, `fix:`, `refactor:`, `test:`, `docs:`, `chore:`). Không push khi chưa được yêu cầu.
+7. Riêng **M1-09** (review reference implementation): luôn dừng lại chờ người dùng review.
 
 ## Luật cứng (vi phạm = làm lại)
 

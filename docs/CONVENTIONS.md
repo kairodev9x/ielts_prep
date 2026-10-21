@@ -69,7 +69,7 @@ final class PublishExamVersionController
 
 ### State — vòng đời
 
-- Mọi cột status đi qua State class (`spatie/laravel-model-states`, hoặc base class tự viết trong Shared nếu package chưa hỗ trợ Laravel 13).
+- Mọi cột status đi qua State class kế thừa base tự viết `Domain\Shared\States\State` (ADR-0015).
 - Transition khai báo tập trung; chuyển không hợp lệ ném exception của domain.
 - **Không** `if ($model->status === 'draft')`. Dùng `$model->state->canTransitionTo(...)`, `$model->state instanceof Draft`, hoặc method trên State.
 
@@ -82,7 +82,7 @@ final class PublishExamVersionController
 
 ### DTO
 
-- Dùng `spatie/laravel-data` nếu hỗ trợ Laravel 13; nếu không, `final readonly class` + named constructor.
+- Dùng `spatie/laravel-data` (đã kiểm tra hỗ trợ Laravel 13 ở M0-03).
 - Mọi dữ liệu **vào** Action và **ra** qua Contracts có kiểu. Không truyền `array $data` tự do.
 - Named constructor cho nguồn dữ liệu: `fromRequest()`, `fromModel()`, `fromAiResponse()`.
 - DTO từ AI (`ExtractedExam`, `GradingResult`) validate đầy đủ trong `fromAiResponse()`; dữ liệu sai → ném `InvalidAiResponse`.
