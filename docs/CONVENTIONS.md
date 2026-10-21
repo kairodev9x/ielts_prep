@@ -70,7 +70,9 @@ final class PublishExamVersionController
 ### State — vòng đời
 
 - Mọi cột status đi qua State class kế thừa base tự viết `Domain\Shared\States\State` (ADR-0015).
-- Transition khai báo tập trung; chuyển không hợp lệ ném exception của domain.
+- Mỗi vòng đời là một họ state: class `abstract` (ví dụ `ExamVersionState`) khai báo `transitions()` liệt kê **mọi** state (state cuối map tới `[]`); mỗi state là class `final` rỗng trong `States/`. Tên lưu DB là snake_case của tên class.
+- Model cast: `'state' => ExamVersionState::class`. Đổi state: `$model->state = $model->state->transitionTo(Published::class)`; chuyển không hợp lệ ném `InvalidStateTransition`.
+- Cột trong DB tên là `state` (không phải `status`), kiểu string.
 - **Không** `if ($model->status === 'draft')`. Dùng `$model->state->canTransitionTo(...)`, `$model->state instanceof Draft`, hoặc method trên State.
 
 ### Value object — bất biến, tự validate

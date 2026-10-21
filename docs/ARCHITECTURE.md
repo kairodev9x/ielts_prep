@@ -112,7 +112,7 @@ Import và LearnerProfile là phần lõi — hai lý do app tồn tại.
 - **Cách tính (ADR-0011):** tỉ lệ đúng trên 20 câu gần nhất của mỗi dạng; điểm yếu khi ≥ 8 mẫu và < 60%. Writing: trung bình band 5 bài gần nhất theo tiêu chí. Đặt sau interface `MasteryCalculator` để thay mô hình sau này.
 
 ### Shared
-Value object, enum và base class dùng chung: `QuestionType`, `Module`, `Skill`, `Band`, `LearnerId` (nếu dùng), base `Data`, base `DomainException`. Shared **không** chứa logic nghiệp vụ của một domain cụ thể.
+Value object, enum và base class dùng chung (M0-05): enum `QuestionType`, `Module`, `Skill`; value object `Band`; base `Exceptions\DomainException`; state machine `States\State` + `StateCast` + `InvalidStateTransition` (ADR-0015). DTO kế thừa thẳng `Spatie\LaravelData\Data`, không cần base riêng. Shared **không** chứa logic nghiệp vụ của một domain cụ thể; thêm vào Shared chỉ khi ít nhất hai domain cần.
 
 ## 7. Luồng nghiệp vụ chính
 

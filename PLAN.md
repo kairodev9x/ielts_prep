@@ -21,7 +21,7 @@ Mục tiêu: repo chạy được, CI bắt được vi phạm kiến trúc **tr
   Xong khi: mỗi package có kết luận "dùng" hoặc "tự viết"; ADR liên quan (0008, 0010, 0013) được cập nhật nếu kết luận khác dự kiến.
 - [x] **M0-04 Hàng rào chất lượng.** Pint, Larastan level max, Deptrac với layer theo `ARCHITECTURE.md` §10 (domain còn rỗng, chỉ thư mục + class placeholder trong Shared). `scripts/check.sh` chạy toàn bộ kiểm tra backend + frontend (bỏ qua phần chưa scaffold).
   Xong khi: `scripts/check.sh` xanh; thêm thử một import vi phạm thì Deptrac báo đỏ và hook báo lại (rồi xoá).
-- [ ] **M0-05 Shared kernel.** Cài `spatie/laravel-data`. `QuestionType`, `Module`, `Skill`, value object `Band`, base `DomainException`, State machine tự viết + `StateCast` (ADR-0015).
+- [x] **M0-05 Shared kernel.** Cài `spatie/laravel-data`. `QuestionType`, `Module`, `Skill`, value object `Band`, base `DomainException`, State machine tự viết + `StateCast` (ADR-0015).
   Xong khi: unit test cho `Band` (biên 0, 9, bước 0.5, giá trị sai) và cho State (transition hợp lệ / không hợp lệ, cast lưu và đọc lại).
 - [ ] **M0-06 Auth.** Sanctum SPA + Fortify headless (register, login, logout, `GET /api/me`). CORS + stateful domain cho Vite dev server.
   Xong khi: HTTP test đăng ký/đăng nhập/đăng xuất; gọi `/api/me` khi chưa login trả 401.
