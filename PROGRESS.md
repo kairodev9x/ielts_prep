@@ -5,10 +5,17 @@ Cập nhật cuối mỗi phiên. Mới nhất ở trên.
 ## Trạng thái hiện tại
 
 - **Milestone:** M0 — Chuẩn bị
-- **Task tiếp theo:** M0-02 Scaffold Laravel 13 — chờ M0-00
-- **Đang vướng:** M0-00 chưa xong — máy dev chưa có PHP, Composer; Node là v10 (cần ≥ 20).
+- **Task tiếp theo:** M0-03 Kiểm tra package trên Laravel 13
+- **Đang vướng:** người dùng cần tạo `backend/.env` (`cp .env.example .env && php artisan key:generate`) để chạy `php artisan serve`.
 
 ## Nhật ký
+
+### 2026-10-21 (phiên 3)
+- Xong M0-00: PHP 8.3.6, Composer 2.10.3, Node 24.22.0 (mặc định nvm vẫn là Node 10).
+- Xong M0-02: Laravel 13.38.0 trong `backend/`, code ở `src/App|Domain|Support` (`useAppPath`), khung thư mục 5 domain + Shared + `Support/Ai`, `GET /api/health`, test trên MySQL `ielts_prep_test`, migrate dev DB thành công (có bảng `jobs`).
+- Quyết định: không mang `CLAUDE.md`/`AGENTS.md` của skeleton (yêu cầu cài `laravel/boost` + chạy script cài PHP qua curl) — nếu muốn dùng Laravel Boost thì hỏi người dùng như mọi package khác.
+- Quyết định: bỏ `routes/web.php` (API-only); Sanctum/Fortify tự đăng ký route của chúng ở M0-06.
+- Ghi chú: file skeleton chưa có `declare(strict_types=1)` — sẽ do cấu hình Pint ở M0-04 xử lý.
 
 ### 2026-10-21 (phiên 2)
 - Xong M0-01: `git init` (nhánh `main`, chưa commit), `.gitignore`, `.editorconfig`, `docker-compose.yml` (project `ielts-prep`, MySQL 8.0.46, `127.0.0.1:3307`, utf8mb4), script init tạo `ielts_prep_test`. Đã kết nối từ host: thấy cả `ielts_prep` và `ielts_prep_test`.

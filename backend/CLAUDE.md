@@ -2,7 +2,15 @@
 
 Rule riêng cho backend Laravel 13. Đọc kèm `../CLAUDE.md`, `../docs/ARCHITECTURE.md`, `../docs/CONVENTIONS.md`.
 
-> Viết trước khi scaffold. Task M0-02 phải cập nhật mục Lệnh và mục Laravel 13 theo thực tế.
+Scaffold ở M0-02 từ `laravel/laravel` v13.11.0 (framework 13.38.0, PHP 8.3.6). Đã bỏ phần frontend của skeleton (Vite, `resources/js|css`, welcome view, `routes/web.php`) và `CLAUDE.md`/`AGENTS.md` của Laravel Boost.
+
+## Lần đầu sau khi clone
+
+```bash
+composer install
+cp .env.example .env && php artisan key:generate   # Claude không được ghi .env — người dùng chạy
+php artisan migrate
+```
 
 ## Lệnh
 
@@ -71,13 +79,14 @@ Ví dụ "người học publish một phiên bản đề":
 | Sửa `deptrac.yaml` / `phpstan.neon` để hết lỗi | Sửa code; nếu rule sai thì hỏi + ADR |
 | Gọi Claude API thật trong test | Mock adapter hoặc `Http::fake()` |
 
-## Laravel 13 — cần kiểm chứng khi scaffold
+## Laravel 13 — kết quả kiểm chứng
 
-- `useAppPath()` để dời app path sang `src/App`.
-- Attribute `#[UseEloquentBuilder]` cho query builder riêng (nếu không có: override `newEloquentBuilder()`).
-- Hỗ trợ Laravel 13 của: Sanctum, Fortify, Larastan, Deptrac, `spatie/laravel-data`, `spatie/laravel-model-states`, `spatie/typescript-transformer`.
-
-Ghi kết quả vào đây và vào ADR liên quan.
+- ✅ `useAppPath()` trong `bootstrap/app.php` (gọi sau `create()`): `app_path()` = `src/App`, namespace `App\`, `make:*` sinh file vào `src/App`. `make:*` **không** biết `src/Domain` — class domain tạo tay theo `docs/CONVENTIONS.md`.
+- ✅ Attribute `#[UseEloquentBuilder]` có sẵn (`Illuminate\Database\Eloquent\Attributes`) → dùng cho query builder riêng.
+- ✅ Test chạy trên MySQL `ielts_prep_test`; cấu hình DB và `APP_KEY` riêng cho test nằm trong `phpunit.xml`, không cần `.env`.
+- ✅ Testsuite: `Domain` (`tests/Domain`) và `App` (`tests/App`).
+- Output của `php artisan test` và `pint` ở dạng JSON gọn (package dev `laravel/pao` có sẵn trong skeleton).
+- ⏳ Hỗ trợ Laravel 13 của Sanctum, Fortify, Larastan, Deptrac, `spatie/laravel-data`, `spatie/laravel-model-states`, `spatie/typescript-transformer` → M0-03.
 
 ## Hook đang bật
 

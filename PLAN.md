@@ -15,7 +15,7 @@ Mục tiêu: repo chạy được, CI bắt được vi phạm kiến trúc **tr
   Xong khi: `php -v`, `composer -V`, `node -v` (≥ 20), `docker compose version` đều chạy.
 - [x] **M0-01 Repo + Docker.** `git init`, `.gitignore` (gồm `backend/tests/Fixtures/private/`), `.editorconfig`, `docker-compose.yml` MySQL 8.0 port 3307 (DB `ielts_prep` và `ielts_prep_test`).
   Xong khi: `docker compose up -d` lên, kết nối được từ host.
-- [ ] **M0-02 Scaffold Laravel 13** trong `backend/` (thư mục đã có `CLAUDE.md` → tạo project ở thư mục tạm rồi chuyển vào, giữ nguyên `CLAUDE.md`). Dời app path sang `src/App`, PSR-4 `App\`, `Domain\`, `Support\`. Cấu hình MySQL, queue `database`. Cập nhật mục Lệnh và "Laravel 13 — cần kiểm chứng" trong `backend/CLAUDE.md`.
+- [x] **M0-02 Scaffold Laravel 13** trong `backend/` (thư mục đã có `CLAUDE.md` → tạo project ở thư mục tạm rồi chuyển vào, giữ nguyên `CLAUDE.md`). Dời app path sang `src/App`, PSR-4 `App\`, `Domain\`, `Support\`. Cấu hình MySQL, queue `database`. Cập nhật mục Lệnh và "Laravel 13 — cần kiểm chứng" trong `backend/CLAUDE.md`.
   Xong khi: `php artisan about` chạy, route `/api/health` trả 200, test mặc định xanh.
 - [ ] **M0-03 Kiểm tra package.** Thử cài Sanctum, Fortify, Larastan, Deptrac, `spatie/laravel-data`, `spatie/laravel-model-states`, `spatie/typescript-transformer` trên Laravel 13.
   Xong khi: mỗi package có kết luận "dùng" hoặc "tự viết"; ADR liên quan (0008, 0010, 0013) được cập nhật nếu kết luận khác dự kiến.
