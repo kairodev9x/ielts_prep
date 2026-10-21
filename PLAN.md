@@ -23,7 +23,7 @@ Mục tiêu: repo chạy được, CI bắt được vi phạm kiến trúc **tr
   Xong khi: `scripts/check.sh` xanh; thêm thử một import vi phạm thì Deptrac báo đỏ và hook báo lại (rồi xoá).
 - [x] **M0-05 Shared kernel.** Cài `spatie/laravel-data`. `QuestionType`, `Module`, `Skill`, value object `Band`, base `DomainException`, State machine tự viết + `StateCast` (ADR-0015).
   Xong khi: unit test cho `Band` (biên 0, 9, bước 0.5, giá trị sai) và cho State (transition hợp lệ / không hợp lệ, cast lưu và đọc lại).
-- [ ] **M0-06 Auth.** Sanctum SPA + Fortify headless (register, login, logout, `GET /api/me`). CORS + stateful domain cho Vite dev server.
+- [x] **M0-06 Auth.** Sanctum SPA + Fortify headless (register, login, logout, `GET /api/me`). CORS + stateful domain cho Vite dev server.
   Xong khi: HTTP test đăng ký/đăng nhập/đăng xuất; gọi `/api/me` khi chưa login trả 401.
 - [ ] **M0-07 Scaffold frontend.** Chốt cách làm CSS trước (ADR-0013). Vite + React 19 + TS strict, ESLint, Vitest, React Router, TanStack Query, API client có XSRF, Vite proxy `/api` `/sanctum`. Trang S-01, S-02, logout. Thư mục đã có `CLAUDE.md` → giữ nguyên.
   Xong khi: đăng nhập từ trình duyệt được, `npm run lint && npm run typecheck && npm run test` xanh.

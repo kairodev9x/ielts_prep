@@ -43,6 +43,17 @@ src/
 
 Mỗi feature: `api/` (hàm gọi API + hook TanStack Query), `components/`, `pages/`, `hooks/`.
 
+## Auth với backend (ADR-0010)
+
+Cookie session của Sanctum, không token. Vite proxy `/api` và `/sanctum` sang `http://localhost:8000`.
+
+1. `GET /sanctum/csrf-cookie` một lần trước login/register (nhận cookie `XSRF-TOKEN`).
+2. Mọi request ghi (POST/PUT/PATCH/DELETE) gửi header `X-XSRF-TOKEN` = giá trị cookie `XSRF-TOKEN` (đã URL-decode), `Accept: application/json`, `credentials: 'include'`. Thiếu header → 419.
+3. `POST /api/register` {name, email, password, password_confirmation} → 201 và đã đăng nhập.
+4. `POST /api/login` {email, password} → 200; sai → 422 `errors.email`; quá 5 lần/phút → 429.
+5. `GET /api/me` → 200 `{data: {id, name, email}}` hoặc 401 khi chưa đăng nhập.
+6. `POST /api/logout` → 204.
+
 ## Quy tắc
 
 - Server state chỉ qua TanStack Query. Query key tập trung ở `shared/api/queryKeys.ts`.

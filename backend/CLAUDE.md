@@ -54,6 +54,7 @@ Ví dụ "người học publish một phiên bản đề":
 | Controller, Request, Resource, routes | `src/App/Learner/` |
 | Service provider, binding, đăng ký listener | `src/App/Providers/` |
 | Model `User` (auth) | `src/App/Models/User.php` |
+| Action Fortify (đăng ký) | `src/App/Actions/Fortify/` — chỉ cho auth, không phải Action nghiệp vụ |
 | Migration | `database/migrations/` (tên bảng theo glossary) |
 | Factory | `database/factories/<Domain>/` — model khai báo `newFactory()` |
 | Prompt | `resources/prompts/<domain>/<name>.v<N>.md` |
