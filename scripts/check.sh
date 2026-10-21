@@ -27,9 +27,16 @@ fi
 
 if [ -f "$root/frontend/package.json" ]; then
   cd "$root/frontend" || exit 1
+  # Use the Node version pinned in frontend/.nvmrc (the machine default may be older).
+  if [ -s "${NVM_DIR:-$HOME/.nvm}/nvm.sh" ]; then
+    # shellcheck disable=SC1091
+    . "${NVM_DIR:-$HOME/.nvm}/nvm.sh" >/dev/null 2>&1 && nvm use --silent >/dev/null 2>&1
+  fi
+  step "frontend: format"    npm run --silent format:check
   step "frontend: lint"      npm run --silent lint
   step "frontend: typecheck" npm run --silent typecheck
   step "frontend: tests"     npm run --silent test
+  step "frontend: build"     npx vite build --logLevel error
 fi
 
 echo

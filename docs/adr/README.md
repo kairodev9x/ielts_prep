@@ -37,6 +37,6 @@ Làm gì, cụ thể.
 | [0010](0010-auth-sanctum-fortify.md) | Auth: Sanctum SPA + Fortify headless | Chấp nhận |
 | [0011](0011-mastery-calculation.md) | Mastery = tỉ lệ đúng trên 20 câu gần nhất | Chấp nhận |
 | [0012](0012-import-limits.md) | Giới hạn import và chọn khoảng trang | Chấp nhận |
-| [0013](0013-frontend-stack.md) | Stack frontend | Chấp nhận |
+| [0013](0013-frontend-stack.md) | Stack frontend (Tailwind v4, React Router, TanStack Query, ESLint strict + a11y) | Chấp nhận |
 | [0014](0014-cross-domain-references.md) | Tham chiếu chéo domain chỉ bằng ID, bề mặt công khai = Contracts + Events | Chấp nhận |
 | [0015](0015-hand-written-state-machine.md) | Tự viết State machine trong Shared (spatie/laravel-model-states cần PHP 8.4) | Chấp nhận |

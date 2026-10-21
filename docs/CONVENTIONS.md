@@ -185,15 +185,17 @@ final class PublishExamVersionController
 
 ## 8. Frontend
 
-- React 19 function component + hook; TypeScript `strict`.
-- Tổ chức theo feature: `src/features/<feature>/{api,components,hooks,pages}`. Code dùng chung ở `src/shared/`.
-- Server state qua TanStack Query; không lưu dữ liệu server vào `useState`/context. State UI cục bộ dùng `useState`/`useReducer`.
-- API client một chỗ (`src/shared/api/client.ts`), gửi cookie Sanctum + XSRF. Hàm gọi API của feature nằm trong `features/<x>/api/`.
-- Type response lấy từ `src/types/api/` (sinh tự động).
-- Component: PascalCase file `.tsx`; hook: `useX.ts`; mỗi file một component export chính.
-- Không `any`. Không tắt rule ESLint bằng comment trừ khi có lý do ghi rõ.
-- Màn làm bài: autosave debounce (~1s) + lưu khi rời trang; timer hiển thị theo `deadline` từ server, không tự đếm làm nguồn sự thật.
-- Test: Vitest + Testing Library cho logic và component quan trọng (timer, form trả lời, màn review đề).
+Chi tiết đầy đủ (cấu trúc thư mục, quy tắc component, a11y, test, lỗi hay mắc): [`frontend/CLAUDE.md`](../frontend/CLAUDE.md). Stack và phiên bản: ADR-0013. Tóm tắt:
+
+- React 19 function component + hook; TypeScript strict (+ `noUncheckedIndexedAccess`); Tailwind CSS v4 với token ngữ nghĩa.
+- Tổ chức theo feature: `src/features/<feature>/{api,components,pages}`; dùng chung ở `src/shared/{api,ui,hooks,lib}`; khung app ở `src/app/`.
+- Page mỏng, component một trách nhiệm, UI primitive dùng chung có variant/size và a11y đầy đủ.
+- Server state qua TanStack Query; không lưu dữ liệu server vào `useState`/context.
+- API client một chỗ (`src/shared/api/client.ts`, cookie Sanctum + XSRF); response được kiểm tra runtime trước khi dùng.
+- Component: PascalCase file `.tsx`, named export; hook: `useX.ts`; import bằng `@/…`.
+- Không `any`, không API deprecated, không tắt rule ESLint thiếu lý do. Prettier định dạng.
+- Màn làm bài: autosave debounce (~1s) + lưu khi rời trang; timer hiển thị theo `deadline` từ server.
+- Test: Vitest + Testing Library — unit cho logic thuần, hành vi + a11y cho UI dùng chung, luồng tích hợp theo AC của SPEC.
 
 ---
 

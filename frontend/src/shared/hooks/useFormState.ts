@@ -1,0 +1,38 @@
+import { useCallback, useState } from 'react'
+
+export type FormValues<TValues> = { [TField in keyof TValues]: string }
+
+export type FormErrors<TValues> = Partial<Record<keyof TValues, string>>
+
+/**
+ * Values and per-field errors of a small form. Editing a field clears its error,
+ * so a message never sticks to input the learner has already corrected.
+ */
+export function useFormState<TValues extends FormValues<TValues>>(initialValues: TValues) {
+  const [values, setValues] = useState(initialValues)
+  const [errors, setErrors] = useState<FormErrors<TValues>>({})
+
+  const setField = useCallback(
+    <TField extends keyof TValues>(field: TField, value: TValues[TField]) => {
+      setValues((current) => ({ ...current, [field]: value }))
+      setErrors((current) =>
+        current[field] === undefined ? current : { ...current, [field]: undefined },
+      )
+    },
+    [],
+  )
+
+  return { values, setField, errors, setErrors }
+}
+
+/** First field (in display order) that has an error, to move focus there. */
+export function firstInvalidField<TValues>(
+  order: readonly (keyof TValues)[],
+  errors: FormErrors<TValues>,
+): keyof TValues | undefined {
+  return order.find((field) => errors[field] !== undefined)
+}
+
+export function hasErrors<TValues>(errors: FormErrors<TValues>): boolean {
+  return Object.values(errors).some((message) => message !== undefined)
+}

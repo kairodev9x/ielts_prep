@@ -71,14 +71,14 @@ docker compose up -d                 # MySQL 8.0 tại 127.0.0.1:3307
 cd backend && php artisan serve      # API
 cd backend && php artisan queue:work --queue=ai,default  # worker cho import PDF và chấm Writing
 cd backend && php artisan schedule:work                  # tự nộp attempt hết giờ
-cd frontend && npm run dev           # SPA (proxy /api sang :8000)
+cd frontend && nvm use && npm run dev  # SPA tại :5173 (proxy /api, /sanctum sang :8000); Node 24 theo .nvmrc
 
 scripts/check.sh                     # mọi kiểm tra bên dưới (tạo ở M0-04)
 
 # Kiểm tra backend
 cd backend && vendor/bin/pint --test && vendor/bin/deptrac analyse && vendor/bin/phpstan analyse --memory-limit=1G && php artisan test
 # Kiểm tra frontend
-cd frontend && npm run lint && npm run typecheck && npm run test
+cd frontend && nvm use && npm run format:check && npm run lint && npm run typecheck && npm run test
 ```
 
 ## Ngôn ngữ

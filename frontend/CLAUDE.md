@@ -1,84 +1,103 @@
 # frontend/CLAUDE.md
 
-Rule riêng cho SPA React. Đọc kèm `../CLAUDE.md`, `../docs/CONVENTIONS.md` §8, `../SPEC.md` (hành vi từng màn hình).
+Rule riêng cho SPA React. Đọc kèm `../CLAUDE.md`, `../docs/CONVENTIONS.md` §8, `../SPEC.md` (hành vi từng màn hình), `../docs/adr/0013-frontend-stack.md` (phiên bản và lý do).
 
-> Viết trước khi scaffold. Task M0-07 phải cập nhật mục Lệnh theo thực tế.
+**Chất lượng FE là yêu cầu cứng của người dùng:** không làm hời hợt, chia component đàng hoàng, đúng chuẩn (a11y, type chặt, test). Một màn hình = page mỏng ghép từ component có trách nhiệm rõ.
 
-## Yêu cầu
+## Môi trường
 
-Node ≥ 20 LTS (máy dev hiện có Node 10 — phải nâng cấp, ví dụ `nvm install --lts`).
+Node 24, ghim trong `.nvmrc`. Máy mặc định là Node 10 → **luôn `nvm use` trong `frontend/` trước khi chạy lệnh** (hook và `scripts/check.sh` tự làm).
 
 ## Lệnh
 
 ```bash
-npm run dev         # http://localhost:5173, proxy /api và /sanctum sang :8000
-npm run build
-npm run lint
-npm run typecheck   # tsc --noEmit
-npm run test        # Vitest
+nvm use
+npm run dev           # http://localhost:5173, proxy /api và /sanctum sang :8000 (cần php artisan serve)
+npm run build         # tsc -b && vite build
+npm run typecheck     # tsc -b
+npm run lint          # ESLint strict, --max-warnings 0
+npm run format        # Prettier (+ sắp xếp class Tailwind)
+npm run format:check
+npm run test          # Vitest một lần
+npm run test:watch
 ```
-
-Backend phải chạy (`php artisan serve`) thì app mới đăng nhập được.
 
 ## Cấu trúc
 
 ```
 src/
-├── app/            router.tsx, providers.tsx (QueryClient, Router), layouts/
-├── features/
-│   ├── auth/       S-01, S-02
-│   ├── home/       S-00
-│   ├── imports/    S-10, S-11
-│   ├── exams/      S-12 (review), S-20 (thư viện)
-│   ├── practice/   S-30, S-31
-│   ├── writing/    S-40, S-41, S-42
-│   └── profile/    S-50
+├── main.tsx
+├── app/                  khung ứng dụng
+│   ├── App.tsx           QueryClientProvider + RouterProvider
+│   ├── routes.tsx        cây route (guard → layout → page)
+│   ├── queryClient.ts    retry: không retry lỗi 4xx
+│   ├── styles.css        Tailwind + token @theme
+│   ├── layouts/          AppLayout (header, skip link), AuthLayout, AppHeader, Brand
+│   └── pages/            NotFoundPage, RouteErrorPage
+├── features/<feature>/
+│   ├── api/              <feature>Api.ts (gọi apiRequest + parse) và queries.ts (hook TanStack Query)
+│   ├── components/       component riêng của feature
+│   ├── pages/            page mỏng: đọc params, ghép component, đặt <title>
+│   └── *.ts              logic thuần (validation, redirect…) + *.test.ts cạnh nó
 ├── shared/
-│   ├── api/        client.ts (fetch + XSRF + xử lý lỗi), queryKeys.ts
-│   ├── ui/         Button, Input, Dialog, Spinner, EmptyState, ErrorState…
-│   ├── hooks/
-│   └── lib/
-└── types/api/      type sinh từ backend — không sửa tay
+│   ├── api/              client.ts, errors.ts (ApiError/ValidationError/NetworkError, describeError), cookies.ts, queryKeys.ts
+│   ├── ui/               Button, TextField, Alert, Card, Spinner, PageLoader, ErrorState, EmptyState, TextLink
+│   ├── hooks/            useFormState
+│   └── lib/              cx, guards (isRecord…)
+├── types/api/            type response (viết tay tạm thời, sinh tự động từ M1-08)
+└── test/                 setup.ts, fetchMock.ts (mockFetch theo "METHOD /path"), renderApp.tsx (render cây route thật)
 ```
 
-Mỗi feature: `api/` (hàm gọi API + hook TanStack Query), `components/`, `pages/`, `hooks/`.
+Feature hiện có: `auth` (S-01, S-02, guard, logout), `home` (S-00 tạm). Sắp tới: `imports`, `exams`, `practice`, `writing`, `profile`.
 
 ## Auth với backend (ADR-0010)
 
-Cookie session của Sanctum, không token. Vite proxy `/api` và `/sanctum` sang `http://localhost:8000`.
+Cookie session của Sanctum, không token. `shared/api/client.ts` lo hết:
 
-1. `GET /sanctum/csrf-cookie` một lần trước login/register (nhận cookie `XSRF-TOKEN`).
-2. Mọi request ghi (POST/PUT/PATCH/DELETE) gửi header `X-XSRF-TOKEN` = giá trị cookie `XSRF-TOKEN` (đã URL-decode), `Accept: application/json`, `credentials: 'include'`. Thiếu header → 419.
-3. `POST /api/register` {name, email, password, password_confirmation} → 201 và đã đăng nhập.
-4. `POST /api/login` {email, password} → 200; sai → 422 `errors.email`; quá 5 lần/phút → 429.
-5. `GET /api/me` → 200 `{data: {id, name, email}}` hoặc 401 khi chưa đăng nhập.
-6. `POST /api/logout` → 204.
+1. Request ghi đầu tiên mà chưa có cookie `XSRF-TOKEN` → tự gọi `GET /sanctum/csrf-cookie`.
+2. Mọi request gửi `Accept: application/json`, `X-Requested-With`, `X-XSRF-TOKEN` (từ cookie), `credentials: same-origin`.
+3. 419 (CSRF hết hạn) → lấy cookie mới, thử lại đúng một lần.
+4. Endpoint: `POST /api/register` (201), `POST /api/login` (200 / 422 / 429), `GET /api/me` (200 `{data}` / 401), `POST /api/logout` (204).
 
-## Quy tắc
+## Quy tắc component
 
-- Server state chỉ qua TanStack Query. Query key tập trung ở `shared/api/queryKeys.ts`.
-- Mọi gọi API đi qua `shared/api/client.ts`; không gọi `fetch` rải rác.
-- Type response lấy từ `src/types/api/`. Thiếu type → sửa DTO/Resource backend rồi sinh lại, không viết type tay trùng.
-- Màn làm bài: timer theo `deadline` server; autosave bằng mutation debounce ~1 giây; `beforeunload` cảnh báo khi đang thi.
-- Polling trạng thái (import, chấm Writing) bằng `refetchInterval`, tắt khi trạng thái kết thúc.
-- Mọi màn có loading, rỗng, lỗi (dùng component trong `shared/ui`).
-- Text giao diện tiếng Việt; nội dung đề giữ nguyên.
-- Không `any`, không `// eslint-disable` thiếu lý do, không `useEffect` để đồng bộ dữ liệu server.
+- **Page** (`pages/`): mỏng — đọc route params, đặt `<title>` (React 19), ghép component. Không gọi API trực tiếp, không chứa form dài.
+- **Component feature**: một trách nhiệm (form, danh sách, thẻ…); nhận dữ liệu qua props hoặc hook của feature.
+- **UI dùng chung** (`shared/ui`): không biết gì về nghiệp vụ; có `variant`/`size` khi hợp lý; nhận `className` để căn chỉnh từ ngoài; nhận `ref` như prop (React 19).
+- Thêm UI dùng chung khi có ít nhất 2 chỗ dùng hoặc là primitive (button, field, dialog…).
+- Export có tên (named export), một component chính mỗi file, tên file = tên component.
+- Import bằng alias `@/…`, không `../` (ESLint chặn).
+
+## Quy tắc chung
+
+- Server state chỉ qua TanStack Query; key ở `shared/api/queryKeys.ts`. Không `useEffect` để tải dữ liệu.
+- Mọi gọi API qua `apiRequest`; response được parse/kiểm tra runtime trước khi dùng (`isRecord`…), không `as` mù.
+- Form: `useFormState` + hàm validate thuần (có test) + thông báo tiếng Việt; `noValidate` trên `<form>`; lỗi → focus field lỗi đầu tiên; lỗi chung hiển thị bằng `<Alert variant="error">`.
+- Mọi màn có trạng thái loading (`PageLoader`/`Spinner`), rỗng (`EmptyState`), lỗi (`ErrorState`/`Alert` + thử lại).
+- A11y: mọi input có label; lỗi gắn `aria-invalid` + `aria-describedby`; nút loading có `aria-busy`; landmark `header/nav/main`; skip link; không `autoFocus` (jsx-a11y strict).
+- Màu chỉ dùng token ngữ nghĩa (`brand`, `danger`, `success`, `warning`) hoặc `slate` cho trung tính; không mã màu cứng.
+- Text giao diện tiếng Việt; nội dung đề giữ nguyên tiếng Anh.
+- Không `any`, không `// eslint-disable` thiếu lý do, không API deprecated (lint bắt).
+- Màn làm bài: timer theo `deadline` server; autosave mutation debounce ~1 giây; `beforeunload` khi đang thi. Polling trạng thái bằng `refetchInterval`, tắt khi xong.
+
+## Test
+
+- Logic thuần → unit test cạnh file (`validation.test.ts`, `redirect.test.ts`).
+- Component UI dùng chung → test hành vi và a11y (`TextField.test.tsx`).
+- Luồng người dùng → test tích hợp với `renderApp(path)` + `mockFetch({...})`, đi theo AC trong SPEC (`authFlow.test.tsx`). Truy vấn bằng role/label như người dùng, không bằng class.
 
 ## Những lỗi hay mắc — đừng làm
 
 | Đừng | Làm thế này |
 | --- | --- |
-| `useEffect(() => { fetch(...).then(setData) }, [])` | `useQuery` |
-| Lưu danh sách đề vào Context | `useQuery(['exams'])` |
+| `useEffect(() => { fetch(...).then(setData) }, [])` | `useQuery` với hàm trong `features/*/api` |
+| Gom ref vào object rồi đọc khi render (`ref={refs.email}`) | Mỗi field một `useRef`; bảng tra ref tạo trong event handler (rule `react-hooks/refs`) |
+| `FormEvent`, `queryClient.fetchQuery` | `SubmitEvent`, `queryClient.query` (bản cũ đã deprecated) |
+| `navigate(redirect)` với redirect từ URL | `safeRedirectPath()` trước (chống open redirect) |
 | Tự đếm ngược bằng `setInterval` làm nguồn sự thật | Tính từ `deadline` mỗi tick |
-| Viết interface `Exam { ... }` tay | Import từ `src/types/api/` |
-| Component 500 dòng làm cả màn | Tách theo vùng UI trong `components/` |
-
-## CSS
-
-Chưa chốt (ADR-0013). Không thêm thư viện CSS/UI trước khi người dùng chốt.
+| Component 300 dòng làm cả màn | Tách theo vùng UI trong `components/` |
+| `className="text-red-600"` | `text-danger-700` (token) |
 
 ## Hook đang bật
 
-Sau mỗi lần sửa file `.ts`/`.tsx` trong `frontend/src/`: ESLint `--fix` chạy tự động (khi đã cài).
+Sau mỗi lần sửa `.ts`/`.tsx`/`.css` trong `frontend/src/`: Prettier `--write` rồi ESLint `--fix` (dùng Node của `.nvmrc`).
