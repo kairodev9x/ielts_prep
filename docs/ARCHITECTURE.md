@@ -35,13 +35,14 @@ Nguồn gốc: doc "IELTS Prep — Ý tưởng & Kiến trúc" (2026-10-21). Fil
 | Thành phần | Lựa chọn | Ghi chú |
 | --- | --- | --- |
 | Backend | Laravel 13, PHP 8.3+ | API JSON thuần, không Blade/Inertia |
-| Frontend | React 19 + TypeScript + Vite, ESLint | SPA riêng trong `frontend/` |
+| Frontend | React 19 + TypeScript 6 + Vite 8 + Tailwind CSS v4 | SPA riêng trong `frontend/`, Node 24 (`.nvmrc`) |
 | Database | MySQL 8.0 qua Docker Compose, port 3307 | Backend và frontend chạy native |
 | Auth | Laravel Sanctum (SPA cookie) + Fortify headless | ADR-0010. Không mô hình hoá thành domain; `User` nằm ở `src/App/Models` |
 | AI | Claude API qua `Http` facade, không SDK ngoài | Model cấu hình qua env |
 | Queue | Laravel queue, driver `database` | Import PDF và chấm Writing chạy nền |
-| Kiểm soát | Deptrac, Larastan (level max), PHPUnit, Pint | Chạy trong GitHub Actions |
-| Frontend libs | React Router, TanStack Query, Vitest + Testing Library, type sinh bằng `spatie/typescript-transformer` | ADR-0013. CSS chưa chốt |
+| Kiểm soát backend | Deptrac, Larastan (level max), PHPUnit, Pint | `scripts/check.sh` + GitHub Actions (`.github/workflows/ci.yml`) |
+| Frontend libs | React Router 8, TanStack Query 5, Vitest + Testing Library | ADR-0013 |
+| Kiểm soát frontend | ESLint 9 strict (type-checked, React Compiler rules, jsx-a11y), Prettier, `tsc` | Như trên |
 
 ## 5. Các lớp và chiều phụ thuộc
 
@@ -257,4 +258,5 @@ Danh sách đầy đủ và nội dung: [`docs/adr/README.md`](adr/README.md). T
 - Writing Task 1: lấy ảnh biểu đồ từ PDF bằng cách nào? (Đề xuất: render trang bằng pdf.js ở frontend, người học khoanh vùng → crop thành ảnh. Để sau MVP.)
 - Bảng quy đổi band Reading Academic / GT: lấy từ nguồn chính thức nào, ghi nguồn vào code (M3-05).
 - Công cụ cắt trang PDF ở backend (M2-02).
-- Cách làm CSS cho frontend (trước M0-07).
+- Sinh type TypeScript từ backend (M1-08): `spatie/typescript-transformer` không đọc được `JsonResource::toArray()`; có thể trả response bằng `spatie/laravel-data`.
+- Thông báo validation từ backend đang tiếng Anh; cân nhắc bản địa hoá tiếng Việt (lang `vi`) thay vì map ở frontend.

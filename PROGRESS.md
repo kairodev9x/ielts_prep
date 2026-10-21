@@ -5,8 +5,8 @@ Cập nhật cuối mỗi phiên. Mới nhất ở trên.
 ## Trạng thái hiện tại
 
 - **Milestone:** M0 — Chuẩn bị
-- **Task tiếp theo:** M0-08 CI (GitHub Actions) — cần remote GitHub cá nhân để chạy thật
-- **Đang vướng:** —
+- **Task tiếp theo:** M1-01 Schema + model domain Exam (reference implementation)
+- **Đang vướng:** M0-08 chưa tick — workflow `.github/workflows/ci.yml` đã viết và mô phỏng xanh từ checkout sạch, nhưng chưa có remote GitHub cá nhân để push chạy thật (SSH key hiện tại là tài khoản công ty `mor-dont`).
 
 ## Nhật ký
 
@@ -16,6 +16,8 @@ Cập nhật cuối mỗi phiên. Mới nhất ở trên.
 - Xong M0-03: 6/7 package dùng được trên Laravel 13 + PHP 8.3 (bảng chi tiết trong `backend/CLAUDE.md`). `spatie/laravel-model-states` bản hỗ trợ Laravel 13 cần PHP 8.4 → ADR-0015 tự viết State trong Shared (làm ở M0-05).
 - Xong M0-04: Larastan 3.13 (level max), Deptrac 4.7.2, Pint (`laravel` + `declare_strict_types`), `scripts/check.sh` (chạy hết các bước, exit 1 nếu có bước đỏ). Đã chứng minh Deptrac + hook chặn Practice → `Exam\Models` và Domain → `App\`, cho phép Practice → `Exam\Contracts`.
 - Xong M0-05: cài `spatie/laravel-data` 4.23; Shared có enum `QuestionType` (13 dạng), `Module`, `Skill`; VO `Band`; `DomainException`; State machine tự viết (`State`, `StateCast`, `InvalidStateTransition`, `UnknownState`). 31 test mới (Band, State, StateCast qua model thật); thử phá code thì 6 test đỏ.
+- M0-08: viết `.github/workflows/ci.yml` (job backend với MySQL service port 3307, job frontend với Node theo `.nvmrc`), cùng các bước như `scripts/check.sh`. Mô phỏng từ `git archive` sạch: backend 44 test + Pint/Deptrac/Larastan xanh, frontend `npm ci` + 5 bước xanh. Chưa chạy trên GitHub (chờ remote).
+- Xong M0-09: rà tài liệu — sửa bảng stack và câu hỏi mở trong ARCHITECTURE; các mục khác đã cập nhật dần theo từng task.
 - Xong M0-07: SPA React 19 + TS 6 + Vite 8 + Tailwind v4 + React Router 8 + TanStack Query 5; ESLint 9 strict (type-checked, React Compiler rules, jsx-a11y strict) + Prettier; S-01/S-02 (đăng nhập, đăng ký), guard `RequireAuth`/`RequireGuest`, logout, S-00 tạm, 404, trang lỗi route. 42 test (client, validation, open-redirect, UI a11y, luồng auth theo AC US-01). Kiểm chứng thật qua Vite proxy + Laravel (register 201 → me 200 → logout 204 → me 401). `scripts/check.sh` thêm 5 bước frontend (format, lint, typecheck, test, build).
 - Quyết định (ADR-0013): Tailwind v4 không shadcn; ESLint 9 (jsx-a11y chưa hỗ trợ 10), TS 6.0 (typescript-eslint < 6.1); không thêm react-hook-form/zod ở M0-07 — xem lại ở M2-09. Hook format chạy Prettier + ESLint với Node của `.nvmrc`.
 - Còn mở: sinh type TS tự động (M1-08 — typescript-transformer không đọc được `JsonResource::toArray`); thông báo validation backend đang tiếng Anh (frontend tự validate tiếng Việt).

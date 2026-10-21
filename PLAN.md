@@ -29,7 +29,7 @@ Mục tiêu: repo chạy được, CI bắt được vi phạm kiến trúc **tr
   Xong khi: đăng nhập từ trình duyệt được, `npm run lint && npm run typecheck && npm run test` xanh.
 - [ ] **M0-08 CI.** GitHub Actions: job backend (MySQL service, Pint, Deptrac, Larastan, PHPUnit) và job frontend (lint, typecheck, test).
   Xong khi: push lên GitHub chạy xanh.
-- [ ] **M0-09 Rà lại tài liệu sau scaffold.** Đối chiếu `CLAUDE.md` (3 file), ARCHITECTURE, ADR với thực tế sau M0-02 → M0-08; sửa chỗ lệch (lệnh, đường dẫn, kết quả kiểm chứng Laravel 13).
+- [x] **M0-09 Rà lại tài liệu sau scaffold.** Đối chiếu `CLAUDE.md` (3 file), ARCHITECTURE, ADR với thực tế sau M0-02 → M0-08; sửa chỗ lệch (lệnh, đường dẫn, kết quả kiểm chứng Laravel 13).
 
 ## M1 — Reference implementation: domain Exam
 
