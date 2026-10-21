@@ -76,7 +76,7 @@ cd frontend && npm run dev           # SPA (proxy /api sang :8000)
 scripts/check.sh                     # mọi kiểm tra bên dưới (tạo ở M0-04)
 
 # Kiểm tra backend
-cd backend && vendor/bin/pint --test && vendor/bin/deptrac analyse && vendor/bin/phpstan analyse && php artisan test
+cd backend && vendor/bin/pint --test && vendor/bin/deptrac analyse && vendor/bin/phpstan analyse --memory-limit=1G && php artisan test
 # Kiểm tra frontend
 cd frontend && npm run lint && npm run typecheck && npm run test
 ```

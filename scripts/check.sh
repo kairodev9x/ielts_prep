@@ -1,0 +1,41 @@
+#!/usr/bin/env bash
+# Run every quality gate (same as CI). Usage: scripts/check.sh
+# Runs all steps even when one fails, then exits non-zero if any failed.
+
+set -u
+root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+failed=()
+
+step() {
+  local name="$1"; shift
+  printf '\n\033[1m▶ %s\033[0m\n' "$name"
+  if "$@"; then
+    printf '\033[32m✔ %s\033[0m\n' "$name"
+  else
+    printf '\033[31m✘ %s\033[0m\n' "$name"
+    failed+=("$name")
+  fi
+}
+
+if [ -f "$root/backend/artisan" ]; then
+  cd "$root/backend" || exit 1
+  step "backend: pint"     vendor/bin/pint --test
+  step "backend: deptrac"  vendor/bin/deptrac analyse --no-progress
+  step "backend: phpstan"  vendor/bin/phpstan analyse --no-progress --memory-limit=1G
+  step "backend: tests"    php artisan test
+fi
+
+if [ -f "$root/frontend/package.json" ]; then
+  cd "$root/frontend" || exit 1
+  step "frontend: lint"      npm run --silent lint
+  step "frontend: typecheck" npm run --silent typecheck
+  step "frontend: tests"     npm run --silent test
+fi
+
+echo
+if [ ${#failed[@]} -eq 0 ]; then
+  printf '\033[32mAll checks passed.\033[0m\n'
+else
+  printf '\033[31mFailed: %s\033[0m\n' "${failed[*]}"
+  exit 1
+fi

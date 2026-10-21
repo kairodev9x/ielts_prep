@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
 
     /*
@@ -30,19 +32,12 @@ return [
 
     'disks' => [
 
+        // Uploaded exam PDFs are copyrighted and must never be reachable by URL:
+        // no "public" disk and no file-serving route (docs/ARCHITECTURE.md §8).
         'local' => [
             'driver' => 'local',
             'root' => storage_path('app/private'),
-            'serve' => true,
-            'throw' => false,
-            'report' => false,
-        ],
-
-        'public' => [
-            'driver' => 'local',
-            'root' => storage_path('app/public'),
-            'url' => rtrim(env('APP_URL', 'http://localhost'), '/').'/storage',
-            'visibility' => 'public',
+            'serve' => false,
             'throw' => false,
             'report' => false,
         ],
@@ -73,8 +68,6 @@ return [
     |
     */
 
-    'links' => [
-        public_path('storage') => storage_path('app/public'),
-    ],
+    'links' => [],
 
 ];

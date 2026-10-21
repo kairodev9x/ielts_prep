@@ -19,7 +19,7 @@ Mục tiêu: repo chạy được, CI bắt được vi phạm kiến trúc **tr
   Xong khi: `php artisan about` chạy, route `/api/health` trả 200, test mặc định xanh.
 - [x] **M0-03 Kiểm tra package.** Thử cài Sanctum, Fortify, Larastan, Deptrac, `spatie/laravel-data`, `spatie/laravel-model-states`, `spatie/typescript-transformer` trên Laravel 13.
   Xong khi: mỗi package có kết luận "dùng" hoặc "tự viết"; ADR liên quan (0008, 0010, 0013) được cập nhật nếu kết luận khác dự kiến.
-- [ ] **M0-04 Hàng rào chất lượng.** Pint, Larastan level max, Deptrac với layer theo `ARCHITECTURE.md` §10 (domain còn rỗng, chỉ thư mục + class placeholder trong Shared). `scripts/check.sh` chạy toàn bộ kiểm tra backend + frontend (bỏ qua phần chưa scaffold).
+- [x] **M0-04 Hàng rào chất lượng.** Pint, Larastan level max, Deptrac với layer theo `ARCHITECTURE.md` §10 (domain còn rỗng, chỉ thư mục + class placeholder trong Shared). `scripts/check.sh` chạy toàn bộ kiểm tra backend + frontend (bỏ qua phần chưa scaffold).
   Xong khi: `scripts/check.sh` xanh; thêm thử một import vi phạm thì Deptrac báo đỏ và hook báo lại (rồi xoá).
 - [ ] **M0-05 Shared kernel.** Cài `spatie/laravel-data`. `QuestionType`, `Module`, `Skill`, value object `Band`, base `DomainException`, State machine tự viết + `StateCast` (ADR-0015).
   Xong khi: unit test cho `Band` (biên 0, 9, bước 0.5, giá trị sai) và cho State (transition hợp lệ / không hợp lệ, cast lưu và đọc lại).

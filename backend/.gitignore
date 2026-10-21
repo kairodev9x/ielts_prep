@@ -25,3 +25,6 @@ _ide_helper.php
 Homestead.json
 Homestead.yaml
 Thumbs.db
+
+# Deptrac default cache location (configured path is storage/framework/cache)
+/.deptrac.cache

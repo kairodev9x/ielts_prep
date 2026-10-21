@@ -178,7 +178,7 @@ project/
 │   └── adr/                     0001-….md, mỗi quyết định một file
 ├── backend/
 │   ├── CLAUDE.md                rule riêng backend (tạo ở M0)
-│   ├── deptrac.yaml  phpstan.neon  pint.json
+│   ├── deptrac.php  phpstan.neon  pint.json
 │   ├── config/ai.php  config/import.php
 │   ├── resources/prompts/
 │   ├── src/
@@ -221,34 +221,23 @@ project/
         └── types/api/           type sinh từ DTO backend
 ```
 
-## 10. Deptrac (phác thảo)
+## 10. Deptrac
 
-Mỗi domain là hai layer: `<X>` (nội bộ) và `<X>Public` (`Contracts/`, `Events/`, DTO công khai trong `Data/`).
+Nguồn sự thật: [`backend/deptrac.php`](../backend/deptrac.php) (config PHP của Deptrac 4). Mỗi domain là hai layer: `<X>` (nội bộ) và `<X>Public` (`Contracts/` + `Events/`). DTO mà Contracts trả về phải đặt trong `Contracts/` (hoặc là type của Shared).
 
-```yaml
-deptrac:
-  paths: [./src]
-  layers:
-    - { name: Shared,       collectors: [{ type: directory, value: src/Domain/Shared/.* }] }
-    - { name: ExamPublic,   collectors: [{ type: directory, value: src/Domain/Exam/(Contracts|Events)/.* }] }
-    - { name: Exam,         collectors: [{ type: bool, must: [{ type: directory, value: src/Domain/Exam/.* }],
-                                           must_not: [{ type: directory, value: src/Domain/Exam/(Contracts|Events)/.* }] }] }
-    # … tương tự cho Import, Practice, Assessment, LearnerProfile
-    - { name: Support,      collectors: [{ type: directory, value: src/Support/.* }] }
-    - { name: App,          collectors: [{ type: directory, value: src/App/.* }] }
-  ruleset:
-    Shared:     []
-    ExamPublic: [Shared]
-    Exam:       [Shared, ExamPublic]
-    Import:     [Shared, ImportPublic, ExamPublic]
-    Practice:   [Shared, PracticePublic, ExamPublic]
-    Assessment: [Shared, AssessmentPublic]
-    LearnerProfile: [Shared, LearnerProfilePublic, PracticePublic, AssessmentPublic]
-    Support:    [Shared, Import, Assessment, ImportPublic, AssessmentPublic]
-    App:        [+Support, +Exam, +Import, +Practice, +Assessment, +LearnerProfile]
-```
+| Layer | Được phụ thuộc vào |
+| --- | --- |
+| `Shared` | — |
+| `<X>Public` (mọi domain) | `Shared` |
+| `Exam` | `Shared`, `ExamPublic` |
+| `Import` | `Shared`, `ImportPublic`, `ExamPublic` |
+| `Practice` | `Shared`, `PracticePublic`, `ExamPublic` |
+| `Assessment` | `Shared`, `AssessmentPublic` |
+| `LearnerProfile` | `Shared`, `LearnerProfilePublic`, `PracticePublic`, `AssessmentPublic` |
+| `Support` | `Shared`, `Import`, `ImportPublic`, `Assessment`, `AssessmentPublic` |
+| `App` | tất cả |
 
-Cú pháp chính xác kiểm chứng khi cài (M0-04). DTO mà Contracts trả về phải nằm trong `Contracts/` hoặc được khai báo vào layer Public.
+Phụ thuộc vào Laravel/vendor không bị chặn (Deptrac báo "Uncovered"). Đã kiểm chứng ở M0-04: Practice → `Exam\Models` bị chặn, Domain → `App\` bị chặn, Practice → `Exam\Contracts` được phép.
 
 ## 11. Quyết định đã chốt (ADR)
 

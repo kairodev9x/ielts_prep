@@ -21,8 +21,8 @@ php artisan schedule:work                      # scheduler (tự nộp attempt h
 php artisan test                               # PHPUnit
 php artisan test --filter=PublishExamVersion   # chạy một test
 vendor/bin/pint                                # format
-vendor/bin/deptrac analyse                     # ranh giới domain
-vendor/bin/phpstan analyse                     # Larastan level max
+vendor/bin/deptrac analyse                     # ranh giới domain (config: deptrac.php)
+vendor/bin/phpstan analyse --memory-limit=1G   # Larastan level max (config: phpstan.neon)
 ../scripts/check.sh                            # tất cả các kiểm tra (tạo ở M0-04)
 ```
 
@@ -76,7 +76,8 @@ Ví dụ "người học publish một phiên bản đề":
 | `json_decode` output AI rồi dùng thẳng | Validate → DTO `fromAiResponse()` |
 | Job nhận model `new ExtractExamJob($importJob)` | `new ExtractExamJob(importJobId: $importJob->id)` |
 | Query thiếu `ownedBy()` | Luôn lọc theo người học |
-| Sửa `deptrac.yaml` / `phpstan.neon` để hết lỗi | Sửa code; nếu rule sai thì hỏi + ADR |
+| Sửa `deptrac.php` / `phpstan.neon` / `pint.json` để hết lỗi | Sửa code; nếu rule sai thì hỏi + ADR |
+| `@phpstan-ignore`, baseline, ép kiểu `(string)` chỉ để PHPStan im | Sửa nguyên nhân (type thật, DTO, validate) |
 | Gọi Claude API thật trong test | Mock adapter hoặc `Http::fake()` |
 
 ## Laravel 13 — kết quả kiểm chứng

@@ -11,10 +11,10 @@ case "$f" in
 esac
 
 deptrac="$root/backend/vendor/bin/deptrac"
-[ -x "$deptrac" ] && [ -f "$root/backend/deptrac.yaml" ] || exit 0
+[ -x "$deptrac" ] && [ -f "$root/backend/deptrac.php" ] || exit 0
 
 if ! out=$(cd "$root/backend" && "$deptrac" analyse --no-progress 2>&1); then
-  echo "Deptrac: vi phạm ranh giới domain sau khi sửa $f. Sửa code, không sửa deptrac.yaml:" >&2
+  echo "Deptrac: vi phạm ranh giới domain sau khi sửa $f. Sửa code, không sửa deptrac.php:" >&2
   echo "$out" | tail -n 40 >&2
   exit 2
 fi

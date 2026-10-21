@@ -5,7 +5,7 @@ Cập nhật cuối mỗi phiên. Mới nhất ở trên.
 ## Trạng thái hiện tại
 
 - **Milestone:** M0 — Chuẩn bị
-- **Task tiếp theo:** M0-04 Hàng rào chất lượng (Pint, Larastan, Deptrac, `scripts/check.sh`)
+- **Task tiếp theo:** M0-05 Shared kernel
 - **Đang vướng:** —
 
 ## Nhật ký
@@ -14,6 +14,9 @@ Cập nhật cuối mỗi phiên. Mới nhất ở trên.
 - Người dùng cho phép làm tuần tự theo PLAN không cần hỏi, chỉ dừng khi có vấn đề; task xong thì tự commit. Đã ghi vào `CLAUDE.md`.
 - Người dùng đã tạo `backend/.env`; `php artisan serve` + `/api/health` trả 200.
 - Xong M0-03: 6/7 package dùng được trên Laravel 13 + PHP 8.3 (bảng chi tiết trong `backend/CLAUDE.md`). `spatie/laravel-model-states` bản hỗ trợ Laravel 13 cần PHP 8.4 → ADR-0015 tự viết State trong Shared (làm ở M0-05).
+- Xong M0-04: Larastan 3.13 (level max), Deptrac 4.7.2, Pint (`laravel` + `declare_strict_types`), `scripts/check.sh` (chạy hết các bước, exit 1 nếu có bước đỏ). Đã chứng minh Deptrac + hook chặn Practice → `Exam\Models` và Domain → `App\`, cho phép Practice → `Exam\Contracts`.
+- Quyết định: Deptrac dùng config PHP (`deptrac.php`, mặc định của v4) thay YAML; hook cập nhật theo.
+- Quyết định: bỏ disk `public` và tắt `serve` của disk `local` trong `config/filesystems.php` — PDF không bao giờ truy cập được qua URL. (Cũng là cách sửa đúng lỗi PHPStan max ở dòng `rtrim(env('APP_URL'))` của skeleton, thay vì ép kiểu.)
 
 ### 2026-10-21 (phiên 3)
 - Xong M0-00: PHP 8.3.6, Composer 2.10.3, Node 24.22.0 (mặc định nvm vẫn là Node 10).
