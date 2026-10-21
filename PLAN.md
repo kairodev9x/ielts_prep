@@ -1,0 +1,104 @@
+# PLAN
+
+Milestone làm tuần tự. Mỗi task vừa một phiên Claude Code (thường ≤ ~10 file). Task ID dùng trong tên nhánh và `PROGRESS.md`.
+
+**Xong một task khi:** tiêu chí "Xong khi" đạt, đúng các AC liên quan trong `SPEC.md`, có test, kiểm tra (Pint, Deptrac, Larastan, test, lint) xanh, `PROGRESS.md` đã cập nhật.
+
+---
+
+## M0 — Chuẩn bị và hàng rào kiến trúc
+
+Mục tiêu: repo chạy được, CI bắt được vi phạm kiến trúc **trước** feature đầu tiên.
+
+- [x] **Tài liệu nền.** `CLAUDE.md` (gốc, backend, frontend), `SPEC.md`, `PLAN.md`, `PROGRESS.md`, `docs/ARCHITECTURE.md`, `docs/CONVENTIONS.md`, `docs/GLOSSARY.md`, ADR 0001–0014, hook trong `.claude/`.
+- [x] **M0-00 Môi trường (người dùng tự làm).** Cài PHP 8.3+ (mbstring, xml, curl, mysql, zip, bcmath, intl), Composer 2, Node ≥ 20 LTS (`nvm install --lts`), kiểm tra Docker chạy được.
+  Xong khi: `php -v`, `composer -V`, `node -v` (≥ 20), `docker compose version` đều chạy.
+- [x] **M0-01 Repo + Docker.** `git init`, `.gitignore` (gồm `backend/tests/Fixtures/private/`), `.editorconfig`, `docker-compose.yml` MySQL 8.0 port 3307 (DB `ielts_prep` và `ielts_prep_test`).
+  Xong khi: `docker compose up -d` lên, kết nối được từ host.
+- [ ] **M0-02 Scaffold Laravel 13** trong `backend/` (thư mục đã có `CLAUDE.md` → tạo project ở thư mục tạm rồi chuyển vào, giữ nguyên `CLAUDE.md`). Dời app path sang `src/App`, PSR-4 `App\`, `Domain\`, `Support\`. Cấu hình MySQL, queue `database`. Cập nhật mục Lệnh và "Laravel 13 — cần kiểm chứng" trong `backend/CLAUDE.md`.
+  Xong khi: `php artisan about` chạy, route `/api/health` trả 200, test mặc định xanh.
+- [ ] **M0-03 Kiểm tra package.** Thử cài Sanctum, Fortify, Larastan, Deptrac, `spatie/laravel-data`, `spatie/laravel-model-states`, `spatie/typescript-transformer` trên Laravel 13.
+  Xong khi: mỗi package có kết luận "dùng" hoặc "tự viết"; ADR liên quan (0008, 0010, 0013) được cập nhật nếu kết luận khác dự kiến.
+- [ ] **M0-04 Hàng rào chất lượng.** Pint, Larastan level max, Deptrac với layer theo `ARCHITECTURE.md` §10 (domain còn rỗng, chỉ thư mục + class placeholder trong Shared). `scripts/check.sh` chạy toàn bộ kiểm tra backend + frontend (bỏ qua phần chưa scaffold).
+  Xong khi: `scripts/check.sh` xanh; thêm thử một import vi phạm thì Deptrac báo đỏ và hook báo lại (rồi xoá).
+- [ ] **M0-05 Shared kernel.** `QuestionType`, `Module`, `Skill`, value object `Band`, base `DomainException`, base State/DTO nếu M0-03 kết luận tự viết.
+  Xong khi: unit test cho `Band` (biên 0, 9, bước 0.5, giá trị sai).
+- [ ] **M0-06 Auth.** Sanctum SPA + Fortify headless (register, login, logout, `GET /api/me`). CORS + stateful domain cho Vite dev server.
+  Xong khi: HTTP test đăng ký/đăng nhập/đăng xuất; gọi `/api/me` khi chưa login trả 401.
+- [ ] **M0-07 Scaffold frontend.** Chốt cách làm CSS trước (ADR-0013). Vite + React 19 + TS strict, ESLint, Vitest, React Router, TanStack Query, API client có XSRF, Vite proxy `/api` `/sanctum`. Trang S-01, S-02, logout. Thư mục đã có `CLAUDE.md` → giữ nguyên.
+  Xong khi: đăng nhập từ trình duyệt được, `npm run lint && npm run typecheck && npm run test` xanh.
+- [ ] **M0-08 CI.** GitHub Actions: job backend (MySQL service, Pint, Deptrac, Larastan, PHPUnit) và job frontend (lint, typecheck, test).
+  Xong khi: push lên GitHub chạy xanh.
+- [ ] **M0-09 Rà lại tài liệu sau scaffold.** Đối chiếu `CLAUDE.md` (3 file), ARCHITECTURE, ADR với thực tế sau M0-02 → M0-08; sửa chỗ lệch (lệnh, đường dẫn, kết quả kiểm chứng Laravel 13).
+
+## M1 — Reference implementation: domain Exam
+
+Mục tiêu: một domain mẫu hoàn chỉnh. **Người dùng review từng dòng** trước khi sang M2; mọi domain sau copy cấu trúc này.
+
+- [ ] **M1-01 Schema + model.** Migration và model `Exam`, `ExamVersion`, `Section`, `QuestionGroup`, `Question` (có `learner_id`), factory, query builder với `ownedBy()`.
+  Xong khi: factory tạo được một đề Reading đủ 3 passage, 40 câu.
+- [ ] **M1-02 Value object.** `AnswerKey`, `WordLimit` + cast. Quy tắc: không phân biệt hoa thường, trim, nhiều đáp án chấp nhận, kiểm số từ.
+  Xong khi: unit test phủ các trường hợp biên (đáp án có số, có gạch nối, "ONE WORD AND/OR A NUMBER").
+- [ ] **M1-03 State `ExamVersion`.** `Draft → Published`; publish khi thiếu đáp án hoặc câu hỏi thì ném exception.
+- [ ] **M1-04 Action tạo bản nháp.** `CreateExamDraft` nhận DTO `ExamDraftData` (cấu trúc đề đầy đủ), implement `Contracts\CreatesExamDraft`. Phát `ExamDraftCreated`.
+- [ ] **M1-05 Action sửa bản nháp.** `ReviseQuestion`, `ReviseQuestionGroup`, `RevisePassage`; chỉ sửa được version Draft. Phát `QuestionRevised`.
+- [ ] **M1-06 Publish + version mới.** `PublishExamVersion`; `CreateNewVersionFromPublished` clone version đã publish thành Draft mới.
+  Xong khi: test chứng minh version đã publish không đổi sau khi sửa bản mới.
+- [ ] **M1-07 `PublishedExamReader`.** Contract trả DTO snapshot của version đã publish (kèm đáp án) cho Practice.
+- [ ] **M1-08 HTTP API Exam.** Danh sách đề, chi tiết version, sửa bản nháp, publish. Policy chủ sở hữu.
+  Xong khi: HTTP test có case người học khác truy cập trả 403/404.
+- [ ] **M1-09 Review reference implementation.** Người dùng review; sửa theo góp ý; cập nhật `CONVENTIONS.md` nếu có quy ước mới.
+
+## M2 — Import Reading
+
+- [ ] **M2-01 Model `ImportJob` + `SourceDocument`**, state `Uploaded → Extracting → Succeeded | Failed`, retry `Failed → Extracting`.
+- [ ] **M2-02 `StartImport`.** Upload PDF + khoảng trang đề / đáp án + module (validate mime, ≤ 50 MB, tổng ≤ 40 trang theo ADR-0012, giá trị trong `config/import.php`), lưu private, dispatch `ExtractExamJob`. Chọn công cụ cắt trang PDF (hỏi trước khi thêm package/binary).
+- [ ] **M2-03 Interface `ExamExtractor` + DTO `ExtractedExam`** (validate đầy đủ) + `MockExamExtractor` đọc fixture JSON.
+- [ ] **M2-04 `ExtractExamJob` + `RunExtraction`.** Gọi extractor → `CreatesExamDraft` → state + event. Lỗi → `Failed` có lý do. Action `RetryImport`.
+  Xong khi: test end-to-end với Mock: upload → job → có ExamVersion Draft.
+- [ ] **M2-05 `ClaudeClient` + `ClaudeExamExtractor`.** `config/ai.php`, gửi PDF dạng document, prompt `prompts/import/extract-reading.v1.md`, parse + validate JSON, ghi token. Kiểm tra giới hạn PDF hiện hành trong docs Anthropic.
+  Xong khi: test với `Http::fake()`; chạy tay một PDF thật thành công.
+- [ ] **M2-06 Eval extract.** Lệnh `eval:extraction`, fixture trong `tests/Fixtures/private/` (gồm file JSON đáp án chuẩn tự soạn), báo tỉ lệ đúng theo trường.
+- [ ] **M2-07 API Import.** Upload, danh sách, chi tiết trạng thái, retry.
+- [ ] **M2-08 Frontend upload + trạng thái (S-10, S-11).** Chọn file, xem thumbnail trang bằng pdf.js và chọn khoảng trang, danh sách import, polling trạng thái, token đã dùng, lỗi + nút retry.
+- [ ] **M2-09 Frontend review bản nháp (S-12).** Hiện passage bên trái, nhóm câu + đáp án bên phải; sửa câu, dạng câu, đáp án; đánh dấu chỗ AI không chắc chắn (nếu extractor trả về); nút publish.
+
+## M3 — Practice Reading
+
+- [ ] **M3-01 Model `Attempt`, `AttemptAnswer`**, `AttemptMode`, state `InProgress → Submitted → Scored`.
+- [ ] **M3-02 `StartAttempt`.** Chỉ version đã publish; Practice = một section, Test = full đề + `deadline`.
+- [ ] **M3-03 `SaveAnswer`** (autosave, idempotent) — từ chối khi đã nộp hoặc quá deadline.
+- [ ] **M3-04 `ScoringPolicy` theo `QuestionType`** + unit test từng dạng.
+- [ ] **M3-05 `BandConverter`** Academic / GT, bảng có ghi nguồn.
+- [ ] **M3-06 `SubmitAttempt` + `ScoreAttempt`.** Phát `AttemptScored` mang kết quả từng câu.
+- [ ] **M3-07 Tự nộp khi hết giờ.** Scheduled command nộp các Attempt Test quá deadline; request trễ cũng kích hoạt nộp.
+- [ ] **M3-08 API Practice.**
+- [ ] **M3-09 Frontend màn làm bài.** Chia đôi passage / câu hỏi, input theo từng dạng câu, timer theo deadline server, autosave, cảnh báo rời trang.
+- [ ] **M3-10 Frontend kết quả.** Điểm thô, band, từng câu đúng/sai + đáp án chấp nhận.
+
+## M4 — LearnerProfile
+
+- [ ] **M4-01 Model `LearnerProfile`, `QuestionTypeMastery`**, interface `MasteryCalculator` + bản tỉ lệ đúng N câu gần nhất (ADR-0011).
+- [ ] **M4-02 Listener `UpdateMasteryOnAttemptScored`** (queued, idempotent theo attempt). Phát `QuestionTypeMasteryUpdated`, `WeaknessIdentified`.
+- [ ] **M4-03 API thống kê:** mastery theo dạng câu, điểm yếu, lịch sử band Reading.
+- [ ] **M4-04 Frontend màn thống kê:** biểu đồ mastery theo dạng câu, danh sách điểm yếu, band theo thời gian.
+
+## M5 — Writing Task 2
+
+- [ ] **M5-01 Model `WritingSubmission`**, state `Submitted → Grading → Graded | Failed`, value object `CriterionScore`.
+- [ ] **M5-02 Interface `EssayGrader` + DTO `GradingResult` + `MockEssayGrader`.**
+- [ ] **M5-03 `SubmitEssay` + `GradeEssayJob`**, retry khi `Failed`.
+- [ ] **M5-04 `ClaudeEssayGrader`** + prompt `prompts/assessment/grade-task2.v1.md` (band + nhận xét + lỗi cụ thể theo 4 tiêu chí).
+- [ ] **M5-05 Listener `UpdateMasteryOnEssayGraded`** → `CriterionMastery`.
+- [ ] **M5-06 API + frontend:** viết bài (đếm từ, timer tuỳ chọn), xem kết quả chấm, lịch sử.
+
+## M6 — Hoàn thiện MVP
+
+- [ ] **M6-01** Trang chủ: đề gần đây, attempt dở dang, điểm yếu nổi bật.
+- [ ] **M6-02** Xử lý lỗi và trạng thái rỗng toàn app; loading skeleton.
+- [ ] **M6-03** README portfolio: ảnh chụp, sơ đồ kiến trúc, cách chạy, quyết định chính (link ADR).
+- [ ] **M6-04** Review bảo mật: quyền sở hữu mọi endpoint, upload file, rate limit endpoint gọi AI.
+
+## Sau MVP (chưa chia task)
+
+Listening (upload audio từng Part), Writing Task 1 (crop ảnh biểu đồ từ PDF), gợi ý bài luyện theo điểm yếu, tự soạn đề bằng tay (dùng chung `CreateExamDraft`), Speaking.

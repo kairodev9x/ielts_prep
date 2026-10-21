@@ -1,0 +1,203 @@
+# Quy ước code
+
+Áp dụng cho mọi code trong repo. Mục tiêu: code đọc như sách *Laravel Beyond CRUD*, không như tutorial CRUD. Khi phân vân, nhìn reference implementation của domain **Exam** (M1) và làm giống nó.
+
+---
+
+## 1. Backend — building block
+
+### Action — một use case một class
+
+- Tên là động từ + danh từ: `StartImport`, `PublishExamVersion`, `SubmitAttempt`.
+- Một method public `execute()`, nhận DTO (hoặc vài ID có kiểu), trả về model hoặc DTO.
+- Ghi dữ liệu → bọc trong `DB::transaction()`. Phát event bên trong transaction (event là `ShouldDispatchAfterCommit`).
+- Phụ thuộc inject qua constructor. Action được gọi Action khác qua constructor injection, không `app()` / `resolve()`.
+- Không đọc `request()`, `auth()`, `session()` trong Action. Người học hiện tại được truyền vào qua DTO.
+
+```php
+final class PublishExamVersion
+{
+    public function execute(PublishExamVersionData $data): ExamVersion
+    {
+        return DB::transaction(function () use ($data): ExamVersion {
+            $version = ExamVersion::query()
+                ->ownedBy($data->learnerId)
+                ->findOrFail($data->examVersionId);
+
+            $version->publish();
+
+            event(new ExamPublished(examId: $version->exam_id, examVersionId: $version->id));
+
+            return $version;
+        });
+    }
+}
+```
+
+### Controller — mỏng
+
+- Chỉ: authorize (Policy) → validate (FormRequest) → tạo DTO → gọi Action → trả API Resource.
+- Không query, không if/else nghiệp vụ. Một controller làm một resource; dùng invokable controller khi chỉ có một action.
+
+```php
+final class PublishExamVersionController
+{
+    public function __invoke(PublishExamVersionRequest $request, PublishExamVersion $action, int $versionId): ExamVersionResource
+    {
+        $version = $action->execute(PublishExamVersionData::fromRequest($request, $versionId));
+
+        return new ExamVersionResource($version);
+    }
+}
+```
+
+### Model — Eloquent trong domain
+
+- Nằm ở `Domain/<X>/Models/`. Luôn `final`, có `@property` docblock hoặc type cho Larastan.
+- Được chứa **behavior nghiệp vụ nhỏ, tên rõ nghĩa** (`publish()`, `markAsFailed(string $reason)`, `isExpired(CarbonImmutable $now)`).
+- **Không:** query phức tạp, gọi HTTP/AI, dispatch job, đọc config nghiệp vụ.
+- Không dùng `$guarded = []`. Khai báo `$fillable` hoặc set thuộc tính tường minh.
+- `casts()` cho enum, value object, state, datetime (`immutable_datetime`).
+- Relationship chỉ trong cùng domain. Chéo domain chỉ lưu ID (`exam_version_id`), không `belongsTo`.
+
+### QueryBuilder — mọi query phức tạp
+
+- Mỗi model có query builder riêng ở `Domain/<X>/QueryBuilders/` (`ExamVersionQueryBuilder extends Builder`), gắn qua `newEloquentBuilder()` hoặc attribute `#[UseEloquentBuilder]` nếu Laravel 13 hỗ trợ.
+- Không dùng local scope `scopeX`.
+- Method trả về `self` để chain: `->ownedBy($learnerId)->published()->latestFirst()`.
+- Bắt buộc có `ownedBy()` cho mọi model có `learner_id`.
+
+### State — vòng đời
+
+- Mọi cột status đi qua State class (`spatie/laravel-model-states`, hoặc base class tự viết trong Shared nếu package chưa hỗ trợ Laravel 13).
+- Transition khai báo tập trung; chuyển không hợp lệ ném exception của domain.
+- **Không** `if ($model->status === 'draft')`. Dùng `$model->state->canTransitionTo(...)`, `$model->state instanceof Draft`, hoặc method trên State.
+
+### Value object — bất biến, tự validate
+
+- `final readonly class`, constructor validate và ném `InvalidArgumentException` hoặc exception domain.
+- Có `equals()` khi cần so sánh. Không setter.
+- Lưu vào DB qua custom cast ở `ValueObjects/Casts/`.
+- Ví dụ: `Band` (0–9, bước 0.5), `AnswerKey`, `WordLimit`, `RawScore`.
+
+### DTO
+
+- Dùng `spatie/laravel-data` nếu hỗ trợ Laravel 13; nếu không, `final readonly class` + named constructor.
+- Mọi dữ liệu **vào** Action và **ra** qua Contracts có kiểu. Không truyền `array $data` tự do.
+- Named constructor cho nguồn dữ liệu: `fromRequest()`, `fromModel()`, `fromAiResponse()`.
+- DTO từ AI (`ExtractedExam`, `GradingResult`) validate đầy đủ trong `fromAiResponse()`; dữ liệu sai → ném `InvalidAiResponse`.
+
+### Enum
+
+- Backed enum (`string`), giá trị snake_case, tên case PascalCase: `case TrueFalseNotGiven = 'true_false_not_given';`.
+- Logic gắn với enum đặt trong method của enum (`label()`, `skill()`).
+
+### Event và Listener
+
+- Event: `final readonly class`, chỉ ID + scalar + DTO, tên quá khứ (`ExamPublished`). Implement `ShouldDispatchAfterCommit`.
+- Listener chéo domain: tên `<Việc làm>On<Event>` (`UpdateMasteryOnAttemptScored`), đặt ở domain nghe, thường `ShouldQueue`.
+- Đăng ký listener tường minh trong provider của `App` (không dựa vào auto-discovery xuyên `src/`).
+
+### Job
+
+- Chỉ mang ID: `new ExtractExamJob(importJobId: $job->id)`.
+- `final`, khai báo `$tries`, `backoff()`, `$timeout`. Gọi Action để làm việc thật; Job không chứa logic.
+- Idempotent: chạy lại an toàn (kiểm tra state trước khi làm).
+
+### Exception
+
+- Mỗi domain có exception riêng ở `Exceptions/`, kế thừa `Domain\Shared\Exceptions\DomainException`.
+- Tên nói nghiệp vụ: `ExamVersionAlreadyPublished`, `AttemptDeadlinePassed`.
+- `App` map exception domain → HTTP 409/422 tập trung trong `bootstrap/app.php`.
+
+### Contracts — bề mặt công khai
+
+- Interface + DTO mà domain khác được dùng. Tên là năng lực: `CreatesExamDraft`, `PublishedExamReader`.
+- DTO trả qua Contracts không lộ model Eloquent.
+
+---
+
+## 2. Ranh giới domain (Deptrac kiểm tra)
+
+- Domain chỉ dùng `Shared` + `Contracts/` + `Events/` của domain khác.
+- Không model nội bộ, không relationship, không join chéo domain. Cần dữ liệu domain khác → qua Contracts.
+- Domain không import `App\` hay `Support\`.
+- AI chỉ gọi qua interface; output validate thành DTO trước khi vào domain.
+
+---
+
+## 3. Database
+
+- Tên bảng: số nhiều snake_case theo glossary (`exam_versions`, `question_groups`, `attempt_answers`).
+- Khoá chính `id` bigint; FK cùng domain dùng `foreignId()->constrained()`; ID chéo domain **không** khai báo FK constraint (chỉ index) để giữ domain tách được.
+- Ngoại lệ: `learner_id` có FK tới `users`.
+- Mọi bảng dữ liệu người học có `learner_id` + index.
+- Migration không sửa sau khi đã merge; thay đổi = migration mới.
+- Nội dung có cấu trúc lồng (câu trả lời được chấp nhận, options của câu hỏi) → cột JSON + cast sang value object.
+
+---
+
+## 4. HTTP API
+
+- REST JSON, prefix `/api`. Route của người học trong `src/App/Learner/routes.php`.
+- URL dạng kebab-case số nhiều: `/api/exam-versions/{id}/publish`.
+- Response qua API Resource; key JSON camelCase.
+- Lỗi validation: chuẩn 422 của Laravel. Lỗi nghiệp vụ: `{ "error": { "code": "exam_version_already_published", "message": "..." } }`.
+- Authorization qua Policy; không kiểm tra quyền trong Action.
+- Type TypeScript cho response sinh từ DTO/Resource bằng `spatie/typescript-transformer` (ADR-0013) vào `frontend/src/types/api/`. Không viết tay type trùng.
+
+---
+
+## 5. AI và prompt
+
+- Prompt: `backend/resources/prompts/<domain>/<name>.v<N>.md`. Đổi prompt đáng kể → tạo version mới, giữ bản cũ để so sánh eval.
+- Prompt yêu cầu output JSON theo schema mô tả trong chính file prompt.
+- Adapter log: model, prompt version, input/output tokens, thời gian. Không log nội dung PDF hay bài viết ở level info.
+- Không gọi API thật trong test. Test của adapter Claude dùng `Http::fake()`.
+- Eval extract: `php artisan eval:extraction` chạy trên `tests/Fixtures/private/`, in tỉ lệ đúng theo trường (câu hỏi, dạng câu, đáp án). Chạy mỗi khi đổi prompt hoặc model.
+
+---
+
+## 6. Test
+
+- PHPUnit. Mỗi Action có feature test (database thật, `RefreshDatabase`) trong `tests/Domain/<X>/Actions/`.
+- Unit test cho value object, `ScoringPolicy`, `BandConverter`, State transition.
+- HTTP test cho mỗi endpoint: happy path + 403 (người học khác) + 422.
+- Tên test mô tả hành vi: `test_publishing_an_already_published_version_throws()`.
+- Factory cho mọi model, có state factory cho trạng thái (`ExamVersion::factory()->published()`).
+- Dùng `MockExamExtractor` / `MockEssayGrader` thay vì mock tay interface khi có thể.
+- Thời gian: `$this->travelTo(...)` / `CarbonImmutable::setTestNow()`, không `sleep`.
+
+---
+
+## 7. Style PHP
+
+- `declare(strict_types=1);` mọi file.
+- Class `final` mặc định; `readonly` cho DTO, VO, event.
+- Type đầy đủ cho param, return, property. Không `mixed` trừ khi bắt buộc.
+- Pint (preset `laravel`) + Larastan level max, không baseline.
+- Không helper toàn cục mới. Không facade trong Domain ngoại trừ `DB` (transaction) và `Event`/`event()`; ưu tiên inject.
+- Comment giải thích *vì sao*, không lặp lại *cái gì*.
+
+---
+
+## 8. Frontend
+
+- React 19 function component + hook; TypeScript `strict`.
+- Tổ chức theo feature: `src/features/<feature>/{api,components,hooks,pages}`. Code dùng chung ở `src/shared/`.
+- Server state qua TanStack Query; không lưu dữ liệu server vào `useState`/context. State UI cục bộ dùng `useState`/`useReducer`.
+- API client một chỗ (`src/shared/api/client.ts`), gửi cookie Sanctum + XSRF. Hàm gọi API của feature nằm trong `features/<x>/api/`.
+- Type response lấy từ `src/types/api/` (sinh tự động).
+- Component: PascalCase file `.tsx`; hook: `useX.ts`; mỗi file một component export chính.
+- Không `any`. Không tắt rule ESLint bằng comment trừ khi có lý do ghi rõ.
+- Màn làm bài: autosave debounce (~1s) + lưu khi rời trang; timer hiển thị theo `deadline` từ server, không tự đếm làm nguồn sự thật.
+- Test: Vitest + Testing Library cho logic và component quan trọng (timer, form trả lời, màn review đề).
+
+---
+
+## 9. Git
+
+- Nhánh: `main` luôn xanh. Làm việc trên `feat/<task-id>-<slug>` (ví dụ `feat/M1-03-exam-version-state`).
+- Commit: Conventional Commits tiếng Anh, chủ đề ≤ 72 ký tự: `feat(exam): add ExamVersion publish transition`.
+- Mỗi task một hoặc vài commit có nghĩa; không commit code đỏ test.
+- Không commit `.env`, PDF thật, file sinh ra (`vendor/`, `node_modules/`, `dist/`).

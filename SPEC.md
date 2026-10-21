@@ -1,0 +1,144 @@
+# SPEC — IELTS Prep MVP
+
+Hành vi người dùng thấy được của MVP (Reading + Writing Task 2). Mỗi mục có tiêu chí chấp nhận (AC) để viết test và để review. Kiến trúc xem `docs/ARCHITECTURE.md`; thuật ngữ xem `docs/GLOSSARY.md`.
+
+Quy ước: **US** = user story, **AC** = tiêu chí chấp nhận. Mã màn hình (S-xx) dùng trong `PLAN.md`.
+
+---
+
+## 1. Tài khoản
+
+**US-01** Là người học, tôi đăng ký / đăng nhập bằng email + mật khẩu để có thư viện đề riêng.
+
+- AC1: Đăng ký cần tên, email (duy nhất), mật khẩu ≥ 8 ký tự, nhập lại mật khẩu khớp.
+- AC2: Đăng nhập sai → thông báo chung "Email hoặc mật khẩu không đúng" (không nói trường nào sai).
+- AC3: Chưa đăng nhập vào trang bất kỳ (trừ login/register) → chuyển tới login, đăng nhập xong quay lại trang cũ.
+- AC4: Đăng xuất xoá phiên; nút back của trình duyệt không xem lại được dữ liệu.
+
+Màn hình: **S-01 Đăng nhập**, **S-02 Đăng ký**.
+
+---
+
+## 2. Import đề Reading từ PDF
+
+**US-10** Tôi tải PDF đề Reading lên và chọn trang đề, trang đáp án để hệ thống dựng thành đề.
+
+- AC1: Chỉ nhận file PDF ≤ 50 MB. Sai định dạng hoặc quá lớn → báo lỗi trước khi upload xong.
+- AC2: Sau khi chọn file, tôi xem thumbnail các trang và chọn **khoảng trang đề** (bắt buộc) và **khoảng trang đáp án** (tuỳ chọn).
+- AC3: Tổng số trang chọn > 40 → không cho gửi, hiện giới hạn.
+- AC4: Tôi đặt tên đề (gợi ý từ tên file) và chọn module Academic / General Training (mặc định Academic).
+- AC5: Gửi xong → chuyển tới S-11 với trạng thái "Đang xử lý".
+
+**US-11** Tôi theo dõi trạng thái các lần import và retry khi lỗi.
+
+- AC1: Danh sách import mới nhất ở trên: tên, ngày, trạng thái (Đã tải lên / Đang extract / Xong / Lỗi), số token đã dùng.
+- AC2: Trạng thái tự cập nhật (polling ~3 giây) khi còn import đang chạy; dừng polling khi hết.
+- AC3: Import lỗi hiện lý do dễ hiểu và nút **Thử lại**. Retry không bắt upload lại file.
+- AC4: Import xong có nút **Review bản nháp** dẫn tới S-12.
+
+**US-12** Tôi review và sửa bản nháp trước khi publish.
+
+- AC1: Bố cục hai cột: trái là passage của section đang chọn, phải là các nhóm câu hỏi của section đó. Chuyển section bằng tab Passage 1/2/3.
+- AC2: Sửa được: nội dung passage, hướng dẫn nhóm, dạng câu (`QuestionType`), nội dung câu, các lựa chọn, đáp án chấp nhận (nhiều giá trị), giới hạn từ.
+- AC3: Câu thiếu đáp án hoặc trường AI không chắc được đánh dấu nổi bật; có bộ lọc "chỉ hiện câu cần xem".
+- AC4: Thay đổi lưu tự động (hoặc nút Lưu rõ ràng) và không mất khi tải lại trang.
+- AC5: **Publish** bị chặn khi còn câu thiếu đáp án hoặc tổng số câu ≠ 40; hiện danh sách vấn đề.
+- AC6: Publish xong, đề xuất hiện trong thư viện (S-20) và không sửa được nữa. Muốn sửa → nút **Tạo phiên bản mới** tạo bản nháp mới; lịch sử làm bài cũ giữ nguyên.
+
+Màn hình: **S-10 Upload**, **S-11 Danh sách import**, **S-12 Review bản nháp**.
+
+---
+
+## 3. Thư viện đề
+
+**US-20** Tôi xem các đề của mình và bắt đầu làm bài.
+
+- AC1: Chỉ thấy đề của mình. Mỗi đề: tên, module, số lần đã làm, band gần nhất, trạng thái (Bản nháp / Đã publish).
+- AC2: Đề bản nháp chỉ có nút Review; đề đã publish có **Luyện tập** (chọn passage) và **Thi thử**.
+- AC3: Có attempt dở dang của đề → hiện **Tiếp tục**.
+
+Màn hình: **S-20 Thư viện đề**.
+
+---
+
+## 4. Làm bài Reading
+
+**US-30** Chế độ Luyện tập: tôi làm một passage, không giới hạn giờ.
+
+- AC1: Bố cục hai cột như đề thật: passage trái (cuộn riêng), câu hỏi phải (cuộn riêng).
+- AC2: Ô trả lời đúng dạng câu: radio (TFNG/YNNG, MC một đáp án), checkbox (MC nhiều đáp án), dropdown (matching), ô nhập text (completion, short answer) có hiển thị giới hạn từ.
+- AC3: Câu trả lời tự lưu (debounce ~1 giây). Đóng tab rồi mở lại → còn nguyên câu trả lời.
+- AC4: Thanh điều hướng số câu, câu đã trả lời được tô khác.
+- AC5: Nộp bài có hộp xác nhận, nêu số câu chưa trả lời.
+
+**US-31** Chế độ Thi thử: tôi làm full đề 60 phút.
+
+- AC1: Đồng hồ đếm ngược theo deadline của server; tải lại trang không reset giờ.
+- AC2: Còn 10 phút và 1 phút → nhắc nhở không chặn thao tác.
+- AC3: Hết giờ → tự nộp, chuyển sang trang kết quả. Câu trả lời sau deadline không được tính.
+- AC4: Rời trang khi đang thi → trình duyệt hỏi xác nhận.
+
+**US-32** Tôi xem kết quả ngay sau khi nộp.
+
+- AC1: Điểm thô x/40 (hoặc x/số câu của passage ở chế độ luyện tập) và band (chỉ chế độ Thi thử, theo bảng của module).
+- AC2: Từng câu: câu trả lời của tôi, đúng/sai, các đáp án chấp nhận, dạng câu.
+- AC3: Tóm tắt đúng/sai theo dạng câu của lần này.
+
+Màn hình: **S-30 Làm bài**, **S-31 Kết quả**.
+
+---
+
+## 5. Writing Task 2
+
+**US-40** Tôi nộp bài Writing Task 2 để AI chấm.
+
+- AC1: Nhập đề bài (prompt) và bài viết. Đếm từ trực tiếp; dưới 250 từ → cảnh báo nhưng vẫn cho nộp.
+- AC2: Tuỳ chọn bật đồng hồ 40 phút (chỉ hiển thị, không tự nộp).
+- AC3: Bản nháp bài viết lưu cục bộ, không mất khi tải lại trang.
+- AC4: Nộp xong → trạng thái "Đang chấm", tự cập nhật; lỗi → lý do + **Chấm lại**.
+
+**US-41** Tôi xem kết quả chấm.
+
+- AC1: Band tổng và band từng tiêu chí: Task Response, Coherence & Cohesion, Lexical Resource, Grammatical Range & Accuracy.
+- AC2: Mỗi tiêu chí có nhận xét và các lỗi cụ thể trích từ bài (câu gốc → gợi ý sửa).
+- AC3: Hiện ghi chú rằng điểm do AI ước lượng, không phải điểm chính thức.
+
+**US-42** Tôi xem lịch sử bài viết: ngày, đề bài rút gọn, band tổng, xu hướng theo thời gian.
+
+Màn hình: **S-40 Viết bài**, **S-41 Kết quả chấm**, **S-42 Lịch sử Writing**.
+
+---
+
+## 6. Thống kê và điểm yếu
+
+**US-50** Tôi biết mình yếu dạng câu nào để luyện.
+
+- AC1: Bảng hoặc biểu đồ mastery theo từng dạng câu Reading: % đúng trên 20 câu gần nhất, số mẫu.
+- AC2: Dạng câu có < 8 mẫu hiện "chưa đủ dữ liệu", không bị coi là điểm yếu.
+- AC3: Danh sách điểm yếu (theo ADR-0011), sắp từ yếu nhất.
+- AC4: Biểu đồ band Reading (chế độ Thi thử) và band Writing theo thời gian.
+- AC5: Band trung bình theo tiêu chí Writing trên 5 bài gần nhất, đánh dấu tiêu chí yếu.
+
+Màn hình: **S-50 Thống kê**.
+
+---
+
+## 7. Trang chủ
+
+**US-60** Vào app tôi thấy ngay việc nên làm.
+
+- AC1: Attempt dở dang (nút Tiếp tục), import đang chạy hoặc vừa xong, tối đa 3 điểm yếu nổi bật.
+- AC2: Người mới (chưa có đề) thấy hướng dẫn bắt đầu bằng import PDF.
+
+Màn hình: **S-00 Trang chủ**.
+
+---
+
+## 8. Yêu cầu chung
+
+- **Quyền riêng tư:** truy cập đề, import, attempt, bài viết của người khác → 404.
+- **Lỗi:** mọi màn có trạng thái loading, rỗng và lỗi; lỗi mạng khi autosave hiện báo nhẹ và tự thử lại.
+- **Ngôn ngữ giao diện:** tiếng Việt; nội dung đề giữ nguyên tiếng Anh.
+- **Thiết bị:** desktop là chính (≥ 1280px). Tablet/mobile chỉ cần không vỡ bố cục; làm bài trên mobile không nằm trong MVP.
+- **Hiệu năng:** autosave phản hồi < 300 ms ở môi trường dev; trang làm bài tải < 2 giây với đề 40 câu.
+- **Chi phí AI:** endpoint gọi AI có rate limit theo người học (ví dụ 10 import/ngày, 20 bài chấm/ngày; giá trị nằm trong config).

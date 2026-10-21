@@ -1,0 +1,85 @@
+# CLAUDE.md — IELTS Prep
+
+App ôn thi IELTS có AI. Điểm khác biệt: **import đề từ PDF** thành đề làm trên web, và dùng lịch sử làm bài để **cá nhân hoá** luyện tập. Side project cá nhân, đồng thời là portfolio — chất lượng code quan trọng ngang tính năng.
+
+## Đọc trước khi làm bất cứ việc gì
+
+1. `PROGRESS.md` — đang ở đâu, task tiếp theo là gì.
+2. `PLAN.md` — mô tả và tiêu chí xong của task đó.
+3. `SPEC.md` — hành vi người dùng thấy và tiêu chí chấp nhận (AC) của màn hình liên quan.
+4. `docs/ARCHITECTURE.md` — domain, ranh giới, luồng nghiệp vụ. Lý do từng quyết định: `docs/adr/`.
+5. `docs/CONVENTIONS.md` — cách viết code. **Bắt buộc** đọc trước khi viết code backend hoặc frontend.
+6. `docs/GLOSSARY.md` — thuật ngữ. Tên class, bảng, route, biến phải khớp glossary.
+7. `backend/CLAUDE.md` hoặc `frontend/CLAUDE.md` — khi làm ở thư mục đó.
+
+Không chắc một quy tắc → hỏi, đừng đoán. Tài liệu mâu thuẫn với code → báo lại, không tự chọn.
+
+## Quy trình mỗi phiên
+
+1. Đọc `PROGRESS.md`, xác nhận với người dùng task sẽ làm (một task duy nhất).
+2. Task có nhiều hơn ~3 file hoặc có lựa chọn thiết kế → viết cách tiếp cận ngắn (file nào, class nào, vì sao), **chờ xác nhận** rồi mới code.
+3. Code + test cùng lúc. Không có test thì task chưa xong.
+4. Chạy kiểm tra (`scripts/check.sh` khi đã có từ M0-04; trước đó chạy từng lệnh ở mục Lệnh). Phải xanh.
+5. Cập nhật `PROGRESS.md`: đã xong gì, vướng gì, task tiếp theo, quyết định kỹ thuật mới. Tick checkbox trong `PLAN.md`.
+6. Quyết định kiến trúc mới → đề xuất một file ADR trong `docs/adr/`, không tự ý sửa `ARCHITECTURE.md` mà không nói.
+7. Commit chỉ khi người dùng yêu cầu. Message tiếng Anh, Conventional Commits (`feat:`, `fix:`, `refactor:`, `test:`, `docs:`, `chore:`).
+
+## Luật cứng (vi phạm = làm lại)
+
+- **Không làm ngoài phạm vi task.** Thấy chỗ khác cần sửa → ghi vào `PROGRESS.md` mục "Ghi chú", không sửa.
+- **Không viết kiểu Laravel CRUD truyền thống.** Không có logic trong controller, không có `app/Models` chung, không Fat Model gọi HTTP/AI. Xem `docs/CONVENTIONS.md`.
+- **Ranh giới domain:** domain chỉ dùng `Contracts/` và `Events/` của domain khác, cộng với `Shared`. Không import model của domain khác, không Eloquent relationship chéo domain, không join chéo domain. Chỉ lưu ID.
+- **Mọi bản ghi của người học có `learner_id`** và mọi query đọc dữ liệu người học phải lọc theo chủ sở hữu.
+- **Phiên bản đề đã publish là bất biến.** Sửa đề = tạo `ExamVersion` mới.
+- **AI chỉ gọi qua interface** (`ExamExtractor`, `EssayGrader`). Output AI phải validate thành DTO trước khi vào domain. Test không bao giờ gọi API thật.
+- **Prompt nằm trong `backend/resources/prompts/`**, không viết prompt trong code PHP.
+- **Không truyền array tự do** vào Action hay ra API — dùng DTO.
+- **Không commit** `.env`, khoá API, hay file PDF đề có bản quyền (fixtures thật để trong `backend/tests/Fixtures/private/`, đã gitignore).
+- Không thêm package mới mà chưa hỏi.
+- Không tắt / hạ level / thêm baseline cho Deptrac, Larastan, ESLint để cho qua. Sửa code.
+
+## Cấu trúc repo
+
+```
+CLAUDE.md  SPEC.md  PLAN.md  PROGRESS.md
+docs/      ARCHITECTURE.md, CONVENTIONS.md, GLOSSARY.md, adr/
+backend/   Laravel 13 — src/Domain, src/Support, src/App (xem ARCHITECTURE)
+frontend/  React 19 + TypeScript + Vite
+scripts/   check.sh (chạy mọi kiểm tra)
+.claude/   settings.json + hooks/ (format, Deptrac, chặn sửa .env)
+docker-compose.yml  MySQL 8.0 (port 3307)
+```
+
+## Yêu cầu môi trường
+
+PHP 8.3+ (kèm extension Laravel cần), Composer 2, Node ≥ 20 LTS, Docker. Thiếu → dừng và báo người dùng, không tự cài bằng sudo.
+
+## Hook đang bật (`.claude/settings.json`)
+
+- Sửa file → Pint (PHP) / ESLint `--fix` (TS) tự chạy trên file đó.
+- Sửa PHP trong `backend/src/` → Deptrac chạy; vi phạm được báo lại ngay, phải sửa code trước khi làm tiếp.
+- Ghi vào `.env` bị chặn. Biến môi trường mới → thêm vào `.env.example` và báo người dùng.
+
+## Lệnh
+
+Cập nhật mục này khi scaffold xong (task M0).
+
+```bash
+docker compose up -d                 # MySQL 8.0 tại 127.0.0.1:3307
+cd backend && php artisan serve      # API
+cd backend && php artisan queue:work --queue=ai,default  # worker cho import PDF và chấm Writing
+cd backend && php artisan schedule:work                  # tự nộp attempt hết giờ
+cd frontend && npm run dev           # SPA (proxy /api sang :8000)
+
+scripts/check.sh                     # mọi kiểm tra bên dưới (tạo ở M0-04)
+
+# Kiểm tra backend
+cd backend && vendor/bin/pint --test && vendor/bin/deptrac analyse && vendor/bin/phpstan analyse && php artisan test
+# Kiểm tra frontend
+cd frontend && npm run lint && npm run typecheck && npm run test
+```
+
+## Ngôn ngữ
+
+- Code, tên, comment, commit: tiếng Anh.
+- Trao đổi với người dùng và tài liệu trong `docs/`: tiếng Việt, giữ thuật ngữ kỹ thuật bằng tiếng Anh.

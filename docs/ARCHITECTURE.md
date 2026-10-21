@@ -1,0 +1,271 @@
+# Kiến trúc
+
+Nguồn gốc: doc "IELTS Prep — Ý tưởng & Kiến trúc" (2026-10-21). File này là bản chính thức trong repo; thay đổi kiến trúc phải đi kèm ADR trong `docs/adr/`.
+
+## 1. Tóm tắt
+
+**Modular monolith chia theo domain** trên Laravel, theo phong cách *Laravel Beyond CRUD*: code chia theo nghiệp vụ, Eloquent nằm trong domain, ranh giới giữa domain được kiểm soát bằng Deptrac trong CI.
+
+Đánh đổi có chủ đích: domain phụ thuộc Eloquent, test domain phần lớn cần database. Đổi lại được tốc độ và trọn hệ sinh thái Laravel (Eloquent, Policy, API Resource, factory, queue). Đã cân nhắc DDD chuẩn (Symfony + Doctrine, hoặc mapper tự viết) và không chọn.
+
+## 2. Phạm vi
+
+**MVP:** Reading + Writing Task 2.
+
+| Tính năng | Giai đoạn | Ghi chú |
+| --- | --- | --- |
+| Import PDF Reading → bản nháp → review → publish | MVP | PDF format Cambridge |
+| Làm bài Reading, 2 chế độ Practice / Test | MVP | Autosave, tự nộp khi hết giờ |
+| Chấm tự động, quy đổi band | MVP | Bảng band riêng Academic / General Training |
+| Chấm Writing Task 2 bằng AI | MVP | Xây mới trong domain Assessment |
+| Thống kê điểm yếu theo dạng câu | MVP | Dựa trên lịch sử làm bài |
+| Listening, Writing Task 1, gợi ý luyện theo điểm yếu, tự soạn đề, Speaking | Sau MVP | |
+
+**Cố ý không làm:** fine-tune model, chia sẻ đề / chợ đề, flashcard và từ vựng kiểu app phổ thông, app mobile, thanh toán.
+
+## 3. Nguyên tắc sản phẩm (đã chốt)
+
+1. **Import luôn qua review trước khi publish.** Kết quả extract chỉ là bản nháp.
+2. **Audio Listening upload riêng**, gắn vào từng Part sau khi import.
+3. **Thư viện đề riêng của từng người học.** Không có tính năng chia sẻ (giảm rủi ro bản quyền).
+4. **Cá nhân hoá dựa trên dữ liệu làm bài, không fine-tune.** Tài sản là lịch sử làm bài; ngân hàng đề chỉ là phương tiện.
+
+## 4. Stack
+
+| Thành phần | Lựa chọn | Ghi chú |
+| --- | --- | --- |
+| Backend | Laravel 13, PHP 8.3+ | API JSON thuần, không Blade/Inertia |
+| Frontend | React 19 + TypeScript + Vite, ESLint | SPA riêng trong `frontend/` |
+| Database | MySQL 8.0 qua Docker Compose, port 3307 | Backend và frontend chạy native |
+| Auth | Laravel Sanctum (SPA cookie) + Fortify headless | ADR-0010. Không mô hình hoá thành domain; `User` nằm ở `src/App/Models` |
+| AI | Claude API qua `Http` facade, không SDK ngoài | Model cấu hình qua env |
+| Queue | Laravel queue, driver `database` | Import PDF và chấm Writing chạy nền |
+| Kiểm soát | Deptrac, Larastan (level max), PHPUnit, Pint | Chạy trong GitHub Actions |
+| Frontend libs | React Router, TanStack Query, Vitest + Testing Library, type sinh bằng `spatie/typescript-transformer` | ADR-0013. CSS chưa chốt |
+
+## 5. Các lớp và chiều phụ thuộc
+
+```
+backend/src/
+├── App/       HTTP: controller, form request, API resource, route, provider. Ghép domain với adapter.
+├── Domain/    Nghiệp vụ. Mỗi thư mục con là một domain.
+└── Support/   Adapter hạ tầng (AI, lưu file, PDF…). Implement interface do Domain khai báo.
+```
+
+| Lớp | Được phụ thuộc vào |
+| --- | --- |
+| `Domain\Shared` | Laravel / PHP |
+| `Domain\<X>` (nội bộ) | `Shared`, `Contracts` + `Events` của domain khác |
+| `Domain\<X>\Contracts`, `Domain\<X>\Events` | `Shared`, `Domain\<X>\Data` (DTO công khai) |
+| `Support` | `Domain` (để implement interface), `Shared` |
+| `App` | `Domain`, `Support` |
+
+Không có chiều ngược lại: Domain không bao giờ import `App` hay `Support`.
+
+**Bề mặt công khai của một domain** = `Contracts/` (interface + DTO trả về) và `Events/`. Domain khác cần gọi một use case → domain chủ expose interface trong `Contracts/`, Action implement interface đó, binding đăng ký trong service provider của `App`.
+
+### Namespace và autoload
+
+- `App\` → `src/App/`, `Domain\` → `src/Domain/`, `Support\` → `src/Support/` (PSR-4 trong `composer.json`).
+- Thư mục `app/` mặc định của Laravel được dời sang `src/App` bằng `$app->useAppPath(...)` trong `bootstrap/app.php`. Task M0-02 kiểm chứng cách này chạy với Laravel 13; nếu không ổn thì giữ `app/` cho bootstrap và ghi ADR.
+
+## 6. Các domain
+
+Import và LearnerProfile là phần lõi — hai lý do app tồn tại.
+
+### Import
+- **Trách nhiệm:** nhận PDF, lưu file, chạy extract bằng AI trên queue, theo dõi lỗi và retry, ra lệnh tạo bản nháp đề.
+- **Model:** `ImportJob` (`Uploaded → Extracting → Succeeded | Failed`), `SourceDocument`.
+- **Interface nội bộ:** `ExamExtractor::extract(SourceDocument): ExtractedExam`.
+- **Gọi ra ngoài:** `Exam\Contracts\CreatesExamDraft`.
+- **Event:** `ExamPdfUploaded`, `ExtractionSucceeded`, `ExtractionFailed`.
+- **Ghi lại:** token đã dùng, model, thời gian, lỗi (phục vụ kiểm soát chi phí và debug).
+
+### Exam
+- **Trách nhiệm:** ngân hàng đề — phiên bản, section, nhóm câu, câu hỏi, đáp án; vòng đời `Draft → Published`; sửa bản nháp trong màn review.
+- **Model:** `Exam`, `ExamVersion`, `Section`, `QuestionGroup`, `Question`.
+- **Value object:** `AnswerKey`, `WordLimit`.
+- **Contracts:** `CreatesExamDraft` (Import dùng), `PublishedExamReader` (Practice dùng — trả DTO snapshot của một version đã publish, kèm đáp án).
+- **Event:** `ExamDraftCreated`, `QuestionRevised`, `ListeningAudioAttached`, `ExamPublished`.
+- **Invariant:** version đã publish không sửa được; sửa đề đã publish = clone sang version Draft mới.
+
+### Practice
+- **Trách nhiệm:** làm bài Reading (sau này Listening): bắt đầu, autosave, nộp, chấm, quy band.
+- **Model:** `Attempt`, `AttemptAnswer`.
+- **Domain service:** `ScoringPolicy` (strategy theo `QuestionType`), `BandConverter`.
+- **Dùng:** `Exam\Contracts\PublishedExamReader`.
+- **Event:** `AttemptStarted`, `AttemptSubmitted`, `AttemptScored` (mang kết quả theo từng câu: `question_type`, `is_correct`, thời gian).
+- **Invariant:** Attempt trỏ tới `exam_version_id` đã publish. Chế độ Test: `deadline` do server tính lúc start; câu trả lời gửi sau deadline bị từ chối; quá deadline thì tự nộp (scheduled command + kiểm tra khi có request).
+
+### Assessment
+- **Trách nhiệm:** chấm Writing bằng AI theo 4 tiêu chí.
+- **Model:** `WritingSubmission` (`Submitted → Grading → Graded | Failed`).
+- **Interface nội bộ:** `EssayGrader::grade(EssayToGrade): GradingResult`.
+- **Event:** `EssaySubmitted`, `EssayGraded`, `GradingFailed`.
+- MVP: đề Writing Task 2 nhập tay (prompt text) khi nộp bài; liên kết với `ExamVersion` để sau.
+
+### LearnerProfile
+- **Trách nhiệm:** mức thành thạo theo dạng câu và tiêu chí Writing, xác định điểm yếu.
+- **Model:** `LearnerProfile`, `QuestionTypeMastery`, `CriterionMastery`.
+- **Nghe:** `Practice\Events\AttemptScored`, `Assessment\Events\EssayGraded`. Không ai gọi trực tiếp vào domain này để ghi.
+- **Event:** `QuestionTypeMasteryUpdated`, `WeaknessIdentified`.
+- **Cách tính (ADR-0011):** tỉ lệ đúng trên 20 câu gần nhất của mỗi dạng; điểm yếu khi ≥ 8 mẫu và < 60%. Writing: trung bình band 5 bài gần nhất theo tiêu chí. Đặt sau interface `MasteryCalculator` để thay mô hình sau này.
+
+### Shared
+Value object, enum và base class dùng chung: `QuestionType`, `Module`, `Skill`, `Band`, `LearnerId` (nếu dùng), base `Data`, base `DomainException`. Shared **không** chứa logic nghiệp vụ của một domain cụ thể.
+
+## 7. Luồng nghiệp vụ chính
+
+```
+PDF ──▶ Import ──CreatesExamDraft──▶ Exam (Draft) ──review/sửa──▶ Exam (Published)
+                                                                   │
+                                          PublishedExamReader ◀────┘
+                                                   │
+Learner ──làm bài──▶ Practice ──AttemptScored──▶ LearnerProfile
+Learner ──nộp bài──▶ Assessment ──EssayGraded──▶ LearnerProfile
+```
+
+**Import:**
+1. `POST /imports` (file + khoảng trang đề + khoảng trang đáp án + module) → `StartImport` kiểm giới hạn (ADR-0012), lưu file, tạo `ImportJob(Uploaded)`, phát `ExamPdfUploaded`, dispatch `ExtractExamJob(importJobId)`.
+2. Job chuyển `Extracting`, cắt các trang đã chọn, gọi `ExamExtractor`, validate output thành `ExtractedExam`, ghi token.
+3. Thành công → gọi `CreatesExamDraft`, `Succeeded`, phát `ExtractionSucceeded`. Lỗi → `Failed` + lý do, phát `ExtractionFailed`. Người học có thể retry.
+4. Người học review và sửa bản nháp → `PublishExamVersion`.
+
+**Practice:** `StartAttempt` → autosave `SaveAnswer` (debounce từ frontend) → `SubmitAttempt` → `ScoreAttempt` (đồng bộ, rẻ) → `AttemptScored`.
+
+**Writing:** `SubmitEssay` → job `GradeEssayJob(submissionId)` → `EssayGrader` → `EssayGraded` hoặc `GradingFailed`.
+
+Practice và Assessment chỉ báo kết quả cho LearnerProfile qua event, không gọi trực tiếp.
+
+## 8. Mối quan tâm xuyên suốt
+
+### AI
+- Interface là nội bộ của domain dùng nó (`Domain\Import\Extraction\ExamExtractor`, `Domain\Assessment\Grading\EssayGrader`), không nằm trong `Contracts/`. Adapter ở `Support\Ai\`, binding trong provider của `App`.
+- Adapter gọi Claude API qua `Http` facade; model, timeout, max tokens trong `config/ai.php` đọc từ env.
+- Prompt là file trong `backend/resources/prompts/<domain>/<name>.md`, có version trong tên hoặc front-matter.
+- Output AI: yêu cầu JSON theo schema → parse → validate (Laravel validator hoặc DTO validation) → DTO. Lỗi parse/validate là lỗi extract, không để lọt dữ liệu bẩn.
+- PDF có thể gửi trực tiếp cho Claude dưới dạng document (Claude đọc được cả trang scan). Kiểm tra giới hạn trang và dung lượng hiện hành trong docs Anthropic ở task M2.
+- Mock adapter trả dữ liệu cố định từ fixture; là binding mặc định trong `testing` và khi không có API key.
+
+### Queue
+- Driver `database` trên MySQL sẵn có, không Redis.
+- Job chỉ mang ID, không mang model. Job idempotent: chạy lại không tạo dữ liệu trùng.
+- Job gọi AI có `tries`, `backoff`, `timeout` rõ ràng; lỗi cuối cùng chuyển state sang `Failed`.
+
+### Quyền sở hữu
+- Mọi bảng dữ liệu người học có `learner_id` (FK `users.id`) từ ngày đầu.
+- Query đọc luôn qua query builder có `ownedBy(LearnerId|int)`; controller dùng Policy.
+
+### Event
+- Event là class bất biến chỉ mang ID và scalar/DTO, không mang model.
+- Event implement `ShouldDispatchAfterCommit` để listener không chạy khi transaction rollback.
+- Listener chéo domain nên là `ShouldQueue` nếu không cần kết quả ngay.
+
+### Lưu file
+- PDF lưu trên disk `local` private (`storage/app/private/imports/{learner_id}/…`). Không bao giờ public.
+
+## 9. Cấu trúc thư mục
+
+```
+project/
+├── CLAUDE.md  SPEC.md  PLAN.md  PROGRESS.md
+├── docker-compose.yml
+├── scripts/check.sh
+├── .claude/                     settings.json, hooks/
+├── .github/workflows/ci.yml
+├── docs/
+│   ├── ARCHITECTURE.md  CONVENTIONS.md  GLOSSARY.md
+│   └── adr/                     0001-….md, mỗi quyết định một file
+├── backend/
+│   ├── CLAUDE.md                rule riêng backend (tạo ở M0)
+│   ├── deptrac.yaml  phpstan.neon  pint.json
+│   ├── config/ai.php  config/import.php
+│   ├── resources/prompts/
+│   ├── src/
+│   │   ├── App/
+│   │   │   ├── Providers/
+│   │   │   └── Learner/         Controllers, Requests, Resources, routes.php
+│   │   ├── Domain/
+│   │   │   ├── Shared/
+│   │   │   ├── Import/
+│   │   │   ├── Exam/
+│   │   │   │   ├── Models/
+│   │   │   │   ├── Actions/
+│   │   │   │   ├── Data/            DTO
+│   │   │   │   ├── States/
+│   │   │   │   ├── QueryBuilders/
+│   │   │   │   ├── ValueObjects/    kèm Casts/
+│   │   │   │   ├── Enums/
+│   │   │   │   ├── Events/          công khai
+│   │   │   │   ├── Contracts/       công khai
+│   │   │   │   ├── Listeners/
+│   │   │   │   ├── Jobs/
+│   │   │   │   └── Exceptions/
+│   │   │   ├── Practice/
+│   │   │   ├── Assessment/
+│   │   │   └── LearnerProfile/
+│   │   └── Support/
+│   │       └── Ai/              ClaudeClient, ClaudeExamExtractor, ClaudeEssayGrader, Mock*
+│   ├── database/                migrations, factories (factory nằm cạnh domain nếu được, xem CONVENTIONS)
+│   └── tests/
+│       ├── Domain/<X>/          feature test cho Action, unit test cho VO / policy
+│       ├── App/                 HTTP test
+│       ├── Eval/                eval extract (không chạy trong CI mặc định)
+│       └── Fixtures/            public/ (tự soạn, commit được) và private/ (đề thật, gitignore)
+└── frontend/
+    ├── CLAUDE.md
+    └── src/
+        ├── app/                 router, providers, layout
+        ├── features/            imports/, exams/, practice/, writing/, profile/
+        ├── shared/              api client, ui components, hooks, utils
+        └── types/api/           type sinh từ DTO backend
+```
+
+## 10. Deptrac (phác thảo)
+
+Mỗi domain là hai layer: `<X>` (nội bộ) và `<X>Public` (`Contracts/`, `Events/`, DTO công khai trong `Data/`).
+
+```yaml
+deptrac:
+  paths: [./src]
+  layers:
+    - { name: Shared,       collectors: [{ type: directory, value: src/Domain/Shared/.* }] }
+    - { name: ExamPublic,   collectors: [{ type: directory, value: src/Domain/Exam/(Contracts|Events)/.* }] }
+    - { name: Exam,         collectors: [{ type: bool, must: [{ type: directory, value: src/Domain/Exam/.* }],
+                                           must_not: [{ type: directory, value: src/Domain/Exam/(Contracts|Events)/.* }] }] }
+    # … tương tự cho Import, Practice, Assessment, LearnerProfile
+    - { name: Support,      collectors: [{ type: directory, value: src/Support/.* }] }
+    - { name: App,          collectors: [{ type: directory, value: src/App/.* }] }
+  ruleset:
+    Shared:     []
+    ExamPublic: [Shared]
+    Exam:       [Shared, ExamPublic]
+    Import:     [Shared, ImportPublic, ExamPublic]
+    Practice:   [Shared, PracticePublic, ExamPublic]
+    Assessment: [Shared, AssessmentPublic]
+    LearnerProfile: [Shared, LearnerProfilePublic, PracticePublic, AssessmentPublic]
+    Support:    [Shared, Import, Assessment, ImportPublic, AssessmentPublic]
+    App:        [+Support, +Exam, +Import, +Practice, +Assessment, +LearnerProfile]
+```
+
+Cú pháp chính xác kiểm chứng khi cài (M0-04). DTO mà Contracts trả về phải nằm trong `Contracts/` hoặc được khai báo vào layer Public.
+
+## 11. Quyết định đã chốt (ADR)
+
+Danh sách đầy đủ và nội dung: [`docs/adr/README.md`](adr/README.md). Tóm tắt:
+
+0001 modular monolith · 0002 bản nháp trong Exam · 0003 version đã publish bất biến · 0004 Module Academic/GT · 0005 AnswerKey + ScoringPolicy · 0006 `learner_id` mọi nơi · 0007 Practice/Test · 0008 AI sau interface · 0009 queue database · 0010 Sanctum + Fortify · 0011 cách tính mastery · 0012 giới hạn import + chọn trang · 0013 stack frontend · 0014 tham chiếu chéo domain bằng ID.
+
+## 12. Rủi ro
+
+- **Chất lượng extract:** PDF scan, 2 cột, đáp án ở cuối sách. Giảm bằng bước review bắt buộc + bộ eval.
+- **Bản quyền:** thư viện riêng, không chia sẻ; PDF thật không commit vào git.
+- **Tương thích package:** `spatie/laravel-data`, `spatie/laravel-model-states` phải kiểm tra hỗ trợ Laravel 13 khi cài; không hỗ trợ → tự viết State và DTO (base class trong Shared).
+- **Khuynh hướng của AI:** Claude Code hay quay về Laravel truyền thống. Giữ bằng `CLAUDE.md`, Deptrac, và review từng dòng reference implementation (M1).
+
+## 13. Câu hỏi còn mở
+
+- Writing Task 1: lấy ảnh biểu đồ từ PDF bằng cách nào? (Đề xuất: render trang bằng pdf.js ở frontend, người học khoanh vùng → crop thành ảnh. Để sau MVP.)
+- Bảng quy đổi band Reading Academic / GT: lấy từ nguồn chính thức nào, ghi nguồn vào code (M3-05).
+- Công cụ cắt trang PDF ở backend (M2-02).
+- Cách làm CSS cho frontend (trước M0-07).
