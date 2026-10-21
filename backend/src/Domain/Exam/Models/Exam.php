@@ -1,0 +1,58 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Exam\Models;
+
+use Database\Factories\Exam\ExamFactory;
+use Domain\Exam\QueryBuilders\ExamQueryBuilder;
+use Domain\Shared\Enums\Module;
+use Domain\Shared\Enums\Skill;
+use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Attributes\UseEloquentBuilder;
+use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Carbon;
+
+/**
+ * An exam in the learner's own library; its content lives in versions.
+ *
+ * @property-read int $id
+ * @property int $learner_id
+ * @property string $title
+ * @property Module $module
+ * @property Skill $skill
+ * @property-read Carbon|null $created_at
+ * @property-read Carbon|null $updated_at
+ * @property-read Collection<int, ExamVersion> $versions
+ */
+#[Fillable(['learner_id', 'title', 'module', 'skill'])]
+#[UseEloquentBuilder(ExamQueryBuilder::class)]
+final class Exam extends Model
+{
+    /** @use HasFactory<ExamFactory> */
+    use HasFactory;
+
+    protected static function newFactory(): ExamFactory
+    {
+        return ExamFactory::new();
+    }
+
+    /**
+     * @return HasMany<ExamVersion, $this>
+     */
+    public function versions(): HasMany
+    {
+        return $this->hasMany(ExamVersion::class)->orderBy('number');
+    }
+
+    protected function casts(): array
+    {
+        return [
+            'module' => Module::class,
+            'skill' => Skill::class,
+        ];
+    }
+}

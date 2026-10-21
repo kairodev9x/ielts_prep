@@ -35,7 +35,7 @@ abstract class State implements Castable, JsonSerializable, Stringable
     /**
      * Every state of the family as a key (terminal states map to []), with the states it may move to.
      *
-     * @return array<class-string<static>, list<class-string<static>>>
+     * @return array<class-string<State>, list<class-string<State>>>
      */
     abstract public static function transitions(): array;
 
@@ -53,7 +53,7 @@ abstract class State implements Castable, JsonSerializable, Stringable
     public static function fromName(string $name): static
     {
         foreach (array_keys(static::transitions()) as $state) {
-            if ($state::name() === $name) {
+            if (is_a($state, static::class, true) && $state::name() === $name) {
                 return new $state;
             }
         }

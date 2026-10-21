@@ -1,0 +1,66 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Exam\Models;
+
+use Database\Factories\Exam\SectionFactory;
+use Domain\Exam\QueryBuilders\SectionQueryBuilder;
+use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Attributes\UseEloquentBuilder;
+use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Carbon;
+
+/**
+ * Reading Passage 1–3 (later Listening Part 1–4): the passage and its question groups.
+ *
+ * @property-read int $id
+ * @property int $exam_version_id
+ * @property int $learner_id
+ * @property int $position
+ * @property string|null $title
+ * @property string|null $passage
+ * @property-read Carbon|null $created_at
+ * @property-read Carbon|null $updated_at
+ * @property-read ExamVersion $version
+ * @property-read Collection<int, QuestionGroup> $groups
+ */
+#[Fillable(['exam_version_id', 'learner_id', 'position', 'title', 'passage'])]
+#[UseEloquentBuilder(SectionQueryBuilder::class)]
+final class Section extends Model
+{
+    /** @use HasFactory<SectionFactory> */
+    use HasFactory;
+
+    protected static function newFactory(): SectionFactory
+    {
+        return SectionFactory::new();
+    }
+
+    /**
+     * @return BelongsTo<ExamVersion, $this>
+     */
+    public function version(): BelongsTo
+    {
+        return $this->belongsTo(ExamVersion::class, 'exam_version_id');
+    }
+
+    /**
+     * @return HasMany<QuestionGroup, $this>
+     */
+    public function groups(): HasMany
+    {
+        return $this->hasMany(QuestionGroup::class)->orderBy('position');
+    }
+
+    protected function casts(): array
+    {
+        return [
+            'position' => 'integer',
+        ];
+    }
+}

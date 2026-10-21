@@ -35,7 +35,7 @@ Mục tiêu: repo chạy được, CI bắt được vi phạm kiến trúc **tr
 
 Mục tiêu: một domain mẫu hoàn chỉnh. **Người dùng review từng dòng** trước khi sang M2; mọi domain sau copy cấu trúc này.
 
-- [ ] **M1-01 Schema + model.** Migration và model `Exam`, `ExamVersion`, `Section`, `QuestionGroup`, `Question` (có `learner_id`), factory, query builder với `ownedBy()`.
+- [x] **M1-01 Schema + model.** Migration và model `Exam`, `ExamVersion`, `Section`, `QuestionGroup`, `Question` (có `learner_id`), factory, query builder với `ownedBy()`.
   Xong khi: factory tạo được một đề Reading đủ 3 passage, 40 câu.
 - [ ] **M1-02 Value object.** `AnswerKey`, `WordLimit` + cast. Quy tắc: không phân biệt hoa thường, trim, nhiều đáp án chấp nhận, kiểm số từ.
   Xong khi: unit test phủ các trường hợp biên (đáp án có số, có gạch nối, "ONE WORD AND/OR A NUMBER").

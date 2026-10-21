@@ -62,10 +62,10 @@ final class PublishExamVersionController
 
 ### QueryBuilder — mọi query phức tạp
 
-- Mỗi model có query builder riêng ở `Domain/<X>/QueryBuilders/` (`ExamVersionQueryBuilder extends Builder`), gắn qua `newEloquentBuilder()` hoặc attribute `#[UseEloquentBuilder]` nếu Laravel 13 hỗ trợ.
+- Mỗi model có query builder riêng ở `Domain/<X>/QueryBuilders/` (`final class ExamVersionQueryBuilder extends Builder`, `@extends Builder<ExamVersion>`), gắn bằng attribute `#[UseEloquentBuilder]` trên model.
 - Không dùng local scope `scopeX`.
-- Method trả về `self` để chain: `->ownedBy($learnerId)->published()->latestFirst()`.
-- Bắt buộc có `ownedBy()` cho mọi model có `learner_id`.
+- Method trả về `static` để chain: `->ownedBy($learnerId)->published()->latestFirst()`.
+- Bắt buộc có `ownedBy()` cho mọi model có `learner_id`: `use OwnedByLearner;` (trait trong `Domain\Shared\QueryBuilders`, lọc theo cột đã qualify).
 
 ### State — vòng đời
 
@@ -166,7 +166,7 @@ final class PublishExamVersionController
 - Unit test cho value object, `ScoringPolicy`, `BandConverter`, State transition.
 - HTTP test cho mỗi endpoint: happy path + 403 (người học khác) + 422.
 - Tên test mô tả hành vi: `test_publishing_an_already_published_version_throws()`.
-- Factory cho mọi model, có state factory cho trạng thái (`ExamVersion::factory()->published()`).
+- Factory cho mọi model, có state factory cho trạng thái (`ExamVersion::factory()->published()`). Factory ở `database/factories/<Domain>/`; model khai báo `newFactory()` (Larastan không đọc `#[UseFactory]`). Factory của bảng con lấy `learner_id` từ cha để cả cây thuộc một người học.
 - Dùng `MockExamExtractor` / `MockEssayGrader` thay vì mock tay interface khi có thể.
 - Thời gian: `$this->travelTo(...)` / `CarbonImmutable::setTestNow()`, không `sleep`.
 

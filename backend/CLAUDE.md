@@ -84,7 +84,8 @@ Ví dụ "người học publish một phiên bản đề":
 ## Laravel 13 — kết quả kiểm chứng
 
 - ✅ `useAppPath()` trong `bootstrap/app.php` (gọi sau `create()`): `app_path()` = `src/App`, namespace `App\`, `make:*` sinh file vào `src/App`. `make:*` **không** biết `src/Domain` — class domain tạo tay theo `docs/CONVENTIONS.md`.
-- ✅ Attribute `#[UseEloquentBuilder]` có sẵn (`Illuminate\Database\Eloquent\Attributes`) → dùng cho query builder riêng.
+- ✅ Attribute `#[UseEloquentBuilder]` có sẵn (`Illuminate\Database\Eloquent\Attributes`) → dùng cho query builder riêng; Larastan hiểu.
+- ⚠️ `#[UseFactory]` cũng có, nhưng Larastan 3.13 chỉ suy ra kiểu `Model::factory()` từ method `newFactory()` (hoặc tên mặc định `Database\Factories\<Model>Factory`) → model domain khai báo `protected static function newFactory(): XFactory`.
 - ✅ Test chạy trên MySQL `ielts_prep_test`; cấu hình DB và `APP_KEY` riêng cho test nằm trong `phpunit.xml`, không cần `.env`.
 - ✅ Testsuite: `Domain` (`tests/Domain`) và `App` (`tests/App`).
 - Output của `php artisan test` và `pint` ở dạng JSON gọn (package dev `laravel/pao` có sẵn trong skeleton).

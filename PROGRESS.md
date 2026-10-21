@@ -4,11 +4,22 @@ Cập nhật cuối mỗi phiên. Mới nhất ở trên.
 
 ## Trạng thái hiện tại
 
-- **Milestone:** M0 — Chuẩn bị
-- **Task tiếp theo:** M1-01 Schema + model domain Exam (reference implementation)
-- **Đang vướng:** M0-08 chưa tick — workflow `.github/workflows/ci.yml` đã viết và mô phỏng xanh từ checkout sạch, nhưng chưa có remote GitHub cá nhân để push chạy thật (SSH key hiện tại là tài khoản công ty `mor-dont`).
+- **Milestone:** M1 — Reference implementation: domain Exam
+- **Task tiếp theo:** M1-02 Value object `AnswerKey`, `WordLimit` + cast
+- **Đang vướng:** M0-08 chưa tick — đã thêm remote `origin` (`git@github.com:yukihirakirito/ielts_prep.git`, ghim key `~/.ssh/id_ed25519_personal` qua `core.sshCommand`), nhưng GitHub từ chối key (chưa thêm public key vào tài khoản cá nhân). Chưa push.
 
 ## Nhật ký
+
+### 2026-10-21 (phiên 5)
+- Remote: `origin` → `yukihirakirito/ielts_prep`; `git config --local core.sshCommand "ssh -i ~/.ssh/id_ed25519_personal -o IdentitiesOnly=yes"` để push không bao giờ đi bằng key công ty. `ssh -T` với key cá nhân: `Permission denied (publickey)`.
+- Xong M1-01: 5 migration (`exams`, `exam_versions`, `sections`, `question_groups`, `questions`), model `final` + `@property`, relationship trong domain (có `orderBy` theo `number`/`position`), 5 query builder với `ownedBy()`, 5 factory + `ExamVersion::factory()->withReadingTest()` (3 passage, 8 nhóm, 40 câu đánh số liên tục, đáp án hợp với dạng câu) và `->published()`. 14 test mới; thử bỏ điều kiện trong `ownedBy()` thì 6 test đỏ. Migrate dev DB OK.
+- Quyết định: cả 5 bảng có `learner_id` (FK `users`) vì M1-05 sửa section / nhóm / câu theo ID riêng (ADR-0006 cho phép). FK `learner_id` không cascade (xoá tài khoản ngoài MVP).
+- Quyết định: `ownedBy()` là trait `Domain\Shared\QueryBuilders\OwnedByLearner` (qualify cột để không mơ hồ khi join), domain sau dùng lại.
+- Quyết định: state family `ExamVersionState` (`Draft`, `Published`) làm luôn ở M1-01 vì model cần cast cột `state` và factory cần `published()`; M1-03 làm luật publish (thiếu đáp án / câu → exception).
+- Quyết định: `answer_key` và `options` là cột JSON, tạm cast `array` (`{accepted: [...]}`, `[{label, text}]`); M1-02 thay `answer_key` bằng cast `AnswerKey`. `options` ở cả nhóm (danh sách heading, "choose TWO") và câu (MC một đáp án) — kiểu dữ liệu chốt ở M1-04 khi viết `ExamDraftData`.
+- Quyết định: số câu duy nhất trong cả version không ràng buộc được ở DB (questions không có `exam_version_id`); DB chỉ unique trong nhóm, `CreateExamDraft` (M1-04) kiểm phần còn lại.
+- Sửa `Shared\States\State`: `transitions()` khai báo `class-string<State>` (kiểu `static` cũ không thể thoả ở family thật — Larastan báo khi có family đầu tiên trong `src/`); `fromName()` chỉ nhận state thuộc lớp được gọi. Thêm 1 test.
+- Model dùng `newFactory()` thay `#[UseFactory]` (Larastan chỉ đọc `newFactory()`); ghi vào `backend/CLAUDE.md` và CONVENTIONS.
 
 ### 2026-10-21 (phiên 4)
 - Người dùng cho phép làm tuần tự theo PLAN không cần hỏi, chỉ dừng khi có vấn đề; task xong thì tự commit. Đã ghi vào `CLAUDE.md`.
@@ -48,4 +59,4 @@ Cập nhật cuối mỗi phiên. Mới nhất ở trên.
 
 ## Ghi chú (việc thấy cần làm nhưng ngoài phạm vi task)
 
--
+- `created_at`/`updated_at` đang là `Illuminate\Support\Carbon` (mutable) trong khi CONVENTIONS muốn datetime immutable. Cân nhắc `Date::use(CarbonImmutable::class)` trong `AppServiceProvider` — ảnh hưởng toàn app, nên hỏi trước / làm ở M1-09.

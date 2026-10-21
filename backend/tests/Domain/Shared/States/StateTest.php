@@ -33,6 +33,15 @@ final class StateTest extends TestCase
         DoorState::fromName('ajar');
     }
 
+    public function test_resolving_through_a_state_only_accepts_that_state(): void
+    {
+        $this->assertInstanceOf(Open::class, Open::fromName('open'));
+
+        $this->expectException(UnknownState::class);
+
+        Open::fromName('closed');
+    }
+
     public function test_allows_only_declared_transitions(): void
     {
         $closed = new Closed;
