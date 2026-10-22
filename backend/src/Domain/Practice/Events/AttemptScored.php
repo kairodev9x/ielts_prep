@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Practice\Events;
 
+use Carbon\CarbonImmutable;
 use Domain\Practice\Events\Data\QuestionResult;
 use Illuminate\Contracts\Events\ShouldDispatchAfterCommit;
 
@@ -23,5 +24,6 @@ final readonly class AttemptScored implements ShouldDispatchAfterCommit
         public int $questionCount,
         public ?string $band,
         public array $results,
+        public CarbonImmutable $scoredAt,
     ) {}
 }

@@ -79,7 +79,7 @@ Mục tiêu: một domain mẫu hoàn chỉnh. **Người dùng review từng d�
 ## M4 — LearnerProfile
 
 - [x] **M4-01 Model `LearnerProfile`, `QuestionTypeMastery`**, interface `MasteryCalculator` + bản tỉ lệ đúng N câu gần nhất (ADR-0011).
-- [ ] **M4-02 Listener `UpdateMasteryOnAttemptScored`** (queued, idempotent theo attempt). Phát `QuestionTypeMasteryUpdated`, `WeaknessIdentified`.
+- [x] **M4-02 Listener `UpdateMasteryOnAttemptScored`** (queued, idempotent theo attempt). Phát `QuestionTypeMasteryUpdated`, `WeaknessIdentified`.
 - [ ] **M4-03 API thống kê:** mastery theo dạng câu, điểm yếu, lịch sử band Reading.
 - [ ] **M4-04 Frontend màn thống kê:** biểu đồ mastery theo dạng câu, danh sách điểm yếu, band theo thời gian.
 

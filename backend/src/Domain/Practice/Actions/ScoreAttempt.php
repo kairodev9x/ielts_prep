@@ -66,7 +66,8 @@ final class ScoreAttempt
                 ? $this->bands->convert($exam->module, $exam->skill, $rawScore)
                 : null;
 
-            $attempt->markAsScored($rawScore, count($results), $band, CarbonImmutable::now());
+            $now = CarbonImmutable::now();
+            $attempt->markAsScored($rawScore, count($results), $band, $now);
 
             event(new AttemptScored(
                 learnerId: $attempt->learner_id,
@@ -77,6 +78,7 @@ final class ScoreAttempt
                 questionCount: count($results),
                 band: $band === null ? null : (string) $band,
                 results: $results,
+                scoredAt: $now,
             ));
 
             return $attempt;

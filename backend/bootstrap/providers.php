@@ -6,6 +6,7 @@ use App\Providers\AppServiceProvider;
 use App\Providers\ExamServiceProvider;
 use App\Providers\FortifyServiceProvider;
 use App\Providers\ImportServiceProvider;
+use App\Providers\LearnerProfileServiceProvider;
 use App\Providers\PracticeServiceProvider;
 
 return [
@@ -13,5 +14,6 @@ return [
     ExamServiceProvider::class,
     FortifyServiceProvider::class,
     ImportServiceProvider::class,
+    LearnerProfileServiceProvider::class,
     PracticeServiceProvider::class,
 ];
