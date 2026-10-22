@@ -5,11 +5,15 @@ Cập nhật cuối mỗi phiên. Mới nhất ở trên.
 ## Trạng thái hiện tại
 
 - **Milestone:** M3 — Practice Reading
-- **Task tiếp theo:** M3-01 Model `Attempt`, `AttemptAnswer`
+- **Task tiếp theo:** M3-02 `StartAttempt`
 - **Hoãn (người dùng quyết 2026-10-22):** chạy tay PDF thật của M2-05 và M2-06 eval — chưa có API key (gói Claude không dùng được cho API); làm sau khi có key. Mock là extractor mặc định.
 - **Đang vướng:** —
 
 ## Nhật ký
+
+### 2026-10-23 (phiên 9 — M3)
+- Xong M3-01: bảng `attempts` (`exam_version_id`, `section_id` là id của Exam — index, không FK (ADR-0014); `mode`, `state`, `started_at`, `deadline` (chỉ Test), `submitted_at`, `scored_at`, `raw_score`, `question_count`, `band` decimal(2,1); index `(state, deadline)` cho scheduler tự nộp) và `attempt_answers` (`question_id`, `answer`, `is_correct`; unique `(attempt_id, question_id)` — autosave ghi đè). Enum `AttemptMode` (`practice` | `test`), state `AttemptState`: `InProgress → Submitted → Scored`. `AttemptQueryBuilder::inProgress()`. Factory: mặc định Test đang làm trên một version đã publish của chính người học; `forVersion()`, `practice(sectionId)`, `submitted()`, `scored()`. 15 test. Migrate dev DB OK.
+- Quyết định: cột điểm (`raw_score`, `question_count`, `band`, `scored_at`) tạo luôn ở bảng `attempts` (thuộc định nghĩa Attempt; M3-06 ghi vào). Thời điểm trả lời đầu / cuối của một câu = `created_at` / `updated_at` của `AttemptAnswer` (ADR-0007 đo thời gian theo autosave).
 
 ### 2026-10-22 (phiên 9 — M2)
 - Xong M2-09: S-12 `/exam-versions/:id/review` (feature `exams`). Tab Passage 1/2/3 (`Tabs` ARIA, phím mũi tên); trái passage (tiêu đề + nội dung), phải nhóm câu (dạng câu, hướng dẫn — giới hạn từ đọc từ đây, lựa chọn chung) và từng câu (nội dung, lựa chọn riêng, đáp án chấp nhận: tick khi là danh sách đóng — TFNG/YNNG/nhãn lựa chọn, gõ từng cách viết khi là điền từ) (AC1–AC2). Câu thiếu đáp án gắn nhãn đỏ, tab đếm số câu cần xem, bộ lọc "Chỉ hiện câu cần xem" (AC3). Mỗi khối có nút Lưu riêng + "Chưa lưu thay đổi" / "Đã lưu" (AC4). Publish bị khoá khi ≠ 40 câu hoặc còn câu thiếu đáp án, liệt kê vấn đề (tính ở client, thay bằng danh sách server khi server từ chối) (AC5). Đã publish → chỉ đọc + "Tạo phiên bản mới" chuyển sang bản nháp mới (AC6).

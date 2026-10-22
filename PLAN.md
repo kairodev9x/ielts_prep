@@ -65,7 +65,7 @@ Mục tiêu: một domain mẫu hoàn chỉnh. **Người dùng review từng d�
 
 ## M3 — Practice Reading
 
-- [ ] **M3-01 Model `Attempt`, `AttemptAnswer`**, `AttemptMode`, state `InProgress → Submitted → Scored`.
+- [x] **M3-01 Model `Attempt`, `AttemptAnswer`**, `AttemptMode`, state `InProgress → Submitted → Scored`.
 - [ ] **M3-02 `StartAttempt`.** Chỉ version đã publish; Practice = một section, Test = full đề + `deadline`.
 - [ ] **M3-03 `SaveAnswer`** (autosave, idempotent) — từ chối khi đã nộp hoặc quá deadline.
 - [ ] **M3-04 `ScoringPolicy` theo `QuestionType`** + unit test từng dạng.
