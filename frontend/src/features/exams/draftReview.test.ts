@@ -7,8 +7,8 @@ import {
   withGroup,
   withQuestion,
   withSection,
-  wordLimitText,
 } from '@/features/exams/draftReview'
+import { wordLimitText } from '@/shared/ielts/wordLimit'
 import { groupFixture, questionFixture, readingDraftFixture } from '@/test/examFixtures'
 
 describe('publishCheck / publishProblems', () => {

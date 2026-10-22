@@ -1,4 +1,4 @@
-import { type QuestionType } from '@/types/api/exams'
+import { type QuestionType } from '@/types/api/generated'
 
 /** Every QuestionType, in the order the type picker lists them (docs/GLOSSARY.md). */
 export const QUESTION_TYPES = [
@@ -31,4 +31,10 @@ export const QUESTION_TYPE_LABELS: Record<QuestionType, string> = {
   summary_completion_from_list: 'Summary completion (chọn từ danh sách)',
   diagram_label_completion: 'Diagram label completion',
   short_answer: 'Short answer',
+}
+
+/** Types answered from a fixed list rather than the exam's options. */
+export const FIXED_CHOICES: Partial<Record<QuestionType, readonly string[]>> = {
+  true_false_not_given: ['TRUE', 'FALSE', 'NOT GIVEN'],
+  yes_no_not_given: ['YES', 'NO', 'NOT GIVEN'],
 }

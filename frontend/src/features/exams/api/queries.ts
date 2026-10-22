@@ -1,6 +1,7 @@
 import { queryOptions, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import {
   createNewVersion,
+  fetchExams,
   fetchExamVersion,
   type PassageInput,
   publishExamVersion,
@@ -13,6 +14,10 @@ import {
 import { withGroup, withQuestion, withSection } from '@/features/exams/draftReview'
 import { queryKeys } from '@/shared/api/queryKeys'
 import { type ExamVersion } from '@/types/api/exams'
+
+export function useExams() {
+  return useQuery({ queryKey: queryKeys.exams, queryFn: fetchExams })
+}
 
 export function examVersionQuery(id: number) {
   return queryOptions({
@@ -74,6 +79,7 @@ export function usePublishExamVersion(versionId: number) {
     mutationFn: () => publishExamVersion(versionId),
     onSuccess: (version) => {
       queryClient.setQueryData(queryKeys.examVersion(version.id), version)
+      void queryClient.invalidateQueries({ queryKey: queryKeys.exams })
     },
   })
 }
@@ -84,6 +90,7 @@ export function useCreateNewVersion(versionId: number) {
     mutationFn: () => createNewVersion(versionId),
     onSuccess: (draft) => {
       queryClient.setQueryData(queryKeys.examVersion(draft.id), draft)
+      void queryClient.invalidateQueries({ queryKey: queryKeys.exams })
     },
   })
 }

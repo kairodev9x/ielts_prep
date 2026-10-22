@@ -1,3 +1,4 @@
+import { FIXED_CHOICES } from '@/shared/ielts/questionTypes'
 import {
   type ExamVersion,
   type Option,
@@ -5,7 +6,6 @@ import {
   type QuestionGroup,
   type QuestionType,
   type Section,
-  type WordLimit,
 } from '@/types/api/exams'
 
 /** A full Reading test; publishing needs exactly this many (backend ExamVersion). */
@@ -54,11 +54,6 @@ export function publishProblems(check: PublishCheck): string[] {
   return problems
 }
 
-const FIXED_CHOICES: Partial<Record<QuestionType, string[]>> = {
-  true_false_not_given: ['TRUE', 'FALSE', 'NOT GIVEN'],
-  yes_no_not_given: ['YES', 'NO', 'NOT GIVEN'],
-}
-
 /**
  * The answers a question can take when they come from a closed list (TFNG, option
  * letters), or null when the answer is typed (completion, short answer).
@@ -69,17 +64,10 @@ export function answerChoices(
   question: Question,
 ): string[] | null {
   const fixed = FIXED_CHOICES[type]
-  if (fixed !== undefined) return fixed
+  if (fixed !== undefined) return [...fixed]
 
   const options: Option[] | null = question.options ?? group.options
   return options === null || options.length === 0 ? null : options.map((option) => option.label)
-}
-
-/** The group's word limit, as read from its instruction. */
-export function wordLimitText(wordLimit: WordLimit | null): string {
-  if (wordLimit === null) return 'Không có giới hạn từ.'
-  const words = `Tối đa ${String(wordLimit.maxWords)} từ`
-  return wordLimit.allowsNumber ? `${words} và/hoặc một số.` : `${words}.`
 }
 
 /** "Passage 2" — sections are listed in order. */

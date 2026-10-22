@@ -1,7 +1,5 @@
-import { QUESTION_TYPES } from '@/features/exams/questionTypes'
 import { apiRequest, unwrapData } from '@/shared/api/client'
 import {
-  readBoolean,
   readList,
   readNullable,
   readNumber,
@@ -9,14 +7,15 @@ import {
   readRecord,
   readString,
 } from '@/shared/api/parse'
+import { readModule, readOptions, readQuestionType, readWordLimit } from '@/shared/ielts/readers'
 import {
+  type ExamSummary,
   type ExamVersion,
   type Option,
   type Question,
   type QuestionGroup,
   type QuestionType,
   type Section,
-  type WordLimit,
 } from '@/types/api/exams'
 
 export interface PassageInput {
@@ -35,6 +34,10 @@ export interface QuestionInput {
   options: Option[] | null
   /** Empty clears the answer. */
   acceptedAnswers: string[]
+}
+
+export async function fetchExams(): Promise<ExamSummary[]> {
+  return readList(readExamSummary)(unwrapData(await apiRequest('/api/exams')), 'data')
 }
 
 export async function fetchExamVersion(id: number): Promise<ExamVersion> {
@@ -79,21 +82,21 @@ export async function createNewVersion(id: number): Promise<ExamVersion> {
   return readExamVersion(unwrapData(body), 'data')
 }
 
-function readOption(value: unknown, path: string): Option {
-  const option = readRecord(value, path)
+function readExamSummary(value: unknown, path: string): ExamSummary {
+  const exam = readRecord(value, path)
   return {
-    label: readString(option['label'], `${path}.label`),
-    text: readString(option['text'], `${path}.text`),
-  }
-}
-
-const readOptions = readNullable(readList(readOption))
-
-function readWordLimit(value: unknown, path: string): WordLimit {
-  const limit = readRecord(value, path)
-  return {
-    maxWords: readNumber(limit['maxWords'], `${path}.maxWords`),
-    allowsNumber: readBoolean(limit['allowsNumber'], `${path}.allowsNumber`),
+    id: readNumber(exam['id'], `${path}.id`),
+    title: readString(exam['title'], `${path}.title`),
+    module: readModule(exam['module'], `${path}.module`),
+    skill: readOneOf(['reading', 'listening', 'writing', 'speaking'] as const)(
+      exam['skill'],
+      `${path}.skill`,
+    ),
+    publishedVersionId: readNullable(readNumber)(
+      exam['publishedVersionId'],
+      `${path}.publishedVersionId`,
+    ),
+    draftVersionId: readNullable(readNumber)(exam['draftVersionId'], `${path}.draftVersionId`),
   }
 }
 
@@ -113,7 +116,7 @@ function readQuestionGroup(value: unknown, path: string): QuestionGroup {
   return {
     id: readNumber(group['id'], `${path}.id`),
     position: readNumber(group['position'], `${path}.position`),
-    questionType: readOneOf(QUESTION_TYPES)(group['questionType'], `${path}.questionType`),
+    questionType: readQuestionType(group['questionType'], `${path}.questionType`),
     instruction: readString(group['instruction'], `${path}.instruction`),
     options: readOptions(group['options'], `${path}.options`),
     wordLimit: readNullable(readWordLimit)(group['wordLimit'], `${path}.wordLimit`),
@@ -141,10 +144,7 @@ function readExamVersion(value: unknown, path: string): ExamVersion {
     state: readOneOf(['draft', 'published'] as const)(version['state'], `${path}.state`),
     publishedAt: readNullable(readString)(version['publishedAt'], `${path}.publishedAt`),
     title: readString(version['title'], `${path}.title`),
-    module: readOneOf(['academic', 'general_training'] as const)(
-      version['module'],
-      `${path}.module`,
-    ),
+    module: readModule(version['module'], `${path}.module`),
     skill: readOneOf(['reading', 'listening', 'writing', 'speaking'] as const)(
       version['skill'],
       `${path}.skill`,

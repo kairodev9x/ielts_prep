@@ -1,4 +1,4 @@
-import { wordLimitText } from '@/features/exams/draftReview'
+import { wordLimitText } from '@/shared/ielts/wordLimit'
 import { Button } from '@/shared/ui/Button'
 import { TextField } from '@/shared/ui/TextField'
 import { type WordLimit } from '@/types/api/exams'

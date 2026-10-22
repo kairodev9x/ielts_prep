@@ -8,9 +8,11 @@ import { RequireGuest } from '@/features/auth/components/RequireGuest'
 import { LoginPage } from '@/features/auth/pages/LoginPage'
 import { RegisterPage } from '@/features/auth/pages/RegisterPage'
 import { ExamReviewPage } from '@/features/exams/pages/ExamReviewPage'
+import { LibraryPage } from '@/features/exams/pages/LibraryPage'
 import { HomePage } from '@/features/home/pages/HomePage'
 import { ImportsPage } from '@/features/imports/pages/ImportsPage'
 import { ImportUploadPage } from '@/features/imports/pages/ImportUploadPage'
+import { AttemptPage } from '@/features/practice/pages/AttemptPage'
 
 export const routes: RouteObject[] = [
   {
@@ -35,9 +37,11 @@ export const routes: RouteObject[] = [
             element: <AppLayout />,
             children: [
               { index: true, element: <HomePage /> },
+              { path: 'exams', element: <LibraryPage /> },
               { path: 'imports', element: <ImportsPage /> },
               { path: 'imports/new', element: <ImportUploadPage /> },
               { path: 'exam-versions/:examVersionId/review', element: <ExamReviewPage /> },
+              { path: 'attempts/:attemptId', element: <AttemptPage /> },
             ],
           },
         ],

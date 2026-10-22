@@ -1,5 +1,6 @@
 // Generated from App\Learner\Resources (ADR-0016).
 export type {
+  ExamSummaryResource as ExamSummary,
   ExamVersionResource as ExamVersion,
   ExamVersionStatus,
   OptionResource as Option,

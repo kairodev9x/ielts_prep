@@ -41,18 +41,20 @@ src/
 │   └── *.ts              logic thuần (validation, redirect…) + *.test.ts cạnh nó
 ├── shared/
 │   ├── api/              client.ts, errors.ts (ApiError/ValidationError/NetworkError, describeError, readDomainError), parse.ts (readString/readList… kiểm payload), cookies.ts, queryKeys.ts
-│   ├── ui/               Button (+ buttonStyles), ButtonLink, Field (label/hint/lỗi) → TextField, TextAreaField, SelectField; RadioGroup, Tabs, Badge, Alert, Card, Spinner, PageLoader, ErrorState, EmptyState, TextLink
-│   ├── hooks/            useFormState
+│   ├── ui/               Button (+ buttonStyles), ButtonLink, Field (label/hint/lỗi) → TextField, TextAreaField, SelectField; RadioGroup, Tabs, ConfirmDialog (`<dialog>` gốc), Badge, Alert, Card, Spinner, PageLoader, ErrorState, EmptyState, TextLink
+│   ├── hooks/            useFormState, useBeforeUnload
+│   ├── ielts/            questionTypes (nhãn, FIXED_CHOICES), readers (option, word limit…), wordLimit
 │   └── lib/              cx, guards (isRecord…), format (formatDateTime)
 ├── types/api/            generated.ts sinh từ backend (`php artisan typescript:transform`, ADR-0016) — không sửa tay; file khác chỉ re-export / đặt tên
-└── test/                 setup.ts, fetchMock.ts (mockFetch theo "METHOD /path"), renderApp.tsx (render cây route thật), importFixtures.ts, examFixtures.ts
+└── test/                 setup.ts, fetchMock.ts (mockFetch theo "METHOD /path"), renderApp.tsx (render cây route thật), importFixtures.ts, examFixtures.ts, practiceFixtures.ts; `renderApp(path, userOptions)` nhận option của user-event (fake timers)
 ```
 
-Feature hiện có: `auth` (S-01, S-02, guard, logout), `home` (S-00 tạm), `imports` (S-10 `/imports/new`, S-11 `/imports`), `exams` (S-12 `/exam-versions/:id/review`). Sắp tới: `practice`, `writing`, `profile`.
+Feature hiện có: `auth` (S-01, S-02, guard, logout), `home` (S-00 tạm), `imports` (S-10 `/imports/new`, S-11 `/imports`), `exams` (S-12 `/exam-versions/:id/review`, S-20 `/exams`), `practice` (S-30 `/attempts/:id`). Sắp tới: kết quả (S-31), `writing`, `profile`.
 
 - Upload file: `apiRequest` nhận `FormData` làm body (multipart, không tự đặt `Content-Type`). Lỗi nghiệp vụ `{error: {code, message, details}}` đọc bằng `readDomainError(error)`.
 - Payload mới: đọc bằng các reader trong `shared/api/parse.ts` (báo đúng đường dẫn field sai).
 - Màn có nhiều khối sửa riêng (S-12): mỗi khối là một `<form>` có state cục bộ + nút Lưu; mutation thành công thay đúng khối đó trong cache (`setQueryData`), khối khác giữ input chưa lưu. Tab / bộ lọc ẩn bằng `hidden`, không unmount.
+- Màn làm bài: `useAnswerAutosave` (debounce 1 s mỗi câu, các lần lưu cùng câu nối tiếp nhau, `flush()` trước khi nộp và khi rời màn); `useCountdown` tính lại từ `deadline` mỗi giây; câu "chọn TWO" lưu mỗi câu một chữ cái (xếp theo alphabet). Test dùng `vi.useFakeTimers({ shouldAdvanceTime: true })` + `renderApp(path, { advanceTimers })`. jsdom không có `showModal` → polyfill trong `test/setup.ts`.
 - pdf.js chỉ qua `features/imports/pdf/pdfPreview.ts` (`openPdfPreview` → `PdfPreview`); import kiểu bằng `import type` để pdf.js nằm ở chunk riêng. Test mock module này (`vi.mock`), jsdom không chạy được pdf.js.
 
 ## Auth với backend (ADR-0010)

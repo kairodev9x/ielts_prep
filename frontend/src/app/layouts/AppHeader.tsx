@@ -6,6 +6,7 @@ import { cx } from '@/shared/lib/cx'
 
 const navItems = [
   { to: '/', label: 'Trang chủ', end: true },
+  { to: '/exams', label: 'Đề của tôi', end: false },
   { to: '/imports', label: 'Import đề', end: false },
 ] as const
 
