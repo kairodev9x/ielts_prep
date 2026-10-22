@@ -5,7 +5,8 @@ Cập nhật cuối mỗi phiên. Mới nhất ở trên.
 ## Trạng thái hiện tại
 
 - **Milestone:** M2 — Import Reading
-- **Task tiếp theo:** M2-05 — chạy tay một PDF thật (cần người dùng: API key + PDF), rồi M2-06 eval
+- **Task tiếp theo:** M2-07 API Import
+- **Hoãn (người dùng quyết 2026-10-22):** chạy tay PDF thật của M2-05 và M2-06 eval — chưa có API key (gói Claude không dùng được cho API); làm sau khi có key. Mock là extractor mặc định.
 - **Đang vướng:** —
 
 ## Nhật ký
