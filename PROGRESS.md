@@ -5,11 +5,15 @@ Cập nhật cuối mỗi phiên. Mới nhất ở trên.
 ## Trạng thái hiện tại
 
 - **Milestone:** M5 — Writing Task 2
-- **Task tiếp theo:** M5-01 Model `WritingSubmission`
+- **Task tiếp theo:** M5-02 Interface `EssayGrader` + `GradingResult` + `MockEssayGrader`
 - **Hoãn (người dùng quyết 2026-10-22):** chạy tay PDF thật của M2-05 và M2-06 eval — chưa có API key (gói Claude không dùng được cho API); làm sau khi có key. Mock là extractor mặc định.
 - **Đang vướng:** —
 
 ## Nhật ký
+
+### 2026-10-22 (phiên 9 — M5)
+- Xong M5-01: bảng `writing_submissions` (đề bài nhập tay, bài viết, số từ, state, `overall_band`, `criterion_scores` JSON, thời điểm chấm, `failure_code` / `failure_reason`, model + token). State `Submitted → Grading → Graded | Failed`, `Failed → Grading` (chấm lại). Enum `WritingCriterion` ở **Shared** (Assessment chấm theo, LearnerProfile đo mastery theo — M5-05), enum `GradingFailure`. VO `CriterionScore` (tiêu chí, `Band`, nhận xét, `WritingIssue` trích câu gốc → gợi ý + giải thích), `CriterionScores` (đúng một điểm cho mỗi tiêu chí, `overallBand()`), cast `CriterionScoresCast`. Model: `startGrading()`, `markAsGraded()`, `markAsFailed()`. 19 test.
+- Quyết định: band tổng của bài = trung bình 4 tiêu chí làm tròn tới 0.5 gần nhất, .25 và .75 làm tròn lên (cách IELTS làm tròn điểm trung bình) — tính trong code, không lấy band tổng AI tự đưa.
 
 ### 2026-10-22 (phiên 9 — M4)
 - Xong M4-04: S-50 `/stats` (feature `profile`, menu "Thống kê"). Bảng mastery 13 dạng câu, mỗi dòng một thanh (thanh và vạch ngưỡng 60% chung một trục), giá trị ở đầu thanh, số câu (AC1); < 8 câu → thanh xám + "Chưa đủ dữ liệu (n/8 câu)" (AC2); danh sách điểm yếu yếu nhất trước, ghi luật (AC3); biểu đồ đường band Reading theo thời gian (SVG tự vẽ, điểm nhận focus/hover có tooltip, nhãn giá trị cuối, bảng "Xem dạng bảng") (AC4). Màu kiểm bằng validator của skill dataviz (brand-600 đạt; xám chỉ dùng cho "chưa đủ dữ liệu" kèm chữ). 9 test. Writing (AC4 phần Writing, AC5) chờ M5. **M4 xong.**

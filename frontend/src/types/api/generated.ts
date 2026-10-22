@@ -214,3 +214,4 @@ export type WordLimitResource = {
 readonly maxWords: number,
 readonly allowsNumber: boolean,
 };
+export type WritingCriterion = 'task_response' | 'coherence_cohesion' | 'lexical_resource' | 'grammatical_range';
