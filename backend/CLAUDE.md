@@ -7,6 +7,7 @@ Scaffold ở M0-02 từ `laravel/laravel` v13.11.0 (framework 13.38.0, PHP 8.3.6
 ## Lần đầu sau khi clone
 
 ```bash
+sudo apt install qpdf                         # cắt / đếm trang PDF khi import (ADR-0012)
 composer install
 cp .env.example .env && php artisan key:generate   # Claude không được ghi .env — người dùng chạy
 php artisan migrate
@@ -61,6 +62,7 @@ Ví dụ "người học publish một phiên bản đề":
 | Factory | `database/factories/<Domain>/` — model khai báo `newFactory()` |
 | Prompt | `resources/prompts/<domain>/<name>.v<N>.md` |
 | Config AI / import | `config/ai.php`, `config/import.php` |
+| Adapter công cụ ngoài (qpdf) | `src/Support/Pdf/` — interface ở domain (`Domain\Import\Pdf\PdfPages`) |
 | Fixture public / private | `tests/Fixtures/public/`, `tests/Fixtures/private/` (gitignore) |
 
 ## Những lỗi Claude hay mắc ở repo này — đừng làm
@@ -89,7 +91,7 @@ Ví dụ "người học publish một phiên bản đề":
 - ✅ Attribute `#[UseEloquentBuilder]` có sẵn (`Illuminate\Database\Eloquent\Attributes`) → dùng cho query builder riêng; Larastan hiểu.
 - ⚠️ `#[UseFactory]` cũng có, nhưng Larastan 3.13 chỉ suy ra kiểu `Model::factory()` từ method `newFactory()` (hoặc tên mặc định `Database\Factories\<Model>Factory`) → model domain khai báo `protected static function newFactory(): XFactory`.
 - ✅ Test chạy trên MySQL `ielts_prep_test`; cấu hình DB và `APP_KEY` riêng cho test nằm trong `phpunit.xml`, không cần `.env`.
-- ✅ Testsuite: `Domain` (`tests/Domain`) và `App` (`tests/App`).
+- ✅ Testsuite: `Domain` (`tests/Domain`), `App` (`tests/App`) và `Support` (`tests/Support` — adapter, chạy công cụ thật như qpdf).
 - Output của `php artisan test` và `pint` ở dạng JSON gọn (package dev `laravel/pao` có sẵn trong skeleton).
 - Package (M0-03, `composer require --dry-run`, cài chung không xung đột):
 

@@ -11,6 +11,9 @@
         <testsuite name="App">
             <directory>tests/App</directory>
         </testsuite>
+        <testsuite name="Support">
+            <directory>tests/Support</directory>
+        </testsuite>
     </testsuites>
     <source>
         <include>

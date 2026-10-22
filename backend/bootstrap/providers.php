@@ -5,9 +5,11 @@ declare(strict_types=1);
 use App\Providers\AppServiceProvider;
 use App\Providers\ExamServiceProvider;
 use App\Providers\FortifyServiceProvider;
+use App\Providers\ImportServiceProvider;
 
 return [
     AppServiceProvider::class,
     ExamServiceProvider::class,
     FortifyServiceProvider::class,
+    ImportServiceProvider::class,
 ];

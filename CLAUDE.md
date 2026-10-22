@@ -54,7 +54,7 @@ docker-compose.yml  MySQL 8.0 (port 3307)
 
 ## Yêu cầu môi trường
 
-PHP 8.3+ (kèm extension Laravel cần), Composer 2, Node ≥ 20 LTS, Docker. Thiếu → dừng và báo người dùng, không tự cài bằng sudo.
+PHP 8.3+ (kèm extension Laravel cần), Composer 2, Node ≥ 20 LTS, Docker, `qpdf` (cắt trang PDF khi import, `sudo apt install qpdf`). Thiếu → dừng và báo người dùng, không tự cài bằng sudo.
 
 ## Hook đang bật (`.claude/settings.json`)
 

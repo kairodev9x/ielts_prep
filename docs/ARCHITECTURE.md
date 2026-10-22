@@ -258,5 +258,4 @@ Danh sách đầy đủ và nội dung: [`docs/adr/README.md`](adr/README.md). T
 
 - Writing Task 1: lấy ảnh biểu đồ từ PDF bằng cách nào? (Đề xuất: render trang bằng pdf.js ở frontend, người học khoanh vùng → crop thành ảnh. Để sau MVP.)
 - Bảng quy đổi band Reading Academic / GT: lấy từ nguồn chính thức nào, ghi nguồn vào code (M3-05).
-- Công cụ cắt trang PDF ở backend (M2-02).
 - Thông báo validation từ backend đang tiếng Anh; cân nhắc bản địa hoá tiếng Việt (lang `vi`) thay vì map ở frontend.
