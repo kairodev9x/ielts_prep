@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Database\Factories\Import;
 
 use App\Models\User;
+use Domain\Import\Enums\ImportFailure;
 use Domain\Import\Models\ImportJob;
 use Domain\Import\Models\SourceDocument;
 use Domain\Import\States\Extracting;
@@ -65,6 +66,6 @@ final class ImportJobFactory extends Factory
 
     public function failed(string $reason = 'The AI response was not valid JSON.'): static
     {
-        return $this->state(['state' => new Failed, 'failure_reason' => $reason]);
+        return $this->state(['state' => new Failed, 'failure_code' => ImportFailure::InvalidAiResponse, 'failure_reason' => $reason]);
     }
 }

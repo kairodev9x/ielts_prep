@@ -129,7 +129,7 @@ Learner ──nộp bài──▶ Assessment ──EssayGraded──▶ LearnerP
 **Import:**
 1. `POST /imports` (file + khoảng trang đề + khoảng trang đáp án + module) → `StartImport` kiểm giới hạn (ADR-0012), lưu file, tạo `ImportJob(Uploaded)`, phát `ExamPdfUploaded`, dispatch `ExtractExamJob(importJobId)`.
 2. Job chuyển `Extracting`, cắt các trang đã chọn, gọi `ExamExtractor`, validate output thành `ExtractedExam`, ghi token.
-3. Thành công → gọi `CreatesExamDraft`, `Succeeded`, phát `ExtractionSucceeded`. Lỗi → `Failed` + lý do, phát `ExtractionFailed`. Người học có thể retry.
+3. Thành công → gọi `CreatesExamDraft`, `Succeeded`, phát `ExtractionSucceeded`. Lỗi nghiệp vụ (output AI sai, bản nháp không hợp lệ, PDF hỏng) → `Failed` + `failure_code` + lý do, phát `ExtractionFailed`, không retry tự động. Lỗi tạm thời (mạng, timeout) → queue thử lại (3 lần, backoff 60 / 300 s), hết lượt → `Failed` (`extraction_error`). Người học có thể retry (`RetryImport`: `Failed → Extracting`, dispatch lại job).
 4. Người học review và sửa bản nháp → `PublishExamVersion`.
 
 **Practice:** `StartAttempt` → autosave `SaveAnswer` (debounce từ frontend) → `SubmitAttempt` → `ScoreAttempt` (đồng bộ, rẻ) → `AttemptScored`.

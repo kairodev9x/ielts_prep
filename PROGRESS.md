@@ -5,13 +5,16 @@ Cập nhật cuối mỗi phiên. Mới nhất ở trên.
 ## Trạng thái hiện tại
 
 - **Milestone:** M2 — Import Reading
-- **Task tiếp theo:** M2-04 `ExtractExamJob` + `RunExtraction` + `RetryImport`
+- **Task tiếp theo:** M2-05 `ClaudeClient` + `ClaudeExamExtractor`
 - **Đang vướng:** —
 
 ## Nhật ký
 
 ### 2026-10-22 (phiên 8 — M2)
 - Xong M2-01: bảng `import_jobs` (tên đề, module, `state`, khoảng trang đề / đáp án, `exam_version_id` chỉ index — ADR-0014, `failure_reason`, `ai_model`, `input_tokens`, `output_tokens`) và `source_documents` (1-1 với import, disk / path / tên gốc / size / số trang / sha256). State `ImportJobState`: `Uploaded → Extracting → Succeeded | Failed`, `Failed → Extracting`. VO `Import\ValueObjects\PageRange` (+ `PageRangeCast` lưu hai cột `<prefix>_from/_to`), `ImportJob::selectedPageCount()`. Factory có `withSourceDocument()`, `extracting()`, `succeeded()`, `failed()`. 30 test mới. Migrate dev DB OK. Thêm `PageRange` vào GLOSSARY.
+- Xong M2-04: `RunExtraction` (khoá dòng, `Uploaded → Extracting`; cắt trang đã chọn bằng `PdfPages` ra file tạm, gọi `ExamExtractor`, `toDraft()` → `CreatesExamDraft`, `Succeeded` + token + `ExtractionSucceeded`). Lỗi nghiệp vụ → `RecordExtractionFailure` (`Failed`, `failure_code`, `ExtractionFailed`); lỗi khác ném lại cho queue. Idempotent: đã xong / đã lỗi → bỏ qua; `Extracting` → chạy tiếp. `RetryImport` (chỉ `Failed`, về `Extracting`, dispatch lại). `ExtractExamJob`: queue `ai`, tries 3, backoff 60 / 300, timeout 600, `failed()` → `extraction_error`. Model `ImportJob`: `startExtraction()`, `markAsSucceeded()`, `markAsFailed()`. Migration thêm `failure_code` (enum `ImportFailure`). Test end-to-end `ImportToDraftTest`: StartImport → job (sync) → qpdf thật → mock → Draft 40 câu. 19 test mới; thử bỏ bắt `InvalidExamDraft` / bỏ kiểm state khi nhận job → đúng test đỏ.
+- Quyết định: `failure_code` (mã cho SPA dịch thành lời dễ hiểu — SPEC US-11 AC3) tách khỏi `failure_reason` (chi tiết kỹ thuật). Event `ExtractionFailed` mang mã dạng chuỗi (event công khai chỉ dùng scalar / Shared — Deptrac bắt).
+- Quyết định: `retry_after` của queue database mặc định 660 s (> timeout 600 s của job), tránh hai worker cùng chạy một lượt extract.
 - Xong M2-03: `Import\Extraction\ExamExtractor::extract(ExtractionInput): ExtractionResult` (input = PDF đã cắt + số trang đề / đáp án; result = `ExtractedExam` + `AiUsage`). `ExtractedExam::fromAiResponse()` validate toàn bộ JSON (key snake_case, `MapInputName(SnakeCaseMapper)`), số câu không trùng; lỗi → `InvalidAiResponse` (danh sách lỗi trong `details`). `toDraft()` map sang `ExamDraftData` (Skill Reading). `Support\Ai\MockExamExtractor` đọc `resources/fixtures/ai/extract-reading.json` (đề 40 câu tự soạn, publish được) qua cùng bước validate; binding mặc định cho mọi môi trường tới M2-05. 20 test mới.
 - Sự cố: `ExtractedExam::from()` đệ quy vô hạn — laravel-data coi `fromAiResponse(array)` là magic creation method. Sửa bằng `factory()->withoutMagicalCreation()`, đổi `OptionResource::fromStored` → `listFromStored`, ghi bẫy vào CONVENTIONS.
 - Xong M2-02 (qpdf 11.9.0 người dùng đã cài): người dùng chọn **qpdf**. Interface `Domain\Import\Pdf\PdfPages` (`count`, `extract`), adapter `Support\Pdf\QpdfPdfPages` (qua `Process`; mã thoát 3 = cảnh báo vẫn thành công; 127 = thiếu binary → `RuntimeException`, không đổ cho file người học). Action `StartImport`: kiểm tiêu đề, ≤ 50 MB, ≤ 40 trang, không chồng trang đề / đáp án, khoảng trang nằm trong file (`InvalidImport` có `details`), lưu file `imports/{learnerId}/{uuid7}.pdf` trên disk private, tạo `ImportJob(Uploaded)` + `SourceDocument` (sha256, size, số trang), phát `ExamPdfUploaded`, dispatch `ExtractExamJob` (queue `ai`, after commit; `handle()` rỗng tới M2-04). Lỗi ghi DB → xoá file đã lưu. `config/import.php`, `.env.example` thêm `IMPORT_DISK`, `QPDF_BINARY`. Fixture tự tạo `tests/Fixtures/public/five-pages.pdf` (Ghostscript). Thêm testsuite `Support` (trước đó test ở `tests/Support` không chạy). CI cài qpdf.
@@ -106,6 +109,8 @@ Cập nhật cuối mỗi phiên. Mới nhất ở trên.
 - Đáp án Cambridge hay có phần tuỳ chọn trong ngoặc ("(the) ozone layer") và dấu "/" giữa các biến thể. `AnswerKey` không hiểu cú pháp này — import (M2) cần tách thành nhiều đáp án chấp nhận.
 - Thư viện đề (SPEC US-20 AC1) còn thiếu số lần đã làm và band gần nhất — dữ liệu của Practice (M3), ghép ở App khi có.
 - DB **dev** còn một user rác `kmurphy@example.com` (id 3) do Claude thử bằng tinker ở M1-08; lệnh xoá bị chặn — người dùng xoá tay nếu muốn: `php artisan tinker --execute 'App\Models\User::query()->whereKey(3)->delete();'`.
+- Lỗi `InvalidAiResponse` không ghi token đã tốn (AI đã trả lời nhưng sai) — cân nhắc ở M2-05 khi có usage thật.
+- `RunExtraction` đọc PDF bằng `Storage::path()` — chỉ chạy với disk local; đổi sang S3 phải tải file về trước.
 - MySQL không giữ thứ tự key trong cột JSON (`options` đọc ra `{text, label}`). API Resource (M1-08) phải map key tường minh, không trả thẳng mảng.
 - Đánh dấu "trường AI không chắc" (SPEC US-12 AC3, M2-09) cần chỗ lưu — chưa có cột; quyết định khi làm `ExtractedExam` (M2-03).
 - `REQUIRED_QUESTION_COUNT = 40` đúng cho Reading và Listening; Writing (M5) không có 40 câu — luật publish phải phân theo `Skill` khi tới đó.
