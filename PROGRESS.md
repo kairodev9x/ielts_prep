@@ -4,8 +4,8 @@ Cập nhật cuối mỗi phiên. Mới nhất ở trên.
 
 ## Trạng thái hiện tại
 
-- **Milestone:** M1 — Reference implementation: domain Exam
-- **Task tiếp theo:** M1-09 Review reference implementation — **dừng chờ người dùng review**
+- **Milestone:** M2 — Import Reading
+- **Task tiếp theo:** M2-01 Model `ImportJob` + `SourceDocument`
 - **Đang vướng:** —
 
 ## Nhật ký
@@ -14,7 +14,7 @@ Cập nhật cuối mỗi phiên. Mới nhất ở trên.
 - Người dùng chốt 4 điểm: (1) `AnswerKey`/`WordLimit` sang Shared, (2) guard ở model con, (3) timestamp immutable, (4) thêm endpoint tạo phiên bản mới.
 - (1) ADR-0017: `AnswerKey`, `WordLimit`, `AnswerKeyCast` chuyển sang `Domain\Shared\ValueObjects` (test chuyển theo). `QuestionSnapshot` mang thẳng `AnswerKey` thay cho `acceptedAnswers` + `WordLimitSnapshot` (đã xoá). ADR-0005 ghi chú bị thay một phần.
 - (4) `POST /api/exam-versions/{id}/new-version` (`CreateNewVersionController`): 201 + bản nháp mới, 200 + bản nháp có sẵn (`wasRecentlyCreated`), 409 khi nguồn là bản nháp, 403 người khác. 5 HTTP test.
-- M1-09 chờ người dùng review lại các thay đổi trên; chưa tick.
+- Xong M1-09: người dùng duyệt các thay đổi trên.
 - (3) `Date::use(CarbonImmutable::class)` trong `AppServiceProvider`: timestamps, `now()` đều immutable; `@property` của model sửa theo. 3 test (`tests/App/ImmutableDatesTest`), đỏ hết khi bỏ dòng này. Toàn bộ test cũ vẫn xanh — không chỗ nào dựa vào sửa ngày tại chỗ.
 - (2) Trait `Exam\Models\Concerns\GuardsPublishedVersion` trên `Section`, `QuestionGroup`, `Question`: `saving` / `deleting` kiểm version chứa bản ghi (cả cha cũ khi bị chuyển) qua `ExamVersionQueryBuilder::containingSections()` / `containingQuestionGroups()` + `ExamVersion::ensureAllDraft()`. Factory `published()` chuyển sang `afterCreating` (publish sau khi có nội dung). 21 test mới (10 cách thay đổi × published / draft + chuyển câu vào version đã publish); thử bỏ kiểm cha cũ / bỏ guard xoá → đúng case đỏ.
 
