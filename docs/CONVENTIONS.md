@@ -89,6 +89,9 @@ final class PublishExamVersionController
 - Mọi dữ liệu **vào** Action và **ra** qua Contracts có kiểu. Không truyền `array $data` tự do.
 - Named constructor cho nguồn dữ liệu: `fromRequest()`, `fromModel()`, `fromAiResponse()`.
 - DTO từ AI (`ExtractedExam`, `GradingResult`) validate đầy đủ trong `fromAiResponse()`; dữ liệu sai → ném `InvalidAiResponse`.
+- DTO nội bộ ở `Domain/<X>/Data/`; DTO mà domain khác tạo hoặc nhận qua Contracts ở `Domain/<X>/Contracts/Data/` (Deptrac chỉ cho domain khác thấy `Contracts/`). DTO công khai chỉ dùng type của `Shared` (enum, VO dùng chung) và DTO công khai khác.
+- `final class XData extends Data`, constructor promotion `public readonly`. Mảng DTO lồng nhau khai báo bằng `@param list<YData>` trên constructor — `XData::from([...])` dựng được cả cây (đã kiểm chứng với `ExamDraftData`).
+- Luật nghiệp vụ trên DTO (trùng số câu, đáp án sai giới hạn từ…) do Action kiểm tra trước khi ghi, ném exception domain; validate request do FormRequest.
 
 ### Enum
 
@@ -117,6 +120,8 @@ final class PublishExamVersionController
 
 - Interface + DTO mà domain khác được dùng. Tên là năng lực: `CreatesExamDraft`, `PublishedExamReader`.
 - DTO trả qua Contracts không lộ model Eloquent.
+- Exception mà bên gọi cần bắt (ví dụ `InvalidExamDraft`) đặt ở `Contracts/Exceptions/`.
+- Method của interface là `execute()` để Action implement trực tiếp; binding trong `App\Providers\<Domain>ServiceProvider` (`$bindings`).
 
 ---
 

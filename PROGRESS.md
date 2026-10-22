@@ -5,7 +5,7 @@ Cập nhật cuối mỗi phiên. Mới nhất ở trên.
 ## Trạng thái hiện tại
 
 - **Milestone:** M1 — Reference implementation: domain Exam
-- **Task tiếp theo:** M1-04 Action `CreateExamDraft` + DTO `ExamDraftData`
+- **Task tiếp theo:** M1-05 Action sửa bản nháp (`ReviseQuestion`, `ReviseQuestionGroup`, `RevisePassage`)
 - **Đang vướng:** —
 
 ## Nhật ký
@@ -19,6 +19,11 @@ Cập nhật cuối mỗi phiên. Mới nhất ở trên.
 - Quyết định (đếm từ): tách theo khoảng trắng nên từ có gạch nối là 1 từ; "AND/OR A NUMBER" miễn đúng một số (`1,500`, `3.5`, `20th`, `25%`, `$300`, `1990s`), không có "A NUMBER" thì số tính như một từ.
 - Quyết định (so khớp): chỉ bỏ qua hoa thường + khoảng trắng thừa (ADR-0005). Gạch nối, định dạng số, chính tả phải khớp một đáp án chấp nhận — biến thể (`1,500` / `1500`) liệt kê riêng. Constructor từ chối danh sách rỗng, đáp án trống, đáp án vượt giới hạn từ (bắt lỗi đáp án AI trích sai). Lưu dạng đã gọn khoảng trắng, giữ hoa thường để hiển thị.
 - Xong M1-03: `ExamVersion::publish()` — đã publish → `ExamVersionAlreadyPublished`; chưa đủ 40 câu (`REQUIRED_QUESTION_COUNT`) hoặc còn câu thiếu đáp án → `ExamVersionNotPublishable` mang `questionCount`, `requiredQuestionCount`, `questionsWithoutAnswer` (mọi vấn đề cùng lúc, cho UI liệt kê theo SPEC US-12 AC5); hợp lệ → `Published`, `published_at`, lưu. `QuestionQueryBuilder::inVersion()` (subquery qua groups → sections). 10 test mới; thử bỏ từng điều kiện → test đỏ.
+- Xong M1-04: `CreateExamDraft` implement `Contracts\CreatesExamDraft::execute(ExamDraftData): int` (id version nháp), binding ở `App\Providers\ExamServiceProvider`. DTO `ExamDraftData` → `SectionDraftData` → `QuestionGroupDraftData` → `QuestionDraftData` + `OptionData` ở `Contracts/Data/`. Tạo `Exam` + version 1 `Draft`, position theo thứ tự list, phát `ExamDraftCreated` (learnerId, examId, examVersionId) sau commit. 18 test mới (gồm tạo bản nháp 40 câu rồi publish được); thử bỏ kiểm trùng số câu / bỏ giới hạn từ → đỏ.
+- Quyết định: giới hạn từ lấy từ instruction của nhóm (`WordLimit::fromInstruction`), không có trường riêng trong DTO — instruction là nguồn duy nhất. Câu không có đáp án → `answer_key` null (review đánh dấu). Bản nháp thiếu câu vẫn lưu được (publish chặn sau).
+- Quyết định: `InvalidExamDraft` (tiêu đề trống, không có section, số câu < 1 hoặc trùng trong cả version, đáp án trống / vượt giới hạn từ) ở `Contracts/Exceptions/` để Import bắt được; kiểm tra hết trước khi mở transaction nên không ghi gì khi lỗi.
+- Quyết định (câu hỏi mở từ M1-01): `options` giữ cột JSON `[{label, text}]` cast `array` trên model; ở biên dùng DTO `OptionData`. Không làm VO vì không có luật nghiệp vụ.
+- Sửa tài liệu: bảng phụ thuộc ở ARCHITECTURE §5 nói Contracts dùng `Domain\<X>\Data` — lệch với §10 và `deptrac.php` (nguồn sự thật: DTO công khai nằm trong `Contracts/`). Đã sửa bảng cho khớp; thêm quy ước DTO công khai vào CONVENTIONS và backend/CLAUDE.md.
 - Quyết định: `publish()` tự lưu (đúng ví dụ Action trong CONVENTIONS: Action chỉ bọc transaction + phát `ExamPublished` ở M1-06). Publish lần hai ném exception nghiệp vụ riêng thay vì `InvalidStateTransition` chung, để App map 409 có thông điệp rõ.
 - Sửa `Shared\States\State::transitionTo()`: generic `@template T` trả về đúng state đích — trước đó trả `State` nên không gán lại được vào `$model->state` (cách dùng chính docblock hướng dẫn); Larastan bắt khi có lần chuyển state đầu tiên trong `src/`.
 - Quyết định: JSON `answer_key` = `{"accepted": [...], "word_limit": {"max_words", "allows_number"}|null}`. Cast chỉ nhận `AnswerKey|null`, khai báo `CastsAttributes<AnswerKey, mixed>` vì `set()` nhận giá trị chưa kiểm kiểu (fill, factory).
@@ -73,6 +78,8 @@ Cập nhật cuối mỗi phiên. Mới nhất ở trên.
 ## Ghi chú (việc thấy cần làm nhưng ngoài phạm vi task)
 
 - Đáp án Cambridge hay có phần tuỳ chọn trong ngoặc ("(the) ozone layer") và dấu "/" giữa các biến thể. `AnswerKey` không hiểu cú pháp này — import (M2) cần tách thành nhiều đáp án chấp nhận.
+- MySQL không giữ thứ tự key trong cột JSON (`options` đọc ra `{text, label}`). API Resource (M1-08) phải map key tường minh, không trả thẳng mảng.
+- Đánh dấu "trường AI không chắc" (SPEC US-12 AC3, M2-09) cần chỗ lưu — chưa có cột; quyết định khi làm `ExtractedExam` (M2-03).
 - ADR-0003 nói model ném exception khi sửa version đã publish. M1-03 chỉ chặn publish lại; chặn sửa section / nhóm / câu của version đã publish làm ở M1-05 (nơi có thao tác sửa) — cân nhắc guard ở model con hay chỉ ở Action.
 - `REQUIRED_QUESTION_COUNT = 40` đúng cho Reading và Listening; Writing (M5) không có 40 câu — luật publish phải phân theo `Skill` khi tới đó.
 - Practice (M3) cần `AnswerKey` để chấm nhưng không được import VO của Exam: snapshot ở M1-07 phải mang đủ thông tin (đáp án + giới hạn từ) qua `Contracts`.

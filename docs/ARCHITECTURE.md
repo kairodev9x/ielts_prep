@@ -57,7 +57,7 @@ backend/src/
 | --- | --- |
 | `Domain\Shared` | Laravel / PHP |
 | `Domain\<X>` (nội bộ) | `Shared`, `Contracts` + `Events` của domain khác |
-| `Domain\<X>\Contracts`, `Domain\<X>\Events` | `Shared`, `Domain\<X>\Data` (DTO công khai) |
+| `Domain\<X>\Contracts`, `Domain\<X>\Events` | `Shared` (DTO và exception công khai nằm trong `Contracts/Data/`, `Contracts/Exceptions/`) |
 | `Support` | `Domain` (để implement interface), `Shared` |
 | `App` | `Domain`, `Support` |
 

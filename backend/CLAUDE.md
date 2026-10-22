@@ -48,11 +48,11 @@ Ví dụ "người học publish một phiên bản đề":
 | Thứ | Vị trí |
 | --- | --- |
 | Model, QueryBuilder, State, VO, Cast, Enum, DTO, Action, Event, Listener, Job, Exception | `src/Domain/<X>/<Loại>/` |
-| Interface cho domain khác | `src/Domain/<X>/Contracts/` |
+| Interface cho domain khác | `src/Domain/<X>/Contracts/` (DTO công khai: `Contracts/Data/`, exception công khai: `Contracts/Exceptions/`) |
 | Interface AI (nội bộ) | `src/Domain/Import/Extraction/`, `src/Domain/Assessment/Grading/` |
 | Adapter Claude / Mock | `src/Support/Ai/` |
 | Controller, Request, Resource, routes | `src/App/Learner/` |
-| Service provider, binding, đăng ký listener | `src/App/Providers/` |
+| Service provider, binding, đăng ký listener | `src/App/Providers/` (`<Domain>ServiceProvider` cho binding Contracts) |
 | Model `User` (auth) | `src/App/Models/User.php` |
 | Action Fortify (đăng ký) | `src/App/Actions/Fortify/` — chỉ cho auth, không phải Action nghiệp vụ |
 | Migration | `database/migrations/` (tên bảng theo glossary) |

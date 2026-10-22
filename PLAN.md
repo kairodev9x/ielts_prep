@@ -40,7 +40,7 @@ Mục tiêu: một domain mẫu hoàn chỉnh. **Người dùng review từng d�
 - [x] **M1-02 Value object.** `AnswerKey`, `WordLimit` + cast. Quy tắc: không phân biệt hoa thường, trim, nhiều đáp án chấp nhận, kiểm số từ.
   Xong khi: unit test phủ các trường hợp biên (đáp án có số, có gạch nối, "ONE WORD AND/OR A NUMBER").
 - [x] **M1-03 State `ExamVersion`.** `Draft → Published`; publish khi thiếu đáp án hoặc câu hỏi thì ném exception.
-- [ ] **M1-04 Action tạo bản nháp.** `CreateExamDraft` nhận DTO `ExamDraftData` (cấu trúc đề đầy đủ), implement `Contracts\CreatesExamDraft`. Phát `ExamDraftCreated`.
+- [x] **M1-04 Action tạo bản nháp.** `CreateExamDraft` nhận DTO `ExamDraftData` (cấu trúc đề đầy đủ), implement `Contracts\CreatesExamDraft`. Phát `ExamDraftCreated`.
 - [ ] **M1-05 Action sửa bản nháp.** `ReviseQuestion`, `ReviseQuestionGroup`, `RevisePassage`; chỉ sửa được version Draft. Phát `QuestionRevised`.
 - [ ] **M1-06 Publish + version mới.** `PublishExamVersion`; `CreateNewVersionFromPublished` clone version đã publish thành Draft mới.
   Xong khi: test chứng minh version đã publish không đổi sau khi sửa bản mới.
