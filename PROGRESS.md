@@ -5,13 +5,16 @@ Cập nhật cuối mỗi phiên. Mới nhất ở trên.
 ## Trạng thái hiện tại
 
 - **Milestone:** M3 — Practice Reading
-- **Task tiếp theo:** M3-02 `StartAttempt`
+- **Task tiếp theo:** M3-03 `SaveAnswer`
 - **Hoãn (người dùng quyết 2026-10-22):** chạy tay PDF thật của M2-05 và M2-06 eval — chưa có API key (gói Claude không dùng được cho API); làm sau khi có key. Mock là extractor mặc định.
 - **Đang vướng:** —
 
 ## Nhật ký
 
-### 2026-10-23 (phiên 9 — M3)
+### 2026-10-22 (phiên 9 — M3)
+- Xong M3-02: `StartAttempt` đọc version qua `PublishedExamReader` (bản nháp / của người khác → `PublishedExamNotFound`). Practice cần `sectionId` thuộc version; Test không nhận section, `deadline = now + 60 phút` (`READING_TEST_MINUTES`). Sai → `InvalidAttempt`. Phát `AttemptStarted` (mode dạng chuỗi) sau commit. 10 test; thử bỏ tìm attempt dở / bỏ kiểm section → đúng test đỏ.
+- Quyết định: bắt đầu lại khi đang có attempt `InProgress` cùng version + mode + section → trả về attempt đó (nút "Tiếp tục", SPEC US-20 AC3; Test giữ nguyên deadline). Hai request song song được tuần tự hoá bằng `Cache::lock` theo learner + version (driver database / array đều hỗ trợ lock).
+- Sửa: migration của M3-01 đặt nhầm ngày 2026-10-23 → đổi thành `2026_10_22_000004/5` (chưa push; dev DB đã rollback + migrate lại).
 - Xong M3-01: bảng `attempts` (`exam_version_id`, `section_id` là id của Exam — index, không FK (ADR-0014); `mode`, `state`, `started_at`, `deadline` (chỉ Test), `submitted_at`, `scored_at`, `raw_score`, `question_count`, `band` decimal(2,1); index `(state, deadline)` cho scheduler tự nộp) và `attempt_answers` (`question_id`, `answer`, `is_correct`; unique `(attempt_id, question_id)` — autosave ghi đè). Enum `AttemptMode` (`practice` | `test`), state `AttemptState`: `InProgress → Submitted → Scored`. `AttemptQueryBuilder::inProgress()`. Factory: mặc định Test đang làm trên một version đã publish của chính người học; `forVersion()`, `practice(sectionId)`, `submitted()`, `scored()`. 15 test. Migrate dev DB OK.
 - Quyết định: cột điểm (`raw_score`, `question_count`, `band`, `scored_at`) tạo luôn ở bảng `attempts` (thuộc định nghĩa Attempt; M3-06 ghi vào). Thời điểm trả lời đầu / cuối của một câu = `created_at` / `updated_at` của `AttemptAnswer` (ADR-0007 đo thời gian theo autosave).
 
