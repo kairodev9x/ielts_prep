@@ -7,6 +7,7 @@ import { RequireAuth } from '@/features/auth/components/RequireAuth'
 import { RequireGuest } from '@/features/auth/components/RequireGuest'
 import { LoginPage } from '@/features/auth/pages/LoginPage'
 import { RegisterPage } from '@/features/auth/pages/RegisterPage'
+import { ExamReviewPage } from '@/features/exams/pages/ExamReviewPage'
 import { HomePage } from '@/features/home/pages/HomePage'
 import { ImportsPage } from '@/features/imports/pages/ImportsPage'
 import { ImportUploadPage } from '@/features/imports/pages/ImportUploadPage'
@@ -36,6 +37,7 @@ export const routes: RouteObject[] = [
               { index: true, element: <HomePage /> },
               { path: 'imports', element: <ImportsPage /> },
               { path: 'imports/new', element: <ImportUploadPage /> },
+              { path: 'exam-versions/:examVersionId/review', element: <ExamReviewPage /> },
             ],
           },
         ],

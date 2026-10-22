@@ -1,13 +1,10 @@
-import { type ComponentPropsWithRef, useId } from 'react'
+import { type ComponentPropsWithRef } from 'react'
 import { cx } from '@/shared/lib/cx'
+import { Field, type FieldProps } from '@/shared/ui/Field'
+import { fieldControlClassName } from '@/shared/ui/fieldStyles'
 
-interface TextFieldProps extends Omit<ComponentPropsWithRef<'input'>, 'children'> {
-  label: string
-  /** Validation message; marks the input invalid and is announced with it. */
-  error?: string | undefined
-  /** Helper text shown under the input while there is no error. */
-  hint?: string
-}
+type TextFieldProps = Omit<ComponentPropsWithRef<'input'>, 'children' | 'id' | 'className'> &
+  FieldProps
 
 export function TextField({
   label,
@@ -18,50 +15,23 @@ export function TextField({
   className,
   ...inputProps
 }: TextFieldProps) {
-  const generatedId = useId()
-  const inputId = id ?? generatedId
-  const hintId = `${inputId}-hint`
-  const errorId = `${inputId}-error`
-  const hasError = error !== undefined && error !== ''
-  const showHint = hint !== undefined && !hasError
-
-  const describedBy = [showHint && hintId, hasError && errorId].filter(Boolean).join(' ')
-
   return (
-    <div className={cx('flex flex-col gap-1.5', className)}>
-      <label htmlFor={inputId} className="text-sm font-medium text-slate-700">
-        {label}
-        {required === true && (
-          <span aria-hidden="true" className="text-danger-600">
-            {' '}
-            *
-          </span>
-        )}
-      </label>
-      <input
-        id={inputId}
-        required={required}
-        aria-invalid={hasError || undefined}
-        aria-describedby={describedBy === '' ? undefined : describedBy}
-        className={cx(
-          'h-10 rounded-lg border bg-white px-3 text-sm text-slate-900 shadow-sm transition-colors',
-          'placeholder:text-slate-400 focus:outline-2 focus:outline-offset-0',
-          hasError
-            ? 'border-danger-600 focus:outline-danger-600'
-            : 'border-slate-300 focus:border-brand-600 focus:outline-brand-600',
-        )}
-        {...inputProps}
-      />
-      {showHint && (
-        <p id={hintId} className="text-sm text-slate-500">
-          {hint}
-        </p>
+    <Field
+      label={label}
+      error={error}
+      hint={hint}
+      id={id}
+      required={required}
+      className={className}
+    >
+      {(control) => (
+        <input
+          {...control}
+          required={required}
+          className={cx('h-10', fieldControlClassName(control['aria-invalid'] === true))}
+          {...inputProps}
+        />
       )}
-      {hasError && (
-        <p id={errorId} className="text-sm text-danger-700">
-          {error}
-        </p>
-      )}
-    </div>
+    </Field>
   )
 }

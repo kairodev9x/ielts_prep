@@ -40,17 +40,19 @@ src/
 │   ├── pages/            page mỏng: đọc params, ghép component, đặt <title>
 │   └── *.ts              logic thuần (validation, redirect…) + *.test.ts cạnh nó
 ├── shared/
-│   ├── api/              client.ts, errors.ts (ApiError/ValidationError/NetworkError, describeError), cookies.ts, queryKeys.ts
-│   ├── ui/               Button (+ buttonStyles), ButtonLink, TextField, RadioGroup, Badge, Alert, Card, Spinner, PageLoader, ErrorState, EmptyState, TextLink
+│   ├── api/              client.ts, errors.ts (ApiError/ValidationError/NetworkError, describeError, readDomainError), parse.ts (readString/readList… kiểm payload), cookies.ts, queryKeys.ts
+│   ├── ui/               Button (+ buttonStyles), ButtonLink, Field (label/hint/lỗi) → TextField, TextAreaField, SelectField; RadioGroup, Tabs, Badge, Alert, Card, Spinner, PageLoader, ErrorState, EmptyState, TextLink
 │   ├── hooks/            useFormState
 │   └── lib/              cx, guards (isRecord…), format (formatDateTime)
 ├── types/api/            generated.ts sinh từ backend (`php artisan typescript:transform`, ADR-0016) — không sửa tay; file khác chỉ re-export / đặt tên
-└── test/                 setup.ts, fetchMock.ts (mockFetch theo "METHOD /path"), renderApp.tsx (render cây route thật), importFixtures.ts
+└── test/                 setup.ts, fetchMock.ts (mockFetch theo "METHOD /path"), renderApp.tsx (render cây route thật), importFixtures.ts, examFixtures.ts
 ```
 
-Feature hiện có: `auth` (S-01, S-02, guard, logout), `home` (S-00 tạm), `imports` (S-10 `/imports/new`, S-11 `/imports`). Sắp tới: `exams`, `practice`, `writing`, `profile`.
+Feature hiện có: `auth` (S-01, S-02, guard, logout), `home` (S-00 tạm), `imports` (S-10 `/imports/new`, S-11 `/imports`), `exams` (S-12 `/exam-versions/:id/review`). Sắp tới: `practice`, `writing`, `profile`.
 
 - Upload file: `apiRequest` nhận `FormData` làm body (multipart, không tự đặt `Content-Type`). Lỗi nghiệp vụ `{error: {code, message, details}}` đọc bằng `readDomainError(error)`.
+- Payload mới: đọc bằng các reader trong `shared/api/parse.ts` (báo đúng đường dẫn field sai).
+- Màn có nhiều khối sửa riêng (S-12): mỗi khối là một `<form>` có state cục bộ + nút Lưu; mutation thành công thay đúng khối đó trong cache (`setQueryData`), khối khác giữ input chưa lưu. Tab / bộ lọc ẩn bằng `hidden`, không unmount.
 - pdf.js chỉ qua `features/imports/pdf/pdfPreview.ts` (`openPdfPreview` → `PdfPreview`); import kiểu bằng `import type` để pdf.js nằm ở chunk riêng. Test mock module này (`vi.mock`), jsdom không chạy được pdf.js.
 
 ## Auth với backend (ADR-0010)

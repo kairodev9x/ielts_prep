@@ -4,14 +4,19 @@ Cập nhật cuối mỗi phiên. Mới nhất ở trên.
 
 ## Trạng thái hiện tại
 
-- **Milestone:** M2 — Import Reading
-- **Task tiếp theo:** M2-09 Frontend review bản nháp (S-12)
+- **Milestone:** M3 — Practice Reading
+- **Task tiếp theo:** M3-01 Model `Attempt`, `AttemptAnswer`
 - **Hoãn (người dùng quyết 2026-10-22):** chạy tay PDF thật của M2-05 và M2-06 eval — chưa có API key (gói Claude không dùng được cho API); làm sau khi có key. Mock là extractor mặc định.
 - **Đang vướng:** —
 
 ## Nhật ký
 
 ### 2026-10-22 (phiên 9 — M2)
+- Xong M2-09: S-12 `/exam-versions/:id/review` (feature `exams`). Tab Passage 1/2/3 (`Tabs` ARIA, phím mũi tên); trái passage (tiêu đề + nội dung), phải nhóm câu (dạng câu, hướng dẫn — giới hạn từ đọc từ đây, lựa chọn chung) và từng câu (nội dung, lựa chọn riêng, đáp án chấp nhận: tick khi là danh sách đóng — TFNG/YNNG/nhãn lựa chọn, gõ từng cách viết khi là điền từ) (AC1–AC2). Câu thiếu đáp án gắn nhãn đỏ, tab đếm số câu cần xem, bộ lọc "Chỉ hiện câu cần xem" (AC3). Mỗi khối có nút Lưu riêng + "Chưa lưu thay đổi" / "Đã lưu" (AC4). Publish bị khoá khi ≠ 40 câu hoặc còn câu thiếu đáp án, liệt kê vấn đề (tính ở client, thay bằng danh sách server khi server từ chối) (AC5). Đã publish → chỉ đọc + "Tạo phiên bản mới" chuyển sang bản nháp mới (AC6).
+- Quyết định: lưu tường minh theo khối (không autosave) — SPEC AC4 cho phép; sau khi lưu chỉ thay khối đó trong cache nên input chưa lưu ở khối khác còn nguyên; tab và bộ lọc ẩn bằng `hidden` thay vì unmount. Giới hạn từ không kiểm ở client (luật đếm từ chỉ ở `WordLimit` backend), client hiện giới hạn và giải thích lỗi server.
+- "Trường AI không chắc" (SPEC AC3): extractor hiện không trả về độ chắc chắn nên chưa có gì để đánh dấu; chỉ đánh dấu câu thiếu đáp án.
+- Dùng chung mới: `Field` (khung label/hint/lỗi, `TextField` chuyển sang dùng), `TextAreaField`, `SelectField`, `Tabs`, `fieldStyles`; `shared/api/parse.ts` (reader kiểm payload theo đường dẫn). Test bắt được lỗi a11y thật: tên tab đọc thành "Passage 11 câu cần xem" → sửa.
+- 35 test FE mới; thử bỏ cập nhật cache sau khi lưu câu / bỏ ẩn theo bộ lọc → đúng test đỏ. M2 xong (trừ M2-05 chạy tay và M2-06 đang hoãn).
 - Xong M2-08: S-10 `/imports/new` (`ImportUploadForm`: chọn file → kiểm PDF / ≤ 50 MB ngay (AC1) → pdf.js mở file, lưới thumbnail vẽ lười bằng IntersectionObserver → chọn trang đề / đáp án bằng hai cú bấm trên thumbnail hoặc gõ số (AC2) → đếm trang trực tiếp, > 40 thì khoá nút gửi (AC3) → tên đề gợi ý từ tên file, module mặc định Academic (AC4) → gửi multipart, về `/imports` (AC5)). S-11 `/imports` (`ImportList`: trạng thái, ngày, file, trang, token (AC1); polling 3 s khi còn import chạy, tự dừng (AC2); lỗi theo `failureCode` + nút Thử lại (AC3); nút Review bản nháp tới `/exam-versions/{id}/review` (AC4 — trang làm ở M2-09)). Menu thêm "Import đề"; trang chủ có nút tải đề.
 - Thêm `pdfjs-dist` 6.4.299 (kế hoạch ở ADR-0012; ghi vào bảng ADR-0013). Tải lười thành chunk riêng (main bundle 392 kB, pdf.js 430 kB, worker 1,26 MB chỉ tải ở màn upload).
 - UI dùng chung mới: `ButtonLink` (+ `buttonStyles.ts`), `RadioGroup`, `Badge`; `formatDateTime`. `apiRequest` nhận `FormData`; `readDomainError()`. `firstInvalidField` trả đúng kiểu field theo danh sách thứ tự.
