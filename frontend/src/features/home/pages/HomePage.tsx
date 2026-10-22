@@ -1,4 +1,5 @@
 import { useCurrentLearner } from '@/features/auth/api/queries'
+import { ButtonLink } from '@/shared/ui/ButtonLink'
 import { EmptyState } from '@/shared/ui/EmptyState'
 
 /** S-00. Recent exams, unfinished attempts and weaknesses arrive in M6-01. */
@@ -17,7 +18,8 @@ export function HomePage() {
 
       <EmptyState
         title="Chưa có đề nào"
-        description="Bạn sẽ bắt đầu bằng việc import một đề Reading từ file PDF. Tính năng này đang được xây dựng."
+        description="Bắt đầu bằng việc import một đề Reading từ file PDF."
+        action={<ButtonLink to="/imports/new">Tải đề lên</ButtonLink>}
       />
     </div>
   )

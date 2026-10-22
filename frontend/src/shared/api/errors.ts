@@ -1,3 +1,5 @@
+import { isRecord } from '@/shared/lib/guards'
+
 export type FieldErrors = Readonly<Record<string, readonly string[]>>
 
 /** The server answered with a non-2xx status. */
@@ -50,4 +52,27 @@ export function describeError(error: unknown): string {
     }
   }
   return 'Đã có lỗi xảy ra. Vui lòng thử lại.'
+}
+
+/** A business-rule violation: {"error": {"code", "message", "details"}} (CONVENTIONS §4). */
+export interface DomainErrorBody {
+  code: string
+  message: string
+  details: Readonly<Record<string, unknown>>
+}
+
+/** The business-rule violation behind an ApiError, if the server sent one. */
+export function readDomainError(error: unknown): DomainErrorBody | undefined {
+  if (!(error instanceof ApiError) || !isRecord(error.body)) {
+    return undefined
+  }
+  const body = error.body['error']
+  if (!isRecord(body) || typeof body['code'] !== 'string' || typeof body['message'] !== 'string') {
+    return undefined
+  }
+  return {
+    code: body['code'],
+    message: body['message'],
+    details: isRecord(body['details']) ? body['details'] : {},
+  }
 }

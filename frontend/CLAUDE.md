@@ -41,14 +41,17 @@ src/
 │   └── *.ts              logic thuần (validation, redirect…) + *.test.ts cạnh nó
 ├── shared/
 │   ├── api/              client.ts, errors.ts (ApiError/ValidationError/NetworkError, describeError), cookies.ts, queryKeys.ts
-│   ├── ui/               Button, TextField, Alert, Card, Spinner, PageLoader, ErrorState, EmptyState, TextLink
+│   ├── ui/               Button (+ buttonStyles), ButtonLink, TextField, RadioGroup, Badge, Alert, Card, Spinner, PageLoader, ErrorState, EmptyState, TextLink
 │   ├── hooks/            useFormState
-│   └── lib/              cx, guards (isRecord…)
+│   └── lib/              cx, guards (isRecord…), format (formatDateTime)
 ├── types/api/            generated.ts sinh từ backend (`php artisan typescript:transform`, ADR-0016) — không sửa tay; file khác chỉ re-export / đặt tên
-└── test/                 setup.ts, fetchMock.ts (mockFetch theo "METHOD /path"), renderApp.tsx (render cây route thật)
+└── test/                 setup.ts, fetchMock.ts (mockFetch theo "METHOD /path"), renderApp.tsx (render cây route thật), importFixtures.ts
 ```
 
-Feature hiện có: `auth` (S-01, S-02, guard, logout), `home` (S-00 tạm). Sắp tới: `imports`, `exams`, `practice`, `writing`, `profile`.
+Feature hiện có: `auth` (S-01, S-02, guard, logout), `home` (S-00 tạm), `imports` (S-10 `/imports/new`, S-11 `/imports`). Sắp tới: `exams`, `practice`, `writing`, `profile`.
+
+- Upload file: `apiRequest` nhận `FormData` làm body (multipart, không tự đặt `Content-Type`). Lỗi nghiệp vụ `{error: {code, message, details}}` đọc bằng `readDomainError(error)`.
+- pdf.js chỉ qua `features/imports/pdf/pdfPreview.ts` (`openPdfPreview` → `PdfPreview`); import kiểu bằng `import type` để pdf.js nằm ở chunk riêng. Test mock module này (`vi.mock`), jsdom không chạy được pdf.js.
 
 ## Auth với backend (ADR-0010)
 

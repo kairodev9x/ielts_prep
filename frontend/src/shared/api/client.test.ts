@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { apiRequest, unwrapData } from '@/shared/api/client'
-import { ApiError, NetworkError, ValidationError } from '@/shared/api/errors'
+import { ApiError, NetworkError, readDomainError, ValidationError } from '@/shared/api/errors'
 import { csrfCookieRoute, mockFetch } from '@/test/fetchMock'
 
 describe('apiRequest', () => {
@@ -94,6 +94,46 @@ describe('apiRequest', () => {
     mockFetch({})
 
     await expect(apiRequest('/api/unreachable')).rejects.toBeInstanceOf(NetworkError)
+  })
+})
+
+describe('apiRequest with FormData', () => {
+  it('sends the form as multipart, leaving the Content-Type to the browser', async () => {
+    document.cookie = 'XSRF-TOKEN=token; path=/'
+    const { requests } = mockFetch({ 'POST /api/upload': { status: 201, body: { data: {} } } })
+    const form = new FormData()
+    form.append('title', 'Cambridge 18')
+
+    await apiRequest('/api/upload', { method: 'POST', body: form })
+
+    expect(requests[0]?.body).toBe(form)
+    expect(requests[0]?.headers.has('Content-Type')).toBe(false)
+  })
+})
+
+describe('readDomainError', () => {
+  it('reads the code, message and details of a business-rule violation', async () => {
+    mockFetch({
+      'GET /api/rule': {
+        status: 409,
+        body: {
+          error: { code: 'import_not_retryable', message: 'Not failed.', details: { a: 1 } },
+        },
+      },
+    })
+
+    const error: unknown = await apiRequest('/api/rule').catch((caught: unknown) => caught)
+
+    expect(readDomainError(error)).toEqual({
+      code: 'import_not_retryable',
+      message: 'Not failed.',
+      details: { a: 1 },
+    })
+  })
+
+  it('returns undefined for other errors', () => {
+    expect(readDomainError(new ApiError(500, 'Server Error', { message: 'x' }))).toBeUndefined()
+    expect(readDomainError(new NetworkError())).toBeUndefined()
   })
 })
 

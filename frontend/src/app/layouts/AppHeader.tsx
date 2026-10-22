@@ -4,7 +4,10 @@ import { useCurrentLearner } from '@/features/auth/api/queries'
 import { LogoutButton } from '@/features/auth/components/LogoutButton'
 import { cx } from '@/shared/lib/cx'
 
-const navItems = [{ to: '/', label: 'Trang chủ', end: true }] as const
+const navItems = [
+  { to: '/', label: 'Trang chủ', end: true },
+  { to: '/imports', label: 'Import đề', end: false },
+] as const
 
 export function AppHeader() {
   const { data: learner } = useCurrentLearner()

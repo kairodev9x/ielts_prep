@@ -13,6 +13,7 @@
 | CSS | **Tailwind CSS v4** (plugin `@tailwindcss/vite`), token ngữ nghĩa trong `@theme` (`brand`, `danger`, `success`, `warning`). Không dùng shadcn/ui; component UI tự viết trong `src/shared/ui` | 4.3 |
 | Routing | React Router (data router, `createBrowserRouter`) | 8.5 |
 | Server state | TanStack Query | 5.104 |
+| Xem trước PDF | `pdfjs-dist` (pdf.js) — thumbnail trang khi import (ADR-0012), tải lười thành chunk riêng, worker qua `?url` của Vite. Thêm ở M2-08 | 6.4 |
 | Test | Vitest + Testing Library + user-event + jsdom | Vitest 5 |
 | Lint | ESLint 9 flat config: `typescript-eslint` strictTypeChecked + stylisticTypeChecked, `react-hooks` (gồm rule React Compiler), `react-refresh`, `jsx-a11y` strict | ESLint 9.39 |
 | Format | Prettier + `prettier-plugin-tailwindcss` (sắp xếp class) | 3.9 |

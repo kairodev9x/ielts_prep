@@ -5,13 +5,18 @@ Cập nhật cuối mỗi phiên. Mới nhất ở trên.
 ## Trạng thái hiện tại
 
 - **Milestone:** M2 — Import Reading
-- **Task tiếp theo:** M2-08 Frontend upload + trạng thái (S-10, S-11)
+- **Task tiếp theo:** M2-09 Frontend review bản nháp (S-12)
 - **Hoãn (người dùng quyết 2026-10-22):** chạy tay PDF thật của M2-05 và M2-06 eval — chưa có API key (gói Claude không dùng được cho API); làm sau khi có key. Mock là extractor mặc định.
 - **Đang vướng:** —
 
 ## Nhật ký
 
 ### 2026-10-22 (phiên 9 — M2)
+- Xong M2-08: S-10 `/imports/new` (`ImportUploadForm`: chọn file → kiểm PDF / ≤ 50 MB ngay (AC1) → pdf.js mở file, lưới thumbnail vẽ lười bằng IntersectionObserver → chọn trang đề / đáp án bằng hai cú bấm trên thumbnail hoặc gõ số (AC2) → đếm trang trực tiếp, > 40 thì khoá nút gửi (AC3) → tên đề gợi ý từ tên file, module mặc định Academic (AC4) → gửi multipart, về `/imports` (AC5)). S-11 `/imports` (`ImportList`: trạng thái, ngày, file, trang, token (AC1); polling 3 s khi còn import chạy, tự dừng (AC2); lỗi theo `failureCode` + nút Thử lại (AC3); nút Review bản nháp tới `/exam-versions/{id}/review` (AC4 — trang làm ở M2-09)). Menu thêm "Import đề"; trang chủ có nút tải đề.
+- Thêm `pdfjs-dist` 6.4.299 (kế hoạch ở ADR-0012; ghi vào bảng ADR-0013). Tải lười thành chunk riêng (main bundle 392 kB, pdf.js 430 kB, worker 1,26 MB chỉ tải ở màn upload).
+- UI dùng chung mới: `ButtonLink` (+ `buttonStyles.ts`), `RadioGroup`, `Badge`; `formatDateTime`. `apiRequest` nhận `FormData`; `readDomainError()`. `firstInvalidField` trả đúng kiểu field theo danh sách thứ tự.
+- 53 test FE mới (logic thuần, flow S-10 / S-11 theo AC, RadioGroup, client). Thử cho polling không dừng / bỏ chặn > 40 trang → đúng test đỏ.
+- Chưa kiểm bằng trình duyệt thật (pdf.js bị mock trong test) — cần người dùng mở `/imports/new` với một PDF thật để xem thumbnail.
 - Xong M2-07: `POST /api/imports` (multipart `file`, `title`, `module`, `questionPages[from|to]`, `answerPages[from|to]` tuỳ chọn → 201), `GET /api/imports` (mới nhất trước, chỉ của mình), `GET /api/imports/{id}` (cho polling), `POST /api/imports/{id}/retry` (200; chưa lỗi → 409 `import_not_retryable`). `StartImportRequest` kiểm trước PDF (`mimetypes:application/pdf`), ≤ 50 MB (đọc `config/import.php`), khoảng trang hợp lệ; luật ADR-0012 còn lại do `StartImport` kiểm, `InvalidImport` → 422 (`details.pageCount`, `selectedPages`…). Policy `LearnerOwnsRecord` thêm `ImportJob` (đăng ký ở `ImportServiceProvider`). `ImportJobQueryBuilder::listOf()`. 27 HTTP test (upload thật qua qpdf + fixture 5 trang); thử bỏ `->can()` / mapping 422 / đảo thứ tự → đúng test đỏ.
 - Quyết định: `ImportResource` gồm id, title, module, `status` (enum `ImportStatus`: `uploaded | extracting | succeeded | failed`, map theo tên state đã lưu — state mới thiếu case thì lỗi ngay, có test phủ mọi state), `fileName`, `questionPages` / `answerPages` (`PageRangeResource`), `failureCode` (enum `ImportFailure`, SPA dịch sang lời dễ hiểu), `examVersionId` (nút Review bản nháp), `inputTokens` / `outputTokens`, `createdAt`. **Không** trả `failure_reason` (chi tiết kỹ thuật, có thể lộ nội bộ). Sinh type TS thêm thư mục `src/Domain/Import/Enums`.
 - Danh sách import chưa phân trang (app cá nhân, số import ít); cần thì thêm sau.

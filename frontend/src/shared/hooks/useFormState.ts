@@ -26,10 +26,10 @@ export function useFormState<TValues extends FormValues<TValues>>(initialValues:
 }
 
 /** First field (in display order) that has an error, to move focus there. */
-export function firstInvalidField<TValues>(
-  order: readonly (keyof TValues)[],
+export function firstInvalidField<TValues, TField extends keyof TValues>(
+  order: readonly TField[],
   errors: FormErrors<TValues>,
-): keyof TValues | undefined {
+): TField | undefined {
   return order.find((field) => errors[field] !== undefined)
 }
 

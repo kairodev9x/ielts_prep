@@ -11,6 +11,7 @@ type Method = 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE'
 
 export interface RequestOptions {
   method?: Method
+  /** Sent as JSON, or as multipart when it is FormData (file uploads). */
   body?: unknown
   signal?: AbortSignal
 }
@@ -64,8 +65,11 @@ async function send(path: string, method: Method, options: RequestOptions): Prom
     headers.set('X-XSRF-TOKEN', token)
   }
 
-  let body: string | undefined
-  if (options.body !== undefined) {
+  let body: BodyInit | undefined
+  if (options.body instanceof FormData) {
+    // The browser sets the multipart Content-Type with its boundary.
+    body = options.body
+  } else if (options.body !== undefined) {
     headers.set('Content-Type', 'application/json')
     body = JSON.stringify(options.body)
   }

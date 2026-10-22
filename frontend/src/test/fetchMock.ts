@@ -35,7 +35,12 @@ export function mockFetch(routes: Partial<Record<RouteKey, MockResponse | MockRe
       method,
       path,
       headers: new Headers(init?.headers),
-      body: typeof rawBody === 'string' ? (JSON.parse(rawBody) as unknown) : undefined,
+      body:
+        typeof rawBody === 'string'
+          ? (JSON.parse(rawBody) as unknown)
+          : rawBody instanceof FormData
+            ? rawBody
+            : undefined,
     })
 
     const route = routes[key as RouteKey]
