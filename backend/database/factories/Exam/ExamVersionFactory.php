@@ -43,12 +43,17 @@ final class ExamVersionFactory extends Factory
         ];
     }
 
+    /**
+     * Publishes once created. Content cannot be added to a published version, so chain
+     * it after withReadingTest(). Skips the 40-question rule of ExamVersion::publish().
+     */
     public function published(): static
     {
-        return $this->state([
-            'state' => new Published,
-            'published_at' => CarbonImmutable::now(),
-        ]);
+        return $this->afterCreating(function (ExamVersion $version): void {
+            $version->state = new Published;
+            $version->published_at = CarbonImmutable::now();
+            $version->save();
+        });
     }
 
     /**

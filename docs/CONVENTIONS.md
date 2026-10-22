@@ -173,7 +173,7 @@ final class ReviseQuestionController
 - Unit test cho value object, `ScoringPolicy`, `BandConverter`, State transition.
 - HTTP test cho mỗi endpoint: happy path + 403 (người học khác) + 422.
 - Tên test mô tả hành vi: `test_publishing_an_already_published_version_throws()`.
-- Factory cho mọi model, có state factory cho trạng thái (`ExamVersion::factory()->published()`). Factory ở `database/factories/<Domain>/`; model khai báo `newFactory()` (Larastan không đọc `#[UseFactory]`). Factory của bảng con lấy `learner_id` từ cha để cả cây thuộc một người học.
+- Factory cho mọi model, có state factory cho trạng thái (`ExamVersion::factory()->published()`). Factory ở `database/factories/<Domain>/`; model khai báo `newFactory()` (Larastan không đọc `#[UseFactory]`). Factory của bảng con lấy `learner_id` từ cha để cả cây thuộc một người học. `ExamVersion::factory()->published()` publish sau khi tạo, nên gọi sau `withReadingTest()` (nội dung không thêm được vào version đã publish).
 - Dùng `MockExamExtractor` / `MockEssayGrader` thay vì mock tay interface khi có thể.
 - Thời gian: `$this->travelTo(...)` / `CarbonImmutable::setTestNow()`, không `sleep`.
 

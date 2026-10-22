@@ -13,6 +13,7 @@ Cập nhật cuối mỗi phiên. Mới nhất ở trên.
 ### 2026-10-22 (phiên 7 — M1-09, sửa theo review)
 - Người dùng chốt 4 điểm: (1) `AnswerKey`/`WordLimit` sang Shared, (2) guard ở model con, (3) timestamp immutable, (4) thêm endpoint tạo phiên bản mới.
 - (1) ADR-0017: `AnswerKey`, `WordLimit`, `AnswerKeyCast` chuyển sang `Domain\Shared\ValueObjects` (test chuyển theo). `QuestionSnapshot` mang thẳng `AnswerKey` thay cho `acceptedAnswers` + `WordLimitSnapshot` (đã xoá). ADR-0005 ghi chú bị thay một phần.
+- (2) Trait `Exam\Models\Concerns\GuardsPublishedVersion` trên `Section`, `QuestionGroup`, `Question`: `saving` / `deleting` kiểm version chứa bản ghi (cả cha cũ khi bị chuyển) qua `ExamVersionQueryBuilder::containingSections()` / `containingQuestionGroups()` + `ExamVersion::ensureAllDraft()`. Factory `published()` chuyển sang `afterCreating` (publish sau khi có nội dung). 21 test mới (10 cách thay đổi × published / draft + chuyển câu vào version đã publish); thử bỏ kiểm cha cũ / bỏ guard xoá → đúng case đỏ.
 
 ### 2026-10-22 (phiên 6)
 - Push lần đầu lên `origin/main` (key cá nhân đã thêm vào GitHub, `ssh -T` → `yukihirakirito`).
@@ -98,6 +99,5 @@ Cập nhật cuối mỗi phiên. Mới nhất ở trên.
 - DB **dev** còn một user rác `kmurphy@example.com` (id 3) do Claude thử bằng tinker ở M1-08; lệnh xoá bị chặn — người dùng xoá tay nếu muốn: `php artisan tinker --execute 'App\Models\User::query()->whereKey(3)->delete();'`.
 - MySQL không giữ thứ tự key trong cột JSON (`options` đọc ra `{text, label}`). API Resource (M1-08) phải map key tường minh, không trả thẳng mảng.
 - Đánh dấu "trường AI không chắc" (SPEC US-12 AC3, M2-09) cần chỗ lưu — chưa có cột; quyết định khi làm `ExtractedExam` (M2-03).
-- ADR-0003: guard ở model chỉ có trên `ExamVersion`. Section / nhóm / câu của version đã publish chỉ được Action chặn (`ensureIsDraft`) — guard ở model con phải query version mỗi lần lưu. Hỏi ở M1-09 có cần không.
 - `REQUIRED_QUESTION_COUNT = 40` đúng cho Reading và Listening; Writing (M5) không có 40 câu — luật publish phải phân theo `Skill` khi tới đó.
 - `created_at`/`updated_at` đang là `Illuminate\Support\Carbon` (mutable) trong khi CONVENTIONS muốn datetime immutable. Cân nhắc `Date::use(CarbonImmutable::class)` trong `AppServiceProvider` — ảnh hưởng toàn app, nên hỏi trước / làm ở M1-09.

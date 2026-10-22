@@ -89,6 +89,18 @@ final class ExamVersion extends Model
     }
 
     /**
+     * @throws ExamVersionAlreadyPublished when any of the given versions is published
+     */
+    public static function ensureAllDraft(ExamVersionQueryBuilder $versions): void
+    {
+        $published = $versions->published()->first(['id']);
+
+        if ($published !== null) {
+            throw ExamVersionAlreadyPublished::forVersion($published->id);
+        }
+    }
+
+    /**
      * Freezes a complete draft (SPEC US-12 AC5): it must have exactly 40 questions and
      * every question needs an answer.
      *

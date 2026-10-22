@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Domain\Exam\Models;
 
 use Database\Factories\Exam\QuestionGroupFactory;
+use Domain\Exam\Models\Concerns\GuardsPublishedVersion;
+use Domain\Exam\QueryBuilders\ExamVersionQueryBuilder;
 use Domain\Exam\QueryBuilders\QuestionGroupQueryBuilder;
 use Domain\Shared\Enums\QuestionType;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -35,6 +37,8 @@ use Illuminate\Support\Carbon;
 #[UseEloquentBuilder(QuestionGroupQueryBuilder::class)]
 final class QuestionGroup extends Model
 {
+    use GuardsPublishedVersion;
+
     /** @use HasFactory<QuestionGroupFactory> */
     use HasFactory;
 
@@ -57,6 +61,11 @@ final class QuestionGroup extends Model
     public function questions(): HasMany
     {
         return $this->hasMany(Question::class)->orderBy('number');
+    }
+
+    protected function versionsTouchedBySave(): ExamVersionQueryBuilder
+    {
+        return ExamVersion::query()->containingSections($this->currentAndOriginalKeys('section_id'));
     }
 
     protected function casts(): array

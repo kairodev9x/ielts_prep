@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Domain\Exam\Models;
 
 use Database\Factories\Exam\QuestionFactory;
+use Domain\Exam\Models\Concerns\GuardsPublishedVersion;
+use Domain\Exam\QueryBuilders\ExamVersionQueryBuilder;
 use Domain\Exam\QueryBuilders\QuestionQueryBuilder;
 use Domain\Shared\ValueObjects\AnswerKey;
 use Domain\Shared\ValueObjects\Casts\AnswerKeyCast;
@@ -33,6 +35,8 @@ use Illuminate\Support\Carbon;
 #[UseEloquentBuilder(QuestionQueryBuilder::class)]
 final class Question extends Model
 {
+    use GuardsPublishedVersion;
+
     /** @use HasFactory<QuestionFactory> */
     use HasFactory;
 
@@ -47,6 +51,11 @@ final class Question extends Model
     public function group(): BelongsTo
     {
         return $this->belongsTo(QuestionGroup::class, 'question_group_id');
+    }
+
+    protected function versionsTouchedBySave(): ExamVersionQueryBuilder
+    {
+        return ExamVersion::query()->containingQuestionGroups($this->currentAndOriginalKeys('question_group_id'));
     }
 
     protected function casts(): array
