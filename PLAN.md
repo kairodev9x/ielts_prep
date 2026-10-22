@@ -69,7 +69,7 @@ Mục tiêu: một domain mẫu hoàn chỉnh. **Người dùng review từng d�
 - [x] **M3-02 `StartAttempt`.** Chỉ version đã publish; Practice = một section, Test = full đề + `deadline`.
 - [x] **M3-03 `SaveAnswer`** (autosave, idempotent) — từ chối khi đã nộp hoặc quá deadline.
 - [x] **M3-04 `ScoringPolicy` theo `QuestionType`** + unit test từng dạng.
-- [ ] **M3-05 `BandConverter`** Academic / GT, bảng có ghi nguồn.
+- [x] **M3-05 `BandConverter`** Academic / GT, bảng có ghi nguồn.
 - [ ] **M3-06 `SubmitAttempt` + `ScoreAttempt`.** Phát `AttemptScored` mang kết quả từng câu.
 - [ ] **M3-07 Tự nộp khi hết giờ.** Scheduled command nộp các Attempt Test quá deadline; request trễ cũng kích hoạt nộp.
 - [ ] **M3-08 API Practice.**
