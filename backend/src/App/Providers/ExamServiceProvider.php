@@ -6,6 +6,8 @@ namespace App\Providers;
 
 use Domain\Exam\Actions\CreateExamDraft;
 use Domain\Exam\Contracts\CreatesExamDraft;
+use Domain\Exam\Contracts\PublishedExamReader;
+use Domain\Exam\Readers\EloquentPublishedExamReader;
 use Illuminate\Support\ServiceProvider;
 
 /**
@@ -18,5 +20,6 @@ final class ExamServiceProvider extends ServiceProvider
      */
     public array $bindings = [
         CreatesExamDraft::class => CreateExamDraft::class,
+        PublishedExamReader::class => EloquentPublishedExamReader::class,
     ];
 }

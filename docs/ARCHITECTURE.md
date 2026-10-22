@@ -198,7 +198,8 @@ project/
 │   │   │   │   ├── ValueObjects/    kèm Casts/
 │   │   │   │   ├── Enums/
 │   │   │   │   ├── Events/          công khai
-│   │   │   │   ├── Contracts/       công khai
+│   │   │   │   ├── Contracts/       công khai (kèm Data/, Exceptions/)
+│   │   │   │   ├── Readers/         implement contract đọc (`EloquentPublishedExamReader`)
 │   │   │   │   ├── Listeners/
 │   │   │   │   ├── Jobs/
 │   │   │   │   └── Exceptions/
