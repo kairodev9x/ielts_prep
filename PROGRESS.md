@@ -5,11 +5,15 @@ Cập nhật cuối mỗi phiên. Mới nhất ở trên.
 ## Trạng thái hiện tại
 
 - **Milestone:** M4 — LearnerProfile
-- **Task tiếp theo:** M4-01 Model `LearnerProfile`, `QuestionTypeMastery`
+- **Task tiếp theo:** M4-02 Listener `UpdateMasteryOnAttemptScored`
 - **Hoãn (người dùng quyết 2026-10-22):** chạy tay PDF thật của M2-05 và M2-06 eval — chưa có API key (gói Claude không dùng được cho API); làm sau khi có key. Mock là extractor mặc định.
 - **Đang vướng:** —
 
 ## Nhật ký
+
+### 2026-10-22 (phiên 9 — M4)
+- Xong M4-01: bảng `learner_profiles` (1 dòng / người học), `question_outcomes` (mỗi câu của mỗi attempt đã chấm: `attempt_id`, `question_id` — id domain khác, không FK; `question_type`, `is_correct`, `occurred_at`; unique `(attempt_id, question_id)` để nhận event nhiều lần vẫn ghi một lần), `question_type_masteries` (unique `(learner_id, question_type)`, `mastery` 0–1, `sample_size`). VO `Mastery` (`isWeakness()`: ≥ 8 mẫu và < 0.6 — hằng số có tên). Interface `MasteryCalculator` (`window()`, `calculate(list<bool>)`) + `RecentAccuracyCalculator` (20 câu gần nhất). `QuestionOutcomeQueryBuilder::latestOfType()`. 8 test.
+- Quyết định: LearnerProfile tự lưu lịch sử từng câu (`question_outcomes`) vì không được đọc bảng của Practice (ADR-0014) mà ADR-0011 cần "20 câu gần nhất của mỗi dạng". Thứ tự trong cùng một attempt = thứ tự ghi (theo đề).
 
 ### 2026-10-22 (phiên 9 — M3)
 - Xong M3-10: S-31 `/attempts/:id/result`: điểm thô x/số câu, band (chỉ Thi thử), giờ nộp (AC1); từng câu — câu trả lời / "Bỏ trống", đúng/sai, đáp án chấp nhận, dạng câu (AC2); bảng đúng/tổng theo dạng câu có thanh tỉ lệ (AC3); 409 (chưa nộp) → giải thích. 5 test. **M3 xong.**
