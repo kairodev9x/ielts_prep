@@ -71,7 +71,7 @@ Mục tiêu: một domain mẫu hoàn chỉnh. **Người dùng review từng d�
 - [x] **M3-04 `ScoringPolicy` theo `QuestionType`** + unit test từng dạng.
 - [x] **M3-05 `BandConverter`** Academic / GT, bảng có ghi nguồn.
 - [x] **M3-06 `SubmitAttempt` + `ScoreAttempt`.** Phát `AttemptScored` mang kết quả từng câu.
-- [ ] **M3-07 Tự nộp khi hết giờ.** Scheduled command nộp các Attempt Test quá deadline; request trễ cũng kích hoạt nộp.
+- [x] **M3-07 Tự nộp khi hết giờ.** Scheduled command nộp các Attempt Test quá deadline; request trễ cũng kích hoạt nộp.
 - [ ] **M3-08 API Practice.**
 - [ ] **M3-09 Frontend màn làm bài.** Chia đôi passage / câu hỏi, input theo từng dạng câu, timer theo deadline server, autosave, cảnh báo rời trang.
 - [ ] **M3-10 Frontend kết quả.** Điểm thô, band, từng câu đúng/sai + đáp án chấp nhận.

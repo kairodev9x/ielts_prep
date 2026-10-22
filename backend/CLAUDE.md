@@ -92,6 +92,8 @@ Ví dụ "người học publish một phiên bản đề":
 - ⚠️ `#[UseFactory]` cũng có, nhưng Larastan 3.13 chỉ suy ra kiểu `Model::factory()` từ method `newFactory()` (hoặc tên mặc định `Database\Factories\<Model>Factory`) → model domain khai báo `protected static function newFactory(): XFactory`.
 - ✅ Test chạy trên MySQL `ielts_prep_test`; cấu hình DB và `APP_KEY` riêng cho test nằm trong `phpunit.xml`, không cần `.env`.
 - ✅ Testsuite: `Domain` (`tests/Domain`), `App` (`tests/App`) và `Support` (`tests/Support` — adapter, chạy công cụ thật như qpdf).
+- ⚠️ Discovery command mặc định nhìn `app/Console/Commands` (app path chỉ đổi sau `create()`) → `bootstrap/app.php` đăng ký `src/App/Console/Commands` bằng `withCommands()`. Lịch chạy trong `routes/console.php` (`practice:submit-overdue` mỗi phút).
+- ⚠️ Pint (`php_unit_method_casing`) đổi tên mọi method bắt đầu bằng `test` trong class test thành snake_case — kể cả helper private (`testAttempt()` → `test_attempt()`, lời gọi không đổi theo). Đặt tên helper không bắt đầu bằng `test`.
 - Output của `php artisan test` và `pint` ở dạng JSON gọn (package dev `laravel/pao` có sẵn trong skeleton).
 - Package (M0-03, `composer require --dry-run`, cài chung không xung đột):
 

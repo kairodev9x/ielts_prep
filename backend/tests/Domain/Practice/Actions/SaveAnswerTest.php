@@ -102,7 +102,8 @@ final class SaveAnswerTest extends TestCase
             $this->save($attempt, $this->question(5), 'TRUE');
             $this->fail('A late answer was saved.');
         } catch (AttemptDeadlinePassed) {
-            $this->assertSame(0, AttemptAnswer::query()->count());
+            // The attempt was submitted and scored; the late answer is not among its answers.
+            $this->assertSame(0, AttemptAnswer::query()->whereNotNull('answer')->count());
         }
     }
 

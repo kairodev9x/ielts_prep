@@ -15,6 +15,8 @@ $app = Application::configure(basePath: dirname(__DIR__))
         commands: __DIR__.'/../routes/console.php',
         health: '/up',
     )
+    // Discovery would look in app/Console/Commands: the app path changes only after create().
+    ->withCommands([__DIR__.'/../src/App/Console/Commands'])
     ->withMiddleware(function (Middleware $middleware): void {
         // Cookie-based Sanctum auth for requests coming from the SPA (ADR-0010).
         $middleware->statefulApi();

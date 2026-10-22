@@ -17,11 +17,14 @@ use Illuminate\Support\Facades\DB;
 
 /**
  * Autosave of one answer (SPEC US-30 AC3). Saving the same answer again changes nothing
- * but its time; a blank answer clears it.
+ * but its time; a blank answer clears it. An answer after the deadline submits the attempt.
  */
 final class SaveAnswer
 {
-    public function __construct(private readonly PublishedExamReader $exams) {}
+    public function __construct(
+        private readonly PublishedExamReader $exams,
+        private readonly SubmitOverdueAttempt $submitOverdueAttempt,
+    ) {}
 
     /**
      * @throws AttemptNotInProgress
@@ -30,6 +33,12 @@ final class SaveAnswer
      */
     public function execute(SaveAnswerData $data): AttemptAnswer
     {
+        // A late answer is the first sign the time is up: submit before refusing it (ADR-0007).
+        $attempt = Attempt::query()->ownedBy($data->learnerId)->findOrFail($data->attemptId);
+        if ($this->submitOverdueAttempt->execute($attempt->id)) {
+            throw AttemptDeadlinePassed::forAttempt($attempt->id);
+        }
+
         return DB::transaction(function () use ($data): AttemptAnswer {
             // Serialises with submitting, so no answer slips in after the attempt is frozen.
             $attempt = Attempt::query()->ownedBy($data->learnerId)->lockForUpdate()->findOrFail($data->attemptId);
