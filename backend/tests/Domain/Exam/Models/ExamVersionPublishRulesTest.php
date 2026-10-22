@@ -15,7 +15,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
 // SPEC US-12 AC5: publishing is blocked until all 40 questions have an answer.
-final class PublishExamVersionTest extends TestCase
+final class ExamVersionPublishRulesTest extends TestCase
 {
     use RefreshDatabase;
 

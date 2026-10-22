@@ -5,7 +5,7 @@ Cập nhật cuối mỗi phiên. Mới nhất ở trên.
 ## Trạng thái hiện tại
 
 - **Milestone:** M1 — Reference implementation: domain Exam
-- **Task tiếp theo:** M1-06 `PublishExamVersion` + `CreateNewVersionFromPublished`
+- **Task tiếp theo:** M1-07 `PublishedExamReader`
 - **Đang vướng:** —
 
 ## Nhật ký
@@ -24,6 +24,8 @@ Cập nhật cuối mỗi phiên. Mới nhất ở trên.
 - Quyết định: `InvalidExamDraft` (tiêu đề trống, không có section, số câu < 1 hoặc trùng trong cả version, đáp án trống / vượt giới hạn từ) ở `Contracts/Exceptions/` để Import bắt được; kiểm tra hết trước khi mở transaction nên không ghi gì khi lỗi.
 - Quyết định (câu hỏi mở từ M1-01): `options` giữ cột JSON `[{label, text}]` cast `array` trên model; ở biên dùng DTO `OptionData`. Không làm VO vì không có luật nghiệp vụ.
 - Sửa tài liệu: bảng phụ thuộc ở ARCHITECTURE §5 nói Contracts dùng `Domain\<X>\Data` — lệch với §10 và `deptrac.php` (nguồn sự thật: DTO công khai nằm trong `Contracts/`). Đã sửa bảng cho khớp; thêm quy ước DTO công khai vào CONVENTIONS và backend/CLAUDE.md.
+- Xong M1-06: `PublishExamVersion` (ownedBy + `lockForUpdate`, gọi `publish()`, phát `ExamPublished` sau commit), `CreateNewVersionFromPublished` (clone section / nhóm / câu bằng `replicate()` sang version Draft số kế tiếp — `Exam::nextVersionNumber()`), `ExamVersionQueryBuilder::draft()` / `published()`. Test xong-khi: sửa passage, nhóm, câu ở bản mới → nội dung bản đã publish giống hệt trước (so toàn bộ cây). 11 test mới; thử gắn câu bản sao vào nhóm gốc → 5 test đỏ. Đổi tên test luật publish thành `ExamVersionPublishRulesTest` (tránh trùng tên với test Action).
+- Quyết định: mỗi đề tối đa một bản nháp — gọi tạo version mới khi đã có Draft thì trả về Draft đó (bấm hai lần không sinh hai bản). Khoá dòng `exams` để hai request song song không cùng tạo. Nguồn phải là version đã publish (`ExamVersionNotPublished`). Không phát event cho version mới (chưa có ai cần nghe).
 - Xong M1-05: `RevisePassage` (title, passage), `ReviseQuestionGroup` (dạng câu, instruction, options nhóm), `ReviseQuestion` (prompt, options, đáp án; phát `QuestionRevised`), DTO ở `Exam/Data/`. Mỗi Action: tìm qua `ownedBy()` (người khác → `ModelNotFoundException`), khoá dòng version (`lockForUpdate`) rồi `ExamVersion::ensureIsDraft()`. Guard ở model theo ADR-0003: `ExamVersion` đã publish không update được. Gom map options vào `OptionData::listToArray()`. 21 test mới; thử bỏ `ensureIsDraft` / `ownedBy` / guard model → đúng test đỏ.
 - Quyết định: sửa giới hạn từ = sửa instruction (nguồn duy nhất từ M1-04). `ReviseQuestionGroup` dựng lại `AnswerKey` của mọi câu theo giới hạn mới; câu nào không vừa → `InvalidAnswerKey` (mang `questionNumbers` cho UI), không lưu gì. Muốn giới hạn ngắn hơn thì sửa đáp án trước.
 - Quyết định: chỉ `ReviseQuestion` phát event (`QuestionRevised` theo glossary); sửa passage / nhóm chưa có ai cần nghe nên chưa thêm event.

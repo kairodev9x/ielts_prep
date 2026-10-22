@@ -48,6 +48,11 @@ final class Exam extends Model
         return $this->hasMany(ExamVersion::class)->orderBy('number');
     }
 
+    public function nextVersionNumber(): int
+    {
+        return ($this->versions()->reorder('number', 'desc')->first()->number ?? 0) + 1;
+    }
+
     protected function casts(): array
     {
         return [
