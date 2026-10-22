@@ -1,0 +1,561 @@
+{
+  "sections": [
+    {
+      "title": "The story of glass",
+      "passage": "A The earliest glass objects were small beads, made in Mesopotamia more than four thousand years ago. For centuries glass remained a luxury: furnaces could not reach the temperatures needed to make it clear, and most pieces were coloured and cloudy.\n\nB Glassblowing, developed along the eastern Mediterranean in the first century BCE, changed this. A worker could now shape a vessel in minutes rather than days, and drinking glasses appeared on ordinary tables across the Roman world.\n\nC In medieval Venice, glassmakers were moved to the island of Murano, partly to protect the city from fire and partly to keep their techniques secret. Craftsmen who left without permission could face severe punishment.\n\nD The twentieth century brought the float process, in which molten glass is poured onto a bath of liquid tin. The result is a perfectly flat sheet, and today almost all window glass is produced in this way.",
+      "groups": [
+        {
+          "question_type": "true_false_not_given",
+          "instruction": "Do the following statements agree with the information given in Reading Passage 1? Write TRUE if the statement agrees with the information, FALSE if the statement contradicts the information, NOT GIVEN if there is no information on this.",
+          "options": null,
+          "questions": [
+            {
+              "number": 1,
+              "prompt": "The first glass objects were made in Egypt.",
+              "options": null,
+              "accepted_answers": [
+                "FALSE"
+              ]
+            },
+            {
+              "number": 2,
+              "prompt": "Early furnaces were not hot enough to produce clear glass.",
+              "options": null,
+              "accepted_answers": [
+                "TRUE"
+              ]
+            },
+            {
+              "number": 3,
+              "prompt": "Glassblowing made glass objects cheaper to produce.",
+              "options": null,
+              "accepted_answers": [
+                "TRUE"
+              ]
+            },
+            {
+              "number": 4,
+              "prompt": "The Romans exported glass to China.",
+              "options": null,
+              "accepted_answers": [
+                "NOT GIVEN"
+              ]
+            },
+            {
+              "number": 5,
+              "prompt": "Venetian glassmakers moved to Murano by their own choice.",
+              "options": null,
+              "accepted_answers": [
+                "FALSE"
+              ]
+            },
+            {
+              "number": 6,
+              "prompt": "Some Murano craftsmen became wealthy.",
+              "options": null,
+              "accepted_answers": [
+                "NOT GIVEN"
+              ]
+            },
+            {
+              "number": 7,
+              "prompt": "Most modern window glass is made with the float process.",
+              "options": null,
+              "accepted_answers": [
+                "TRUE"
+              ]
+            }
+          ]
+        },
+        {
+          "question_type": "sentence_completion",
+          "instruction": "Complete the sentences below. Choose NO MORE THAN TWO WORDS from the passage for each answer.",
+          "options": null,
+          "questions": [
+            {
+              "number": 8,
+              "prompt": "The oldest glass items found were small ____.",
+              "options": null,
+              "accepted_answers": [
+                "beads"
+              ]
+            },
+            {
+              "number": 9,
+              "prompt": "Before glassblowing, most glass was coloured and ____.",
+              "options": null,
+              "accepted_answers": [
+                "cloudy"
+              ]
+            },
+            {
+              "number": 10,
+              "prompt": "Glassblowing began along the ____ Mediterranean.",
+              "options": null,
+              "accepted_answers": [
+                "eastern"
+              ]
+            },
+            {
+              "number": 11,
+              "prompt": "Glassmakers were moved to Murano partly to protect Venice from ____.",
+              "options": null,
+              "accepted_answers": [
+                "fire"
+              ]
+            },
+            {
+              "number": 12,
+              "prompt": "In the float process, molten glass is poured onto liquid ____.",
+              "options": null,
+              "accepted_answers": [
+                "tin"
+              ]
+            },
+            {
+              "number": 13,
+              "prompt": "The float process produces a perfectly ____ sheet.",
+              "options": null,
+              "accepted_answers": [
+                "flat"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Bees in the city",
+      "passage": "A Beekeeping has moved into cities. Hives now sit on office roofs, hotel terraces and school gardens, and in some European capitals the number of urban colonies has more than doubled in ten years.\n\nB City bees often do surprisingly well. Parks, gardens and street trees flower at different times, so food is available for much of the year, and urban areas are usually free of the farm chemicals that harm bees in the countryside.\n\nC Not everyone is enthusiastic. Ecologists warn that honeybees compete with wild bees for the same flowers. In one study, wild bee numbers fell in districts where more than 1,500 hives had been registered.\n\nD The answer, many researchers argue, is planting rather than hives. A city that adds flowering plants helps every pollinator, while a city that only adds hives may simply move the problem from one species to another.\n\nE Several councils have responded with rules. Paris, for example, asks new beekeepers to register each hive, and some districts limit the number of colonies per square kilometre.\n\nF For many urban beekeepers the real reward is not honey. They describe the hives as a way to meet neighbours and to teach children where food comes from.",
+      "groups": [
+        {
+          "question_type": "matching_headings",
+          "instruction": "Reading Passage 2 has six paragraphs, A–F. Choose the correct heading for each paragraph from the list of headings below. Write the correct number, i–viii.",
+          "options": [
+            {
+              "label": "i",
+              "text": "A rapid rise in rooftop hives"
+            },
+            {
+              "label": "ii",
+              "text": "Why towns can suit bees"
+            },
+            {
+              "label": "iii",
+              "text": "The price of city honey"
+            },
+            {
+              "label": "iv",
+              "text": "A threat to other insects"
+            },
+            {
+              "label": "v",
+              "text": "More flowers, not more bees"
+            },
+            {
+              "label": "vi",
+              "text": "Local governments step in"
+            },
+            {
+              "label": "vii",
+              "text": "Benefits beyond the harvest"
+            },
+            {
+              "label": "viii",
+              "text": "Training new beekeepers"
+            }
+          ],
+          "questions": [
+            {
+              "number": 14,
+              "prompt": "Paragraph A",
+              "options": null,
+              "accepted_answers": [
+                "i"
+              ]
+            },
+            {
+              "number": 15,
+              "prompt": "Paragraph B",
+              "options": null,
+              "accepted_answers": [
+                "ii"
+              ]
+            },
+            {
+              "number": 16,
+              "prompt": "Paragraph C",
+              "options": null,
+              "accepted_answers": [
+                "iv"
+              ]
+            },
+            {
+              "number": 17,
+              "prompt": "Paragraph D",
+              "options": null,
+              "accepted_answers": [
+                "v"
+              ]
+            },
+            {
+              "number": 18,
+              "prompt": "Paragraph E",
+              "options": null,
+              "accepted_answers": [
+                "vi"
+              ]
+            },
+            {
+              "number": 19,
+              "prompt": "Paragraph F",
+              "options": null,
+              "accepted_answers": [
+                "vii"
+              ]
+            }
+          ]
+        },
+        {
+          "question_type": "summary_completion",
+          "instruction": "Complete the summary below. Choose ONE WORD AND/OR A NUMBER from the passage for each answer.",
+          "options": null,
+          "questions": [
+            {
+              "number": 20,
+              "prompt": "Urban hives can be found on the ____ of office buildings.",
+              "options": null,
+              "accepted_answers": [
+                "roofs"
+              ]
+            },
+            {
+              "number": 21,
+              "prompt": "In some capitals, urban colonies have more than doubled in ____ years.",
+              "options": null,
+              "accepted_answers": [
+                "ten",
+                "10"
+              ]
+            },
+            {
+              "number": 22,
+              "prompt": "City bees benefit because ____ from parks and trees is available for much of the year.",
+              "options": null,
+              "accepted_answers": [
+                "food"
+              ]
+            },
+            {
+              "number": 23,
+              "prompt": "Cities are usually free of the farm ____ that harm bees.",
+              "options": null,
+              "accepted_answers": [
+                "chemicals"
+              ]
+            },
+            {
+              "number": 24,
+              "prompt": "Wild bee numbers fell where more than ____ hives were registered.",
+              "options": null,
+              "accepted_answers": [
+                "1,500",
+                "1500"
+              ]
+            },
+            {
+              "number": 25,
+              "prompt": "Paris asks new beekeepers to ____ each hive.",
+              "options": null,
+              "accepted_answers": [
+                "register"
+              ]
+            },
+            {
+              "number": 26,
+              "prompt": "Many beekeepers say the hives help them meet their ____.",
+              "options": null,
+              "accepted_answers": [
+                "neighbours",
+                "neighbors"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Sleep and memory",
+      "passage": "For most of the last century, sleep was treated as time lost. Recent research suggests the opposite: during sleep the brain replays the day's experiences and decides which of them to keep.\n\nIn a typical experiment, volunteers learn a list of word pairs in the evening. Those allowed a full night's sleep remember far more the next morning than those kept awake, even when both groups are tested at the same time of day. The benefit is greatest for material that was only half-learned before bed.\n\nDeep sleep seems to matter most for facts, while dreaming sleep appears to help with skills and emotions. Interrupting either stage reduces the benefit, which is why a long night of broken sleep may be worth less than a shorter, unbroken one.\n\nI believe these findings should change how students revise. Staying up all night before an examination is, in my view, close to pointless: the information has no chance to settle. Short sessions spread over several days, each followed by proper sleep, will serve learners far better. Whether schools should start later in the morning is a separate question, and the evidence there is still mixed.",
+      "groups": [
+        {
+          "question_type": "multiple_choice",
+          "instruction": "Choose the correct letter, A, B, C or D.",
+          "options": null,
+          "questions": [
+            {
+              "number": 27,
+              "prompt": "According to the writer, sleep was once regarded as",
+              "options": [
+                {
+                  "label": "A",
+                  "text": "essential for health."
+                },
+                {
+                  "label": "B",
+                  "text": "a source of new ideas."
+                },
+                {
+                  "label": "C",
+                  "text": "wasted time."
+                },
+                {
+                  "label": "D",
+                  "text": "a sign of illness."
+                }
+              ],
+              "accepted_answers": [
+                "C"
+              ]
+            },
+            {
+              "number": 28,
+              "prompt": "In the word-pair experiment, the volunteers who slept",
+              "options": [
+                {
+                  "label": "A",
+                  "text": "learned the list faster."
+                },
+                {
+                  "label": "B",
+                  "text": "remembered more the next day."
+                },
+                {
+                  "label": "C",
+                  "text": "were tested later in the day."
+                },
+                {
+                  "label": "D",
+                  "text": "made more errors at first."
+                }
+              ],
+              "accepted_answers": [
+                "B"
+              ]
+            },
+            {
+              "number": 29,
+              "prompt": "Sleep helps most with material that",
+              "options": [
+                {
+                  "label": "A",
+                  "text": "is learned in the morning."
+                },
+                {
+                  "label": "B",
+                  "text": "is already well known."
+                },
+                {
+                  "label": "C",
+                  "text": "is completely new."
+                },
+                {
+                  "label": "D",
+                  "text": "is partly learned before sleep."
+                }
+              ],
+              "accepted_answers": [
+                "D"
+              ]
+            },
+            {
+              "number": 30,
+              "prompt": "Deep sleep appears to be most important for remembering",
+              "options": [
+                {
+                  "label": "A",
+                  "text": "facts."
+                },
+                {
+                  "label": "B",
+                  "text": "skills."
+                },
+                {
+                  "label": "C",
+                  "text": "emotions."
+                },
+                {
+                  "label": "D",
+                  "text": "dreams."
+                }
+              ],
+              "accepted_answers": [
+                "A"
+              ]
+            },
+            {
+              "number": 31,
+              "prompt": "A long night of broken sleep may be less useful because",
+              "options": [
+                {
+                  "label": "A",
+                  "text": "it contains no deep sleep."
+                },
+                {
+                  "label": "B",
+                  "text": "it causes vivid dreams."
+                },
+                {
+                  "label": "C",
+                  "text": "each sleep stage is interrupted."
+                },
+                {
+                  "label": "D",
+                  "text": "it starts too late."
+                }
+              ],
+              "accepted_answers": [
+                "C"
+              ]
+            }
+          ]
+        },
+        {
+          "question_type": "yes_no_not_given",
+          "instruction": "Do the following statements agree with the claims of the writer in Reading Passage 3? Write YES if the statement agrees with the claims of the writer, NO if the statement contradicts the claims of the writer, NOT GIVEN if it is impossible to say what the writer thinks about this.",
+          "options": null,
+          "questions": [
+            {
+              "number": 32,
+              "prompt": "Sleep is time lost for the brain.",
+              "options": null,
+              "accepted_answers": [
+                "NO"
+              ]
+            },
+            {
+              "number": 33,
+              "prompt": "Students should change the way they revise.",
+              "options": null,
+              "accepted_answers": [
+                "YES"
+              ]
+            },
+            {
+              "number": 34,
+              "prompt": "Staying up all night before an exam is a good strategy.",
+              "options": null,
+              "accepted_answers": [
+                "NO"
+              ]
+            },
+            {
+              "number": 35,
+              "prompt": "Older people need less sleep than students.",
+              "options": null,
+              "accepted_answers": [
+                "NOT GIVEN"
+              ]
+            },
+            {
+              "number": 36,
+              "prompt": "There is clear evidence that schools should start later.",
+              "options": null,
+              "accepted_answers": [
+                "NO"
+              ]
+            }
+          ]
+        },
+        {
+          "question_type": "multiple_choice_multi",
+          "instruction": "Choose TWO letters, A–E. Which TWO effects of dreaming sleep are mentioned in the passage?",
+          "options": [
+            {
+              "label": "A",
+              "text": "It strengthens memories of facts."
+            },
+            {
+              "label": "B",
+              "text": "It helps people with their emotions."
+            },
+            {
+              "label": "C",
+              "text": "It helps people improve physical skills."
+            },
+            {
+              "label": "D",
+              "text": "It replaces the need for deep sleep."
+            },
+            {
+              "label": "E",
+              "text": "It is the longest stage of the night."
+            }
+          ],
+          "questions": [
+            {
+              "number": 37,
+              "prompt": null,
+              "options": null,
+              "accepted_answers": [
+                "B"
+              ]
+            },
+            {
+              "number": 38,
+              "prompt": null,
+              "options": null,
+              "accepted_answers": [
+                "C"
+              ]
+            }
+          ]
+        },
+        {
+          "question_type": "multiple_choice_multi",
+          "instruction": "Choose TWO letters, A–E. Which TWO pieces of advice does the writer give to students?",
+          "options": [
+            {
+              "label": "A",
+              "text": "revise in short sessions"
+            },
+            {
+              "label": "B",
+              "text": "sleep after each session"
+            },
+            {
+              "label": "C",
+              "text": "study late the night before"
+            },
+            {
+              "label": "D",
+              "text": "start school later"
+            },
+            {
+              "label": "E",
+              "text": "learn with a partner"
+            }
+          ],
+          "questions": [
+            {
+              "number": 39,
+              "prompt": null,
+              "options": null,
+              "accepted_answers": [
+                "A"
+              ]
+            },
+            {
+              "number": 40,
+              "prompt": null,
+              "options": null,
+              "accepted_answers": [
+                "B"
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

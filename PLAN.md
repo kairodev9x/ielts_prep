@@ -53,7 +53,7 @@ Mục tiêu: một domain mẫu hoàn chỉnh. **Người dùng review từng d�
 
 - [x] **M2-01 Model `ImportJob` + `SourceDocument`**, state `Uploaded → Extracting → Succeeded | Failed`, retry `Failed → Extracting`.
 - [x] **M2-02 `StartImport`.** Upload PDF + khoảng trang đề / đáp án + module (validate mime, ≤ 50 MB, tổng ≤ 40 trang theo ADR-0012, giá trị trong `config/import.php`), lưu private, dispatch `ExtractExamJob`. Chọn công cụ cắt trang PDF (hỏi trước khi thêm package/binary).
-- [ ] **M2-03 Interface `ExamExtractor` + DTO `ExtractedExam`** (validate đầy đủ) + `MockExamExtractor` đọc fixture JSON.
+- [x] **M2-03 Interface `ExamExtractor` + DTO `ExtractedExam`** (validate đầy đủ) + `MockExamExtractor` đọc fixture JSON.
 - [ ] **M2-04 `ExtractExamJob` + `RunExtraction`.** Gọi extractor → `CreatesExamDraft` → state + event. Lỗi → `Failed` có lý do. Action `RetryImport`.
   Xong khi: test end-to-end với Mock: upload → job → có ExamVersion Draft.
 - [ ] **M2-05 `ClaudeClient` + `ClaudeExamExtractor`.** `config/ai.php`, gửi PDF dạng document, prompt `prompts/import/extract-reading.v1.md`, parse + validate JSON, ghi token. Kiểm tra giới hạn PDF hiện hành trong docs Anthropic.

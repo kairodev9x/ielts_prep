@@ -17,7 +17,7 @@ final class OptionResource extends ApiResource
      * @param  list<array{label: string, text: string}>|null  $options
      * @return list<self>|null
      */
-    public static function fromStored(?array $options): ?array
+    public static function listFromStored(?array $options): ?array
     {
         return $options === null
             ? null

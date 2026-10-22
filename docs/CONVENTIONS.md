@@ -88,6 +88,7 @@ final class ReviseQuestionController
 - Dùng `spatie/laravel-data` (đã kiểm tra hỗ trợ Laravel 13 ở M0-03).
 - Mọi dữ liệu **vào** Action và **ra** qua Contracts có kiểu. Không truyền `array $data` tự do.
 - Named constructor cho nguồn dữ liệu: `fromRequest()`, `fromModel()`, `fromAiResponse()`.
+- **Bẫy laravel-data:** mọi method static `from…()` của class Data là "magic creation" — `XData::from($payload)` tự gọi method `from…` nhận đúng kiểu payload. Trong chính method đó không gọi `self::from()` (đệ quy vô hạn); dùng `self::factory()->withoutMagicalCreation()->from(...)`. Helper không tạo `self` thì đừng đặt tên bắt đầu bằng `from` (`OptionResource::listFromStored()`).
 - DTO từ AI (`ExtractedExam`, `GradingResult`) validate đầy đủ trong `fromAiResponse()`; dữ liệu sai → ném `InvalidAiResponse`.
 - DTO nội bộ ở `Domain/<X>/Data/`; DTO mà domain khác tạo hoặc nhận qua Contracts ở `Domain/<X>/Contracts/Data/` (Deptrac chỉ cho domain khác thấy `Contracts/`). DTO công khai chỉ dùng type của `Shared` (enum, VO dùng chung) và DTO công khai khác.
 - `final class XData extends Data`, constructor promotion `public readonly`. Mảng DTO lồng nhau khai báo bằng `@param list<YData>` trên constructor — `XData::from([...])` dựng được cả cây (đã kiểm chứng với `ExamDraftData`).

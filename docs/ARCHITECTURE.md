@@ -77,7 +77,7 @@ Import và LearnerProfile là phần lõi — hai lý do app tồn tại.
 ### Import
 - **Trách nhiệm:** nhận PDF, lưu file, chạy extract bằng AI trên queue, theo dõi lỗi và retry, ra lệnh tạo bản nháp đề.
 - **Model:** `ImportJob` (`Uploaded → Extracting → Succeeded | Failed`), `SourceDocument`.
-- **Interface nội bộ:** `ExamExtractor::extract(SourceDocument): ExtractedExam`.
+- **Interface nội bộ:** `ExamExtractor::extract(ExtractionInput): ExtractionResult` — input là PDF đã cắt theo trang người học chọn; result gồm `ExtractedExam` + `AiUsage`.
 - **Gọi ra ngoài:** `Exam\Contracts\CreatesExamDraft`.
 - **Event:** `ExamPdfUploaded`, `ExtractionSucceeded`, `ExtractionFailed`.
 - **Ghi lại:** token đã dùng, model, thời gian, lỗi (phục vụ kiểm soát chi phí và debug).

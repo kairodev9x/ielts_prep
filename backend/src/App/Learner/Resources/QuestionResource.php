@@ -30,7 +30,7 @@ final class QuestionResource extends ApiResource
             id: $question->id,
             number: $question->number,
             prompt: $question->prompt,
-            options: OptionResource::fromStored($question->options),
+            options: OptionResource::listFromStored($question->options),
             acceptedAnswers: $question->answer_key->accepted ?? [],
         );
     }

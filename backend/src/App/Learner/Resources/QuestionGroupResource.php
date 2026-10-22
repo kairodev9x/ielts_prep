@@ -36,7 +36,7 @@ final class QuestionGroupResource extends ApiResource
             position: $group->position,
             questionType: $group->question_type,
             instruction: $group->instruction,
-            options: OptionResource::fromStored($group->options),
+            options: OptionResource::listFromStored($group->options),
             wordLimit: WordLimitResource::fromValueObject(WordLimit::fromInstruction($group->instruction)),
             questions: array_values($group->questions->map(fn (Question $question): QuestionResource => QuestionResource::fromModel($question))->all()),
         );
