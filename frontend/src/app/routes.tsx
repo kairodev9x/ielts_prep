@@ -13,6 +13,7 @@ import { HomePage } from '@/features/home/pages/HomePage'
 import { ImportsPage } from '@/features/imports/pages/ImportsPage'
 import { ImportUploadPage } from '@/features/imports/pages/ImportUploadPage'
 import { AttemptPage } from '@/features/practice/pages/AttemptPage'
+import { AttemptResultPage } from '@/features/practice/pages/AttemptResultPage'
 
 export const routes: RouteObject[] = [
   {
@@ -42,6 +43,7 @@ export const routes: RouteObject[] = [
               { path: 'imports/new', element: <ImportUploadPage /> },
               { path: 'exam-versions/:examVersionId/review', element: <ExamReviewPage /> },
               { path: 'attempts/:attemptId', element: <AttemptPage /> },
+              { path: 'attempts/:attemptId/result', element: <AttemptResultPage /> },
             ],
           },
         ],

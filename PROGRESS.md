@@ -4,14 +4,15 @@ Cập nhật cuối mỗi phiên. Mới nhất ở trên.
 
 ## Trạng thái hiện tại
 
-- **Milestone:** M3 — Practice Reading
-- **Task tiếp theo:** M3-10 Frontend kết quả
+- **Milestone:** M4 — LearnerProfile
+- **Task tiếp theo:** M4-01 Model `LearnerProfile`, `QuestionTypeMastery`
 - **Hoãn (người dùng quyết 2026-10-22):** chạy tay PDF thật của M2-05 và M2-06 eval — chưa có API key (gói Claude không dùng được cho API); làm sau khi có key. Mock là extractor mặc định.
 - **Đang vướng:** —
 
 ## Nhật ký
 
 ### 2026-10-22 (phiên 9 — M3)
+- Xong M3-10: S-31 `/attempts/:id/result`: điểm thô x/số câu, band (chỉ Thi thử), giờ nộp (AC1); từng câu — câu trả lời / "Bỏ trống", đúng/sai, đáp án chấp nhận, dạng câu (AC2); bảng đúng/tổng theo dạng câu có thanh tỉ lệ (AC3); 409 (chưa nộp) → giải thích. 5 test. **M3 xong.**
 - Xong M3-09: S-30 `/attempts/:id` (feature `practice`). Hai cột cuộn riêng: passage / nhóm câu; Test có tab Passage 1–3 (AC1). Ô trả lời theo dạng: radio (TFNG/YNNG, MC một đáp án), checkbox cả nhóm (MC "chọn TWO" — mỗi câu một chữ cái, xếp alphabet, khoá khi đủ số), dropdown (matching, chọn từ danh sách — kèm danh sách lựa chọn), ô chữ có giới hạn từ (AC2). Autosave 1 s/câu, lưu nối tiếp theo câu, `flush` trước khi nộp và khi rời màn; mở lại có nguyên câu trả lời (AC3). Thanh số câu, câu đã làm tô màu, bấm để nhảy tới (AC4). Hộp xác nhận nêu số câu chưa làm (`ConfirmDialog` trên `<dialog>`) (AC5). Thi thử: đồng hồ tính từ `deadline` server, nhắc 10 phút / 1 phút, hết giờ tự nộp, server báo đã đóng → sang kết quả, `beforeunload` (US-31 AC1–AC4).
 - **Ngoài kế hoạch (thiếu trong PLAN):** màn thư viện S-20 `/exams` bản tối giản — không có nó thì không có chỗ bắt đầu làm bài. Có: danh sách đề của mình, Review (bản nháp), Luyện tập (chọn passage) / Thi thử 60 phút (đã publish); bắt đầu lại = tiếp tục attempt dở (API trả về attempt đang làm). **Chưa có:** số lần đã làm, band gần nhất (US-20 AC1), nút "Tiếp tục" riêng (AC3) — `GET /api/exams` chưa trả các thông tin này; đề xuất làm cùng M6-01.
 - Dùng chung mới: `shared/ielts/` (questionTypes chuyển từ `features/exams`, readers dùng chung cho payload, wordLimit), `ConfirmDialog`, `useBeforeUnload`; `renderApp` nhận option user-event. 26 test FE mới; thử bỏ debounce / bỏ `flush` trước khi nộp → đúng test đỏ.
