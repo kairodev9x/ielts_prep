@@ -6,8 +6,11 @@ namespace Domain\Exam\Models;
 
 use Carbon\CarbonImmutable;
 use Database\Factories\Exam\ExamVersionFactory;
+use Domain\Exam\Exceptions\ExamVersionAlreadyPublished;
+use Domain\Exam\Exceptions\ExamVersionNotPublishable;
 use Domain\Exam\QueryBuilders\ExamVersionQueryBuilder;
 use Domain\Exam\States\ExamVersionState;
+use Domain\Exam\States\Published;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\UseEloquentBuilder;
 use Illuminate\Database\Eloquent\Collection;
@@ -38,6 +41,9 @@ final class ExamVersion extends Model
     /** @use HasFactory<ExamVersionFactory> */
     use HasFactory;
 
+    /** Every IELTS Reading and Listening test has 40 questions. */
+    public const int REQUIRED_QUESTION_COUNT = 40;
+
     protected static function newFactory(): ExamVersionFactory
     {
         return ExamVersionFactory::new();
@@ -57,6 +63,36 @@ final class ExamVersion extends Model
     public function sections(): HasMany
     {
         return $this->hasMany(Section::class)->orderBy('position');
+    }
+
+    /**
+     * Freezes a complete draft (SPEC US-12 AC5): it must have exactly 40 questions and
+     * every question needs an answer.
+     *
+     * @throws ExamVersionAlreadyPublished
+     * @throws ExamVersionNotPublishable listing every problem found
+     */
+    public function publish(): void
+    {
+        if (! $this->state->canTransitionTo(Published::class)) {
+            throw ExamVersionAlreadyPublished::forVersion($this->id);
+        }
+
+        $questions = Question::query()->inVersion($this->id)->orderBy('number')->get(['number', 'answer_key']);
+        $questionsWithoutAnswer = [];
+        foreach ($questions as $question) {
+            if ($question->answer_key === null) {
+                $questionsWithoutAnswer[] = $question->number;
+            }
+        }
+
+        if ($questions->count() !== self::REQUIRED_QUESTION_COUNT || $questionsWithoutAnswer !== []) {
+            throw ExamVersionNotPublishable::because($questions->count(), self::REQUIRED_QUESTION_COUNT, $questionsWithoutAnswer);
+        }
+
+        $this->state = $this->state->transitionTo(Published::class);
+        $this->published_at = CarbonImmutable::now();
+        $this->save();
     }
 
     protected function casts(): array

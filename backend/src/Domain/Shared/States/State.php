@@ -70,7 +70,10 @@ abstract class State implements Castable, JsonSerializable, Stringable
     }
 
     /**
-     * @param  class-string<State>  $state
+     * @template T of State
+     *
+     * @param  class-string<T>  $state
+     * @return T
      *
      * @throws InvalidStateTransition
      */
