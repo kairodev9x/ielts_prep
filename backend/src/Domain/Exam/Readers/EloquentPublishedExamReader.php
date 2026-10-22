@@ -9,7 +9,6 @@ use Domain\Exam\Contracts\Data\OptionData;
 use Domain\Exam\Contracts\Data\QuestionGroupSnapshot;
 use Domain\Exam\Contracts\Data\QuestionSnapshot;
 use Domain\Exam\Contracts\Data\SectionSnapshot;
-use Domain\Exam\Contracts\Data\WordLimitSnapshot;
 use Domain\Exam\Contracts\Exceptions\PublishedExamNotFound;
 use Domain\Exam\Contracts\PublishedExamReader;
 use Domain\Exam\Models\ExamVersion;
@@ -70,20 +69,15 @@ final class EloquentPublishedExamReader implements PublishedExamReader
 
     private static function question(Question $question, QuestionGroup $group): QuestionSnapshot
     {
-        // publish() refuses questions without an answer, so this means corrupted data.
-        $answerKey = $question->answer_key
-            ?? throw new LogicException("Published question [{$question->id}] has no answer key.");
-
         return new QuestionSnapshot(
             id: $question->id,
             number: $question->number,
             questionType: $group->question_type,
             prompt: $question->prompt,
             options: self::options($question->options),
-            acceptedAnswers: $answerKey->accepted,
-            wordLimit: $answerKey->wordLimit === null
-                ? null
-                : new WordLimitSnapshot($answerKey->wordLimit->maxWords, $answerKey->wordLimit->allowsNumber),
+            // publish() refuses questions without an answer, so this means corrupted data.
+            answerKey: $question->answer_key
+                ?? throw new LogicException("Published question [{$question->id}] has no answer key."),
         );
     }
 

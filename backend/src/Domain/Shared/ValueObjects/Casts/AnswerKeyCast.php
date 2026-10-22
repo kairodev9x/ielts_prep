@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Domain\Exam\ValueObjects\Casts;
+namespace Domain\Shared\ValueObjects\Casts;
 
-use Domain\Exam\ValueObjects\AnswerKey;
+use Domain\Shared\ValueObjects\AnswerKey;
 use Illuminate\Contracts\Database\Eloquent\CastsAttributes;
 use Illuminate\Database\Eloquent\Model;
 use InvalidArgumentException;

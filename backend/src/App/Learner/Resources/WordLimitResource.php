@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Learner\Resources;
 
 use App\Http\Resources\ApiResource;
-use Domain\Exam\ValueObjects\WordLimit;
+use Domain\Shared\ValueObjects\WordLimit;
 
 final class WordLimitResource extends ApiResource
 {

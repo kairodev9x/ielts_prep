@@ -10,6 +10,10 @@ Cập nhật cuối mỗi phiên. Mới nhất ở trên.
 
 ## Nhật ký
 
+### 2026-10-22 (phiên 7 — M1-09, sửa theo review)
+- Người dùng chốt 4 điểm: (1) `AnswerKey`/`WordLimit` sang Shared, (2) guard ở model con, (3) timestamp immutable, (4) thêm endpoint tạo phiên bản mới.
+- (1) ADR-0017: `AnswerKey`, `WordLimit`, `AnswerKeyCast` chuyển sang `Domain\Shared\ValueObjects` (test chuyển theo). `QuestionSnapshot` mang thẳng `AnswerKey` thay cho `acceptedAnswers` + `WordLimitSnapshot` (đã xoá). ADR-0005 ghi chú bị thay một phần.
+
 ### 2026-10-22 (phiên 6)
 - Push lần đầu lên `origin/main` (key cá nhân đã thêm vào GitHub, `ssh -T` → `yukihirakirito`).
 - CI #1: backend xanh; frontend đỏ ở test AC3 (`authFlow.test.tsx`) — về `/` nhưng mất `?tab=review`. Không tái hiện ở máy local; nguyên nhân là race thật: sau login, cache có learner → `RequireGuest` render `<Navigate to="/">` (bỏ qua `?redirect=`) và unmount `LoginForm` trước khi callback `navigate(redirectTo)` của form chạy. Máy chậm (CI, người dùng thật) gặp được.
@@ -96,5 +100,4 @@ Cập nhật cuối mỗi phiên. Mới nhất ở trên.
 - Đánh dấu "trường AI không chắc" (SPEC US-12 AC3, M2-09) cần chỗ lưu — chưa có cột; quyết định khi làm `ExtractedExam` (M2-03).
 - ADR-0003: guard ở model chỉ có trên `ExamVersion`. Section / nhóm / câu của version đã publish chỉ được Action chặn (`ensureIsDraft`) — guard ở model con phải query version mỗi lần lưu. Hỏi ở M1-09 có cần không.
 - `REQUIRED_QUESTION_COUNT = 40` đúng cho Reading và Listening; Writing (M5) không có 40 câu — luật publish phải phân theo `Skill` khi tới đó.
-- **Cần hỏi (M1-09):** `QuestionSnapshot` mang đáp án + giới hạn từ dạng thô vì Contracts không được dùng VO `AnswerKey` của Exam. Để Practice (M3) chấm cùng một luật so khớp, có hai hướng: chuyển `AnswerKey`/`WordLimit` sang `Shared\ValueObjects` (lệch ADR-0005 — cần ADR mới) hoặc Practice tự viết lại so khớp (trùng logic). Snapshot hiện tại dùng được cho cả hai.
 - `created_at`/`updated_at` đang là `Illuminate\Support\Carbon` (mutable) trong khi CONVENTIONS muốn datetime immutable. Cân nhắc `Date::use(CarbonImmutable::class)` trong `AppServiceProvider` — ảnh hưởng toàn app, nên hỏi trước / làm ở M1-09.

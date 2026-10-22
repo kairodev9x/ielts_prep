@@ -10,8 +10,8 @@ use Domain\Exam\Events\QuestionRevised;
 use Domain\Exam\Exceptions\InvalidAnswerKey;
 use Domain\Exam\Models\ExamVersion;
 use Domain\Exam\Models\Question;
-use Domain\Exam\ValueObjects\AnswerKey;
-use Domain\Exam\ValueObjects\WordLimit;
+use Domain\Shared\ValueObjects\AnswerKey;
+use Domain\Shared\ValueObjects\WordLimit;
 use Illuminate\Support\Facades\DB;
 use InvalidArgumentException;
 

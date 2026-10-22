@@ -6,9 +6,9 @@ namespace Database\Factories\Exam;
 
 use Domain\Exam\Models\Question;
 use Domain\Exam\Models\QuestionGroup;
-use Domain\Exam\ValueObjects\AnswerKey;
-use Domain\Exam\ValueObjects\WordLimit;
 use Domain\Shared\Enums\QuestionType;
+use Domain\Shared\ValueObjects\AnswerKey;
+use Domain\Shared\ValueObjects\WordLimit;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**

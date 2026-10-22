@@ -12,8 +12,8 @@ use Domain\Exam\Contracts\Exceptions\InvalidExamDraft;
 use Domain\Exam\Events\ExamDraftCreated;
 use Domain\Exam\Models\Exam;
 use Domain\Exam\States\Draft;
-use Domain\Exam\ValueObjects\AnswerKey;
-use Domain\Exam\ValueObjects\WordLimit;
+use Domain\Shared\ValueObjects\AnswerKey;
+use Domain\Shared\ValueObjects\WordLimit;
 use Illuminate\Support\Facades\DB;
 use InvalidArgumentException;
 

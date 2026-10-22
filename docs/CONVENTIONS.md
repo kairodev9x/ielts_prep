@@ -122,7 +122,7 @@ final class ReviseQuestionController
 - DTO trả qua Contracts không lộ model Eloquent.
 - Exception mà bên gọi cần bắt (ví dụ `InvalidExamDraft`) đặt ở `Contracts/Exceptions/`.
 - Contract cho use case ghi dữ liệu: method `execute()`, Action implement trực tiếp (`CreateExamDraft implements CreatesExamDraft`). Contract đọc dữ liệu (`…Reader`): method nói việc đọc (`read()`), implement ở `Readers/` (`EloquentPublishedExamReader`), trả DTO `…Snapshot` trong `Contracts/Data/`. Binding trong `App\Providers\<Domain>ServiceProvider` (`$bindings`).
-- DTO công khai không chứa VO nội bộ của domain: chuyển thành dữ liệu thô (`WordLimit` → `WordLimitSnapshot`).
+- DTO công khai chỉ chứa VO của Shared (ví dụ `AnswerKey` trong `QuestionSnapshot`), không chứa VO nội bộ của domain.
 
 ---
 

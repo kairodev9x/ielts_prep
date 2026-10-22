@@ -2,13 +2,14 @@
 
 declare(strict_types=1);
 
-namespace Domain\Exam\ValueObjects;
+namespace Domain\Shared\ValueObjects;
 
 use InvalidArgumentException;
 use JsonSerializable;
 
 /**
- * The answers a question accepts (ADR-0005), with the word limit of its group if any.
+ * The answers a question accepts (ADR-0005, ADR-0017), with the word limit of its group if any.
+ * In Shared so that Exam (checking answers on review) and Practice (scoring) apply one rule.
  *
  * Matching ignores case, surrounding whitespace and repeated spaces; anything else
  * (hyphens, number formats, spelling) must match one of the accepted answers, so

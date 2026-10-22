@@ -1,6 +1,6 @@
 # ADR-0005: AnswerKey là value object, ScoringPolicy là strategy theo QuestionType
 
-- Trạng thái: Chấp nhận
+- Trạng thái: Chấp nhận — vị trí của `AnswerKey` được thay bởi ADR-0017 (nằm trong Shared)
 - Ngày: 2026-10-21
 
 ## Bối cảnh

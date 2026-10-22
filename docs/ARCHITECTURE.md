@@ -85,7 +85,7 @@ Import và LearnerProfile là phần lõi — hai lý do app tồn tại.
 ### Exam
 - **Trách nhiệm:** ngân hàng đề — phiên bản, section, nhóm câu, câu hỏi, đáp án; vòng đời `Draft → Published`; sửa bản nháp trong màn review.
 - **Model:** `Exam`, `ExamVersion`, `Section`, `QuestionGroup`, `Question`.
-- **Value object:** `AnswerKey`, `WordLimit`.
+- **Value object:** dùng `AnswerKey`, `WordLimit` của Shared (ADR-0017) — cùng luật so khớp với Practice.
 - **Contracts:** `CreatesExamDraft` (Import dùng), `PublishedExamReader` (Practice dùng — trả DTO snapshot của một version đã publish, kèm đáp án).
 - **Event:** `ExamDraftCreated`, `QuestionRevised`, `ListeningAudioAttached`, `ExamPublished`.
 - **Invariant:** version đã publish không sửa được; sửa đề đã publish = clone sang version Draft mới.
@@ -245,7 +245,7 @@ Phụ thuộc vào Laravel/vendor không bị chặn (Deptrac báo "Uncovered").
 
 Danh sách đầy đủ và nội dung: [`docs/adr/README.md`](adr/README.md). Tóm tắt:
 
-0001 modular monolith · 0002 bản nháp trong Exam · 0003 version đã publish bất biến · 0004 Module Academic/GT · 0005 AnswerKey + ScoringPolicy · 0006 `learner_id` mọi nơi · 0007 Practice/Test · 0008 AI sau interface · 0009 queue database · 0010 Sanctum + Fortify · 0011 cách tính mastery · 0012 giới hạn import + chọn trang · 0013 stack frontend · 0014 tham chiếu chéo domain bằng ID · 0015 tự viết State machine · 0016 response API là Data + type TS sinh tự động.
+0001 modular monolith · 0002 bản nháp trong Exam · 0003 version đã publish bất biến · 0004 Module Academic/GT · 0005 AnswerKey + ScoringPolicy · 0006 `learner_id` mọi nơi · 0007 Practice/Test · 0008 AI sau interface · 0009 queue database · 0010 Sanctum + Fortify · 0011 cách tính mastery · 0012 giới hạn import + chọn trang · 0013 stack frontend · 0014 tham chiếu chéo domain bằng ID · 0015 tự viết State machine · 0016 response API là Data + type TS sinh tự động · 0017 AnswerKey trong Shared.
 
 ## 12. Rủi ro
 

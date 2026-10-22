@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace Tests\Domain\Exam\ValueObjects\Casts;
+namespace Tests\Domain\Shared\ValueObjects\Casts;
 
 use Domain\Exam\Models\Question;
-use Domain\Exam\ValueObjects\AnswerKey;
-use Domain\Exam\ValueObjects\WordLimit;
+use Domain\Shared\ValueObjects\AnswerKey;
+use Domain\Shared\ValueObjects\WordLimit;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use InvalidArgumentException;

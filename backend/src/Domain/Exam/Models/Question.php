@@ -6,8 +6,8 @@ namespace Domain\Exam\Models;
 
 use Database\Factories\Exam\QuestionFactory;
 use Domain\Exam\QueryBuilders\QuestionQueryBuilder;
-use Domain\Exam\ValueObjects\AnswerKey;
-use Domain\Exam\ValueObjects\Casts\AnswerKeyCast;
+use Domain\Shared\ValueObjects\AnswerKey;
+use Domain\Shared\ValueObjects\Casts\AnswerKeyCast;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\UseEloquentBuilder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;

@@ -12,7 +12,6 @@ use Domain\Exam\Contracts\Data\ExamVersionSnapshot;
 use Domain\Exam\Contracts\Data\QuestionGroupSnapshot;
 use Domain\Exam\Contracts\Data\QuestionSnapshot;
 use Domain\Exam\Contracts\Data\SectionSnapshot;
-use Domain\Exam\Contracts\Data\WordLimitSnapshot;
 use Domain\Exam\Contracts\Exceptions\PublishedExamNotFound;
 use Domain\Exam\Contracts\PublishedExamReader;
 use Domain\Exam\Data\CreateNewVersionData;
@@ -24,6 +23,7 @@ use Domain\Exam\Readers\EloquentPublishedExamReader;
 use Domain\Shared\Enums\Module;
 use Domain\Shared\Enums\QuestionType;
 use Domain\Shared\Enums\Skill;
+use Domain\Shared\ValueObjects\WordLimit;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -82,16 +82,18 @@ final class EloquentPublishedExamReaderTest extends TestCase
         $trueFalse = $this->firstOfType($questions, QuestionType::TrueFalseNotGiven);
         $stored = Question::query()->findOrFail($trueFalse->id);
         $this->assertSame($stored->prompt, $trueFalse->prompt);
-        $this->assertSame($stored->answer_key?->accepted, $trueFalse->acceptedAnswers);
-        $this->assertNull($trueFalse->wordLimit);
+        $this->assertNotNull($stored->answer_key);
+        $this->assertTrue($stored->answer_key->equals($trueFalse->answerKey));
+        $this->assertTrue($trueFalse->answerKey->accepts(strtolower($stored->answer_key->accepted[0])));
+        $this->assertNull($trueFalse->answerKey->wordLimit);
 
         // Sentence completion: "NO MORE THAN TWO WORDS".
         $completion = $this->firstOfType($questions, QuestionType::SentenceCompletion);
-        $this->assertEquals(new WordLimitSnapshot(2, false), $completion->wordLimit);
+        $this->assertEquals(new WordLimit(2, false), $completion->answerKey->wordLimit);
 
         $multipleChoice = $this->firstOfType($questions, QuestionType::MultipleChoice);
         $this->assertSame(['A', 'B', 'C', 'D'], array_map(fn ($option): string => $option->label, $multipleChoice->options ?? []));
-        $this->assertContains($multipleChoice->acceptedAnswers[0], ['A', 'B', 'C', 'D']);
+        $this->assertContains($multipleChoice->answerKey->accepted[0], ['A', 'B', 'C', 'D']);
     }
 
     public function test_groups_carry_their_instruction_and_shared_options(): void

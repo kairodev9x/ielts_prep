@@ -7,8 +7,8 @@ namespace App\Learner\Resources;
 use App\Http\Resources\ApiResource;
 use Domain\Exam\Models\Question;
 use Domain\Exam\Models\QuestionGroup;
-use Domain\Exam\ValueObjects\WordLimit;
 use Domain\Shared\Enums\QuestionType;
+use Domain\Shared\ValueObjects\WordLimit;
 
 final class QuestionGroupResource extends ApiResource
 {

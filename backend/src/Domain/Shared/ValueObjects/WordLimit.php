@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Domain\Exam\ValueObjects;
+namespace Domain\Shared\ValueObjects;
 
 use InvalidArgumentException;
 use JsonSerializable;

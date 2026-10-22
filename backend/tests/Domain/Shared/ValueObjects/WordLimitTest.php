@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Tests\Domain\Exam\ValueObjects;
+namespace Tests\Domain\Shared\ValueObjects;
 
-use Domain\Exam\ValueObjects\WordLimit;
+use Domain\Shared\ValueObjects\WordLimit;
 use InvalidArgumentException;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
