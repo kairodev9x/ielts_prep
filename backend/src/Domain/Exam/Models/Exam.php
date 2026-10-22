@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Exam\Models;
 
+use Carbon\CarbonImmutable;
 use Database\Factories\Exam\ExamFactory;
 use Domain\Exam\QueryBuilders\ExamQueryBuilder;
 use Domain\Shared\Enums\Module;
@@ -14,7 +15,6 @@ use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
-use Illuminate\Support\Carbon;
 
 /**
  * An exam in the learner's own library; its content lives in versions.
@@ -24,8 +24,8 @@ use Illuminate\Support\Carbon;
  * @property string $title
  * @property Module $module
  * @property Skill $skill
- * @property-read Carbon|null $created_at
- * @property-read Carbon|null $updated_at
+ * @property-read CarbonImmutable|null $created_at
+ * @property-read CarbonImmutable|null $updated_at
  * @property-read Collection<int, ExamVersion> $versions
  */
 #[Fillable(['learner_id', 'title', 'module', 'skill'])]

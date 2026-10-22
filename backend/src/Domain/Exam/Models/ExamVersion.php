@@ -19,7 +19,6 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
-use Illuminate\Support\Carbon;
 
 /**
  * The concrete content of an exam. Immutable once published (ADR-0003).
@@ -30,8 +29,8 @@ use Illuminate\Support\Carbon;
  * @property int $number
  * @property ExamVersionState $state
  * @property CarbonImmutable|null $published_at
- * @property-read Carbon|null $created_at
- * @property-read Carbon|null $updated_at
+ * @property-read CarbonImmutable|null $created_at
+ * @property-read CarbonImmutable|null $updated_at
  * @property-read Exam $exam
  * @property-read Collection<int, Section> $sections
  */

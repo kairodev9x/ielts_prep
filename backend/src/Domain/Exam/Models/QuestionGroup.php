@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Exam\Models;
 
+use Carbon\CarbonImmutable;
 use Database\Factories\Exam\QuestionGroupFactory;
 use Domain\Exam\Models\Concerns\GuardsPublishedVersion;
 use Domain\Exam\QueryBuilders\ExamVersionQueryBuilder;
@@ -16,7 +17,6 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
-use Illuminate\Support\Carbon;
 
 /**
  * Consecutive questions of one type under one instruction ("Questions 1–6, TRUE/FALSE/NOT GIVEN").
@@ -28,8 +28,8 @@ use Illuminate\Support\Carbon;
  * @property QuestionType $question_type
  * @property string $instruction
  * @property list<array{label: string, text: string}>|null $options
- * @property-read Carbon|null $created_at
- * @property-read Carbon|null $updated_at
+ * @property-read CarbonImmutable|null $created_at
+ * @property-read CarbonImmutable|null $updated_at
  * @property-read Section $section
  * @property-read Collection<int, Question> $questions
  */

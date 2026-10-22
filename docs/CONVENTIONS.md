@@ -57,7 +57,7 @@ final class ReviseQuestionController
 - Được chứa **behavior nghiệp vụ nhỏ, tên rõ nghĩa** (`publish()`, `markAsFailed(string $reason)`, `isExpired(CarbonImmutable $now)`).
 - **Không:** query phức tạp, gọi HTTP/AI, dispatch job, đọc config nghiệp vụ.
 - Không dùng `$guarded = []`. Khai báo `$fillable` hoặc set thuộc tính tường minh.
-- `casts()` cho enum, value object, state, datetime (`immutable_datetime`).
+- `casts()` cho enum, value object, state, datetime (`immutable_datetime`). Mọi ngày giờ là `CarbonImmutable` (`Date::use()` trong `AppServiceProvider`, kể cả `created_at`/`updated_at` và `now()`); `@property` khai báo `CarbonImmutable`.
 - Relationship chỉ trong cùng domain. Chéo domain chỉ lưu ID (`exam_version_id`), không `belongsTo`.
 
 ### QueryBuilder — mọi query phức tạp

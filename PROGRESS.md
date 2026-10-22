@@ -13,6 +13,7 @@ Cập nhật cuối mỗi phiên. Mới nhất ở trên.
 ### 2026-10-22 (phiên 7 — M1-09, sửa theo review)
 - Người dùng chốt 4 điểm: (1) `AnswerKey`/`WordLimit` sang Shared, (2) guard ở model con, (3) timestamp immutable, (4) thêm endpoint tạo phiên bản mới.
 - (1) ADR-0017: `AnswerKey`, `WordLimit`, `AnswerKeyCast` chuyển sang `Domain\Shared\ValueObjects` (test chuyển theo). `QuestionSnapshot` mang thẳng `AnswerKey` thay cho `acceptedAnswers` + `WordLimitSnapshot` (đã xoá). ADR-0005 ghi chú bị thay một phần.
+- (3) `Date::use(CarbonImmutable::class)` trong `AppServiceProvider`: timestamps, `now()` đều immutable; `@property` của model sửa theo. 3 test (`tests/App/ImmutableDatesTest`), đỏ hết khi bỏ dòng này. Toàn bộ test cũ vẫn xanh — không chỗ nào dựa vào sửa ngày tại chỗ.
 - (2) Trait `Exam\Models\Concerns\GuardsPublishedVersion` trên `Section`, `QuestionGroup`, `Question`: `saving` / `deleting` kiểm version chứa bản ghi (cả cha cũ khi bị chuyển) qua `ExamVersionQueryBuilder::containingSections()` / `containingQuestionGroups()` + `ExamVersion::ensureAllDraft()`. Factory `published()` chuyển sang `afterCreating` (publish sau khi có nội dung). 21 test mới (10 cách thay đổi × published / draft + chuyển câu vào version đã publish); thử bỏ kiểm cha cũ / bỏ guard xoá → đúng case đỏ.
 
 ### 2026-10-22 (phiên 6)
@@ -100,4 +101,3 @@ Cập nhật cuối mỗi phiên. Mới nhất ở trên.
 - MySQL không giữ thứ tự key trong cột JSON (`options` đọc ra `{text, label}`). API Resource (M1-08) phải map key tường minh, không trả thẳng mảng.
 - Đánh dấu "trường AI không chắc" (SPEC US-12 AC3, M2-09) cần chỗ lưu — chưa có cột; quyết định khi làm `ExtractedExam` (M2-03).
 - `REQUIRED_QUESTION_COUNT = 40` đúng cho Reading và Listening; Writing (M5) không có 40 câu — luật publish phải phân theo `Skill` khi tới đó.
-- `created_at`/`updated_at` đang là `Illuminate\Support\Carbon` (mutable) trong khi CONVENTIONS muốn datetime immutable. Cân nhắc `Date::use(CarbonImmutable::class)` trong `AppServiceProvider` — ảnh hưởng toàn app, nên hỏi trước / làm ở M1-09.

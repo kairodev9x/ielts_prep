@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Exam\Models;
 
+use Carbon\CarbonImmutable;
 use Database\Factories\Exam\SectionFactory;
 use Domain\Exam\Models\Concerns\GuardsPublishedVersion;
 use Domain\Exam\QueryBuilders\ExamVersionQueryBuilder;
@@ -15,7 +16,6 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
-use Illuminate\Support\Carbon;
 
 /**
  * Reading Passage 1–3 (later Listening Part 1–4): the passage and its question groups.
@@ -26,8 +26,8 @@ use Illuminate\Support\Carbon;
  * @property int $position
  * @property string|null $title
  * @property string|null $passage
- * @property-read Carbon|null $created_at
- * @property-read Carbon|null $updated_at
+ * @property-read CarbonImmutable|null $created_at
+ * @property-read CarbonImmutable|null $updated_at
  * @property-read ExamVersion $version
  * @property-read Collection<int, QuestionGroup> $groups
  */

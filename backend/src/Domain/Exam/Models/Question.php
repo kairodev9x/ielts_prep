@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Exam\Models;
 
+use Carbon\CarbonImmutable;
 use Database\Factories\Exam\QuestionFactory;
 use Domain\Exam\Models\Concerns\GuardsPublishedVersion;
 use Domain\Exam\QueryBuilders\ExamVersionQueryBuilder;
@@ -15,7 +16,6 @@ use Illuminate\Database\Eloquent\Attributes\UseEloquentBuilder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use Illuminate\Support\Carbon;
 
 /**
  * One numbered question; its type comes from its group.
@@ -27,8 +27,8 @@ use Illuminate\Support\Carbon;
  * @property string|null $prompt
  * @property list<array{label: string, text: string}>|null $options
  * @property AnswerKey|null $answer_key
- * @property-read Carbon|null $created_at
- * @property-read Carbon|null $updated_at
+ * @property-read CarbonImmutable|null $created_at
+ * @property-read CarbonImmutable|null $updated_at
  * @property-read QuestionGroup $group
  */
 #[Fillable(['question_group_id', 'learner_id', 'number', 'prompt', 'options', 'answer_key'])]
