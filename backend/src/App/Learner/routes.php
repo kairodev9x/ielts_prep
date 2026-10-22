@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Learner\Controllers\CreateNewVersionController;
 use App\Learner\Controllers\CurrentLearnerController;
 use App\Learner\Controllers\ListExamsController;
 use App\Learner\Controllers\PublishExamVersionController;
@@ -21,6 +22,7 @@ Route::middleware('auth:sanctum')->group(function (): void {
     Route::get('/exams', ListExamsController::class);
     Route::get('/exam-versions/{examVersion}', ShowExamVersionController::class)->can('view', 'examVersion');
     Route::post('/exam-versions/{examVersion}/publish', PublishExamVersionController::class)->can('update', 'examVersion');
+    Route::post('/exam-versions/{examVersion}/new-version', CreateNewVersionController::class)->can('update', 'examVersion');
     Route::put('/sections/{section}', RevisePassageController::class)->can('update', 'section');
     Route::put('/question-groups/{questionGroup}', ReviseQuestionGroupController::class)->can('update', 'questionGroup');
     Route::put('/questions/{question}', ReviseQuestionController::class)->can('update', 'question');

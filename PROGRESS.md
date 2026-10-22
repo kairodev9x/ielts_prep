@@ -13,6 +13,8 @@ Cập nhật cuối mỗi phiên. Mới nhất ở trên.
 ### 2026-10-22 (phiên 7 — M1-09, sửa theo review)
 - Người dùng chốt 4 điểm: (1) `AnswerKey`/`WordLimit` sang Shared, (2) guard ở model con, (3) timestamp immutable, (4) thêm endpoint tạo phiên bản mới.
 - (1) ADR-0017: `AnswerKey`, `WordLimit`, `AnswerKeyCast` chuyển sang `Domain\Shared\ValueObjects` (test chuyển theo). `QuestionSnapshot` mang thẳng `AnswerKey` thay cho `acceptedAnswers` + `WordLimitSnapshot` (đã xoá). ADR-0005 ghi chú bị thay một phần.
+- (4) `POST /api/exam-versions/{id}/new-version` (`CreateNewVersionController`): 201 + bản nháp mới, 200 + bản nháp có sẵn (`wasRecentlyCreated`), 409 khi nguồn là bản nháp, 403 người khác. 5 HTTP test.
+- M1-09 chờ người dùng review lại các thay đổi trên; chưa tick.
 - (3) `Date::use(CarbonImmutable::class)` trong `AppServiceProvider`: timestamps, `now()` đều immutable; `@property` của model sửa theo. 3 test (`tests/App/ImmutableDatesTest`), đỏ hết khi bỏ dòng này. Toàn bộ test cũ vẫn xanh — không chỗ nào dựa vào sửa ngày tại chỗ.
 - (2) Trait `Exam\Models\Concerns\GuardsPublishedVersion` trên `Section`, `QuestionGroup`, `Question`: `saving` / `deleting` kiểm version chứa bản ghi (cả cha cũ khi bị chuyển) qua `ExamVersionQueryBuilder::containingSections()` / `containingQuestionGroups()` + `ExamVersion::ensureAllDraft()`. Factory `published()` chuyển sang `afterCreating` (publish sau khi có nội dung). 21 test mới (10 cách thay đổi × published / draft + chuyển câu vào version đã publish); thử bỏ kiểm cha cũ / bỏ guard xoá → đúng case đỏ.
 
@@ -95,7 +97,6 @@ Cập nhật cuối mỗi phiên. Mới nhất ở trên.
 ## Ghi chú (việc thấy cần làm nhưng ngoài phạm vi task)
 
 - Đáp án Cambridge hay có phần tuỳ chọn trong ngoặc ("(the) ozone layer") và dấu "/" giữa các biến thể. `AnswerKey` không hiểu cú pháp này — import (M2) cần tách thành nhiều đáp án chấp nhận.
-- Endpoint "Tạo phiên bản mới" (SPEC US-12 AC6, Action `CreateNewVersionFromPublished` đã có) không nằm trong M1-08 → thêm khi làm màn S-12 (M2-09) hoặc hỏi ở M1-09.
 - Thư viện đề (SPEC US-20 AC1) còn thiếu số lần đã làm và band gần nhất — dữ liệu của Practice (M3), ghép ở App khi có.
 - DB **dev** còn một user rác `kmurphy@example.com` (id 3) do Claude thử bằng tinker ở M1-08; lệnh xoá bị chặn — người dùng xoá tay nếu muốn: `php artisan tinker --execute 'App\Models\User::query()->whereKey(3)->delete();'`.
 - MySQL không giữ thứ tự key trong cột JSON (`options` đọc ra `{text, label}`). API Resource (M1-08) phải map key tường minh, không trả thẳng mảng.
