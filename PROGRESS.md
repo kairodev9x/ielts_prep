@@ -5,13 +5,15 @@ Cập nhật cuối mỗi phiên. Mới nhất ở trên.
 ## Trạng thái hiện tại
 
 - **Milestone:** M3 — Practice Reading
-- **Task tiếp theo:** M3-06 `SubmitAttempt` + `ScoreAttempt`
+- **Task tiếp theo:** M3-07 Tự nộp khi hết giờ
 - **Hoãn (người dùng quyết 2026-10-22):** chạy tay PDF thật của M2-05 và M2-06 eval — chưa có API key (gói Claude không dùng được cho API); làm sau khi có key. Mock là extractor mặc định.
 - **Đang vướng:** —
 
 ## Nhật ký
 
 ### 2026-10-22 (phiên 9 — M3)
+- Xong M3-06: `SubmitAttempt` (khoá dòng, `InProgress → Submitted`, phát `AttemptSubmitted`, chấm ngay trong cùng transaction); đã nộp rồi → trả về nguyên trạng, không lỗi (bấm hai lần / scheduler M3-07 tranh với người học). `ScoreAttempt::execute(attemptId)`: chấm mọi câu trong phạm vi (`questionsIn`) bằng `ScoringPolicyResolver`, ghi `is_correct` cho mọi câu — câu bỏ trống cũng có dòng (`answer` null, sai) để kết quả / thống kê thấy đủ câu; `raw_score`, `question_count`, band (chỉ Test, theo module); `Submitted → Scored`; phát `AttemptScored` mang `results: list<QuestionResult>` (`questionId`, `questionType`, `isCorrect`, `answeredAt` = lần autosave cuối). `QuestionResult` ở `Practice/Events/Data/` (API công khai, chỉ dùng Shared). `BandCast` (Shared) → `Attempt::$band` là VO `Band`. 9 test; thử cho Practice có band → đúng test đỏ.
+- Quyết định: chấm đồng bộ ngay khi nộp (không queue) — chỉ so chuỗi 40 câu, nhanh; kết quả có ngay cho SPEC US-32.
 - Xong M3-05: `Practice\Scoring\BandConverter::convert(Module, Skill, rawScore): Band` (VO `Band` có sẵn trong Shared). Bảng Reading Academic và General Training đủ từng dòng; Listening chưa có bảng → exception. 26 test: khớp mọi mốc ielts.org, biên từng dòng, không giảm khi điểm tăng, GT luôn ≤ Academic.
 - **Nguồn bảng (cần người dùng xem):** trang ielts.org "IELTS scoring in detail" (đã đọc lại hôm nay) chỉ công bố các mốc — Academic 15→5, 23→6, 30→7, 35→8; GT 15→4, 23→5, 30→6, 35→7 — và ghi số câu cần cho mỗi band thay đổi nhẹ theo từng đề. Các dòng còn lại theo bảng in trong sách Cambridge IELTS; không mở được bản online chính thức để đối chiếu từng dòng, nhưng bảng khớp mọi mốc ielts.org. Dưới dòng thấp nhất (Academic < 4, GT < 6) → band 2.0 (tự quyết, sách không có).
 - Xong M3-04: `Practice\Scoring\ScoringPolicy` (`score(QuestionSnapshot, string): bool`), `ScoringPolicyResolver::for(QuestionType)` bằng `match` phủ hết enum (thêm dạng câu mà quên chọn cách chấm → Larastan báo). 25 test theo từng dạng câu (TFNG/YNNG, MC, MC nhiều đáp án, matching các loại, completion, diagram, short answer): hoa thường / khoảng trắng thừa bỏ qua; chính tả, gạch nối, định dạng số phải khớp; "TRUE" ở câu YES/NO là sai; viết tắt "NG" là sai.

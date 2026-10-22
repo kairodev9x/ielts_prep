@@ -11,6 +11,7 @@ use Domain\Practice\Models\Attempt;
 use Domain\Practice\Models\AttemptAnswer;
 use Domain\Practice\States\InProgress;
 use Domain\Practice\States\Scored;
+use Domain\Shared\ValueObjects\Band;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -48,13 +49,13 @@ final class AttemptTest extends TestCase
 
     public function test_keeps_the_score_and_band(): void
     {
-        $attempt = Attempt::factory()->scored(rawScore: 33, questionCount: 40, band: '7.5')->create();
+        $attempt = Attempt::factory()->scored(rawScore: 33, questionCount: 40, band: new Band(7.5))->create();
 
         $stored = Attempt::query()->findOrFail($attempt->id);
         $this->assertInstanceOf(Scored::class, $stored->state);
         $this->assertSame(33, $stored->raw_score);
         $this->assertSame(40, $stored->question_count);
-        $this->assertSame('7.5', $stored->band);
+        $this->assertEquals(new Band(7.5), $stored->band);
     }
 
     public function test_has_one_answer_per_question(): void

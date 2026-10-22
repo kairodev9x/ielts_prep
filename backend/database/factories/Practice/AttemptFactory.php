@@ -11,6 +11,7 @@ use Domain\Practice\Models\Attempt;
 use Domain\Practice\States\InProgress;
 use Domain\Practice\States\Scored;
 use Domain\Practice\States\Submitted;
+use Domain\Shared\ValueObjects\Band;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
@@ -53,7 +54,7 @@ final class AttemptFactory extends Factory
         return $this->state(['state' => new Submitted, 'submitted_at' => CarbonImmutable::now()]);
     }
 
-    public function scored(int $rawScore = 30, int $questionCount = 40, ?string $band = '7.0'): static
+    public function scored(int $rawScore = 30, int $questionCount = 40, ?Band $band = new Band(7.0)): static
     {
         return $this->state([
             'state' => new Scored,

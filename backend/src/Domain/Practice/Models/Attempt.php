@@ -14,6 +14,10 @@ use Domain\Practice\Exceptions\AttemptNotInProgress;
 use Domain\Practice\QueryBuilders\AttemptQueryBuilder;
 use Domain\Practice\States\AttemptState;
 use Domain\Practice\States\InProgress;
+use Domain\Practice\States\Scored;
+use Domain\Practice\States\Submitted;
+use Domain\Shared\ValueObjects\Band;
+use Domain\Shared\ValueObjects\Casts\BandCast;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\UseEloquentBuilder;
 use Illuminate\Database\Eloquent\Collection;
@@ -37,7 +41,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property CarbonImmutable|null $scored_at
  * @property int|null $raw_score correct answers, once scored
  * @property int|null $question_count questions in the attempt, once scored
- * @property string|null $band e.g. "6.5", once scored (Test mode)
+ * @property Band|null $band once scored, Test mode only
  * @property-read CarbonImmutable|null $created_at
  * @property-read CarbonImmutable|null $updated_at
  * @property-read Collection<int, AttemptAnswer> $answers
@@ -92,6 +96,31 @@ final class Attempt extends Model
     }
 
     /**
+     * InProgress → Submitted: the answers are frozen.
+     */
+    public function submit(CarbonImmutable $now): void
+    {
+        $this->state = $this->state->transitionTo(Submitted::class);
+        $this->submitted_at = $now;
+        $this->save();
+    }
+
+    /**
+     * Submitted → Scored.
+     *
+     * @param  Band|null  $band  Test mode only
+     */
+    public function markAsScored(int $rawScore, int $questionCount, ?Band $band, CarbonImmutable $now): void
+    {
+        $this->state = $this->state->transitionTo(Scored::class);
+        $this->raw_score = $rawScore;
+        $this->question_count = $questionCount;
+        $this->band = $band;
+        $this->scored_at = $now;
+        $this->save();
+    }
+
+    /**
      * The questions this attempt covers: its section in Practice mode, every section in Test mode.
      *
      * @return list<QuestionSnapshot>
@@ -126,7 +155,7 @@ final class Attempt extends Model
             'scored_at' => 'datetime',
             'raw_score' => 'integer',
             'question_count' => 'integer',
-            'band' => 'decimal:1',
+            'band' => BandCast::class,
         ];
     }
 }
