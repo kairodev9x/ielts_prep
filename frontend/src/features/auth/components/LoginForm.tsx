@@ -1,5 +1,4 @@
 import { type SubmitEvent, useRef, useState } from 'react'
-import { useNavigate } from 'react-router'
 import { useLogin } from '@/features/auth/api/queries'
 import { type LoginValues, validateLogin } from '@/features/auth/validation'
 import { describeError, ValidationError } from '@/shared/api/errors'
@@ -13,13 +12,8 @@ const FIELD_ORDER = ['email', 'password'] as const satisfies readonly (keyof Log
 // SPEC US-01 AC2: never say which of the two fields was wrong.
 export const INVALID_CREDENTIALS_MESSAGE = 'Email hoặc mật khẩu không đúng.'
 
-interface LoginFormProps {
-  /** Same-app path to open after a successful login (already sanitised). */
-  redirectTo: string
-}
-
-export function LoginForm({ redirectTo }: LoginFormProps) {
-  const navigate = useNavigate()
+/** On success the session refreshes and RequireGuest moves the learner on. */
+export function LoginForm() {
   const loginMutation = useLogin()
   const { values, setField, errors, setErrors } = useFormState<LoginValues>({
     email: '',
@@ -46,9 +40,6 @@ export function LoginForm({ redirectTo }: LoginFormProps) {
     loginMutation.mutate(
       { email: values.email.trim(), password: values.password },
       {
-        onSuccess: () => {
-          void navigate(redirectTo, { replace: true })
-        },
         onError: (error) => {
           setFormError(
             error instanceof ValidationError ? INVALID_CREDENTIALS_MESSAGE : describeError(error),

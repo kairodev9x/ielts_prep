@@ -157,6 +157,16 @@ describe('authentication flow', () => {
     expect(router.state.location.pathname).toBe('/')
   })
 
+  // The guard is the only place that navigates after login, so it must honour ?redirect= too.
+  it('sends a logged-in learner on the login page to the requested page', async () => {
+    mockFetch({ 'GET /api/me': loggedIn })
+    const { router } = renderApp('/login?redirect=%2F%3Ftab%3Dreview')
+
+    expect(await screen.findByRole('heading', { name: 'Xin chào, Do Nguyen' })).toBeInTheDocument()
+    expect(router.state.location.pathname).toBe('/')
+    expect(router.state.location.search).toBe('?tab=review')
+  })
+
   it('offers a retry when the session check fails for a reason other than being a guest', async () => {
     mockFetch({ 'GET /api/me': [{ status: 500, body: { message: 'Server Error' } }, loggedIn] })
     const { user } = renderApp('/')

@@ -1,5 +1,4 @@
 import { type SubmitEvent, useRef, useState } from 'react'
-import { useNavigate } from 'react-router'
 import { useRegister } from '@/features/auth/api/queries'
 import {
   PASSWORD_MIN_LENGTH,
@@ -34,12 +33,8 @@ const SERVER_FIELDS: Record<string, keyof RegisterValues> = {
 
 export const EMAIL_TAKEN_MESSAGE = 'Email này đã được đăng ký.'
 
-interface RegisterFormProps {
-  redirectTo: string
-}
-
-export function RegisterForm({ redirectTo }: RegisterFormProps) {
-  const navigate = useNavigate()
+/** On success the session refreshes and RequireGuest moves the learner on. */
+export function RegisterForm() {
   const registerMutation = useRegister()
   const { values, setField, errors, setErrors } = useFormState<RegisterValues>({
     name: '',
@@ -79,9 +74,6 @@ export function RegisterForm({ redirectTo }: RegisterFormProps) {
     registerMutation.mutate(
       { ...values, name: values.name.trim(), email: values.email.trim() },
       {
-        onSuccess: () => {
-          void navigate(redirectTo, { replace: true })
-        },
         onError: (error) => {
           const serverErrors = error instanceof ValidationError ? mapServerErrors(error) : {}
           if (hasErrors(serverErrors)) {

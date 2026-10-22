@@ -19,7 +19,7 @@ export function useCurrentLearner() {
   return useQuery(currentLearnerQuery)
 }
 
-/** Logs in, then loads the learner so guards see the new session before navigation. */
+/** Logs in, then reloads the learner; RequireGuest sees the session and navigates on. */
 export function useLogin() {
   const queryClient = useQueryClient()
 

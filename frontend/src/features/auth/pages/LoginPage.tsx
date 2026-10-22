@@ -1,12 +1,10 @@
 import { useSearchParams } from 'react-router'
 import { AuthCard } from '@/features/auth/components/AuthCard'
 import { LoginForm } from '@/features/auth/components/LoginForm'
-import { REDIRECT_PARAM, safeRedirectPath } from '@/features/auth/redirect'
 import { TextLink } from '@/shared/ui/TextLink'
 
 export function LoginPage() {
   const [searchParams] = useSearchParams()
-  const redirectTo = safeRedirectPath(searchParams.get(REDIRECT_PARAM))
 
   return (
     <>
@@ -23,7 +21,7 @@ export function LoginPage() {
           </>
         }
       >
-        <LoginForm redirectTo={redirectTo} />
+        <LoginForm />
       </AuthCard>
     </>
   )
