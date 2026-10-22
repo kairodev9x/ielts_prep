@@ -6,6 +6,8 @@ namespace Domain\Exam\Models;
 
 use Database\Factories\Exam\QuestionFactory;
 use Domain\Exam\QueryBuilders\QuestionQueryBuilder;
+use Domain\Exam\ValueObjects\AnswerKey;
+use Domain\Exam\ValueObjects\Casts\AnswerKeyCast;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\UseEloquentBuilder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -22,7 +24,7 @@ use Illuminate\Support\Carbon;
  * @property int $number
  * @property string|null $prompt
  * @property list<array{label: string, text: string}>|null $options
- * @property array{accepted: list<string>}|null $answer_key
+ * @property AnswerKey|null $answer_key
  * @property-read Carbon|null $created_at
  * @property-read Carbon|null $updated_at
  * @property-read QuestionGroup $group
@@ -51,8 +53,7 @@ final class Question extends Model
     {
         return [
             'number' => 'integer',
-            // Replaced by the AnswerKey value object cast in M1-02.
-            'answer_key' => 'array',
+            'answer_key' => AnswerKeyCast::class,
             'options' => 'array',
         ];
     }

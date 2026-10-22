@@ -10,6 +10,7 @@ use Domain\Exam\Models\QuestionGroup;
 use Domain\Exam\Models\Section;
 use Domain\Exam\States\Draft;
 use Domain\Exam\States\Published;
+use Domain\Exam\ValueObjects\WordLimit;
 use Domain\Shared\Enums\Module;
 use Domain\Shared\Enums\QuestionType;
 use Domain\Shared\Enums\Skill;
@@ -35,14 +36,19 @@ final class ReadingTestFactoryTest extends TestCase
         );
     }
 
-    public function test_every_question_has_an_answer_that_fits_its_type(): void
+    public function test_every_question_has_an_answer_that_fits_its_type_and_word_limit(): void
     {
         $version = $this->createReadingTest();
 
         foreach ($version->sections->flatMap->groups as $group) {
             foreach ($group->questions as $question) {
-                $accepted = $question->answer_key['accepted'] ?? [];
+                $accepted = $question->answer_key->accepted ?? [];
                 $this->assertCount(1, $accepted, "Question {$question->number}");
+                $this->assertEquals(
+                    WordLimit::fromInstruction($group->instruction),
+                    $question->answer_key?->wordLimit,
+                    "Question {$question->number}",
+                );
 
                 $choices = $question->options ?? $group->options;
                 $expected = match (true) {

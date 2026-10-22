@@ -37,7 +37,7 @@ Mục tiêu: một domain mẫu hoàn chỉnh. **Người dùng review từng d�
 
 - [x] **M1-01 Schema + model.** Migration và model `Exam`, `ExamVersion`, `Section`, `QuestionGroup`, `Question` (có `learner_id`), factory, query builder với `ownedBy()`.
   Xong khi: factory tạo được một đề Reading đủ 3 passage, 40 câu.
-- [ ] **M1-02 Value object.** `AnswerKey`, `WordLimit` + cast. Quy tắc: không phân biệt hoa thường, trim, nhiều đáp án chấp nhận, kiểm số từ.
+- [x] **M1-02 Value object.** `AnswerKey`, `WordLimit` + cast. Quy tắc: không phân biệt hoa thường, trim, nhiều đáp án chấp nhận, kiểm số từ.
   Xong khi: unit test phủ các trường hợp biên (đáp án có số, có gạch nối, "ONE WORD AND/OR A NUMBER").
 - [ ] **M1-03 State `ExamVersion`.** `Draft → Published`; publish khi thiếu đáp án hoặc câu hỏi thì ném exception.
 - [ ] **M1-04 Action tạo bản nháp.** `CreateExamDraft` nhận DTO `ExamDraftData` (cấu trúc đề đầy đủ), implement `Contracts\CreatesExamDraft`. Phát `ExamDraftCreated`.

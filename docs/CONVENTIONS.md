@@ -79,7 +79,8 @@ final class PublishExamVersionController
 
 - `final readonly class`, constructor validate và ném `InvalidArgumentException` hoặc exception domain.
 - Có `equals()` khi cần so sánh. Không setter.
-- Lưu vào DB qua custom cast ở `ValueObjects/Casts/`.
+- Lưu vào DB qua custom cast ở `ValueObjects/Casts/`. `set()` nhận giá trị chưa kiểm kiểu (fill, factory) → khai báo `CastsAttributes<VO, mixed>` và tự kiểm tra, ném `InvalidArgumentException` nếu không phải VO.
+- VO lưu dạng JSON có `toArray()` / `fromArray()` (kiểm cấu trúc, ném `InvalidArgumentException`) và `jsonSerialize()`.
 - Ví dụ: `Band` (0–9, bước 0.5), `AnswerKey`, `WordLimit`, `RawScore`.
 
 ### DTO

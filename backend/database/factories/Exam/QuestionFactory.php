@@ -6,6 +6,8 @@ namespace Database\Factories\Exam;
 
 use Domain\Exam\Models\Question;
 use Domain\Exam\Models\QuestionGroup;
+use Domain\Exam\ValueObjects\AnswerKey;
+use Domain\Exam\ValueObjects\WordLimit;
 use Domain\Shared\Enums\QuestionType;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
@@ -24,12 +26,13 @@ final class QuestionFactory extends Factory
             'number' => 1,
             'prompt' => fake()->sentence(10),
             'options' => null,
-            'answer_key' => ['accepted' => ['TRUE']],
+            'answer_key' => new AnswerKey(['TRUE']),
         ];
     }
 
     /**
-     * A question of the group, with options and an answer that fit the group's type.
+     * A question of the group, with options and an answer that fit the group's type
+     * and the word limit of its instruction.
      */
     public function inGroup(QuestionGroup $group): static
     {
@@ -44,7 +47,10 @@ final class QuestionFactory extends Factory
             'question_group_id' => $group->id,
             'learner_id' => $group->learner_id,
             'options' => $options,
-            'answer_key' => ['accepted' => [self::answerFor($group->question_type, $options ?? $group->options)]],
+            'answer_key' => new AnswerKey(
+                [self::answerFor($group->question_type, $options ?? $group->options)],
+                WordLimit::fromInstruction($group->instruction),
+            ),
         ]);
     }
 

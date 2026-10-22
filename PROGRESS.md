@@ -5,7 +5,7 @@ Cập nhật cuối mỗi phiên. Mới nhất ở trên.
 ## Trạng thái hiện tại
 
 - **Milestone:** M1 — Reference implementation: domain Exam
-- **Task tiếp theo:** M1-02 Value object `AnswerKey`, `WordLimit` + cast
+- **Task tiếp theo:** M1-03 State `ExamVersion` (luật publish)
 - **Đang vướng:** —
 
 ## Nhật ký
@@ -15,6 +15,10 @@ Cập nhật cuối mỗi phiên. Mới nhất ở trên.
 - CI #1: backend xanh; frontend đỏ ở test AC3 (`authFlow.test.tsx`) — về `/` nhưng mất `?tab=review`. Không tái hiện ở máy local; nguyên nhân là race thật: sau login, cache có learner → `RequireGuest` render `<Navigate to="/">` (bỏ qua `?redirect=`) và unmount `LoginForm` trước khi callback `navigate(redirectTo)` của form chạy. Máy chậm (CI, người dùng thật) gặp được.
 - Sửa: `RequireGuest` là nơi duy nhất điều hướng khỏi trang login/register, theo `safeRedirectPath(?redirect=)`; `LoginForm`/`RegisterForm` bỏ `navigate` và prop `redirectTo`. Thêm test tất định (learner đã đăng nhập mở `/login?redirect=...` → tới đúng trang) — đỏ trước khi sửa, xanh sau.
 - Xong M0-08: CI #2 trên GitHub xanh cả backend và frontend (người dùng xác nhận).
+- Xong M1-02: `Domain\Exam\ValueObjects\WordLimit` (`maxWords`, `allowsNumber`; `fromInstruction()` đọc "ONE WORD ONLY", "NO MORE THAN TWO WORDS AND/OR A NUMBER", "A NUMBER"…; `fits()`), `AnswerKey` (`accepted`, `?WordLimit`; `accepts()`), `ValueObjects\Casts\AnswerKeyCast`. `Question::answer_key` dùng cast mới; factory gắn `WordLimit::fromInstruction()` của nhóm. 85 case test mới (data provider); thử bỏ hạ chữ thường → 9 đỏ, bỏ miễn đếm số → 7 đỏ.
+- Quyết định (đếm từ): tách theo khoảng trắng nên từ có gạch nối là 1 từ; "AND/OR A NUMBER" miễn đúng một số (`1,500`, `3.5`, `20th`, `25%`, `$300`, `1990s`), không có "A NUMBER" thì số tính như một từ.
+- Quyết định (so khớp): chỉ bỏ qua hoa thường + khoảng trắng thừa (ADR-0005). Gạch nối, định dạng số, chính tả phải khớp một đáp án chấp nhận — biến thể (`1,500` / `1500`) liệt kê riêng. Constructor từ chối danh sách rỗng, đáp án trống, đáp án vượt giới hạn từ (bắt lỗi đáp án AI trích sai). Lưu dạng đã gọn khoảng trắng, giữ hoa thường để hiển thị.
+- Quyết định: JSON `answer_key` = `{"accepted": [...], "word_limit": {"max_words", "allows_number"}|null}`. Cast chỉ nhận `AnswerKey|null`, khai báo `CastsAttributes<AnswerKey, mixed>` vì `set()` nhận giá trị chưa kiểm kiểu (fill, factory).
 
 ### 2026-10-21 (phiên 5)
 - Remote: `origin` → `yukihirakirito/ielts_prep`; `git config --local core.sshCommand "ssh -i ~/.ssh/id_ed25519_personal -o IdentitiesOnly=yes"` để push không bao giờ đi bằng key công ty. `ssh -T` với key cá nhân: `Permission denied (publickey)`.
@@ -65,4 +69,6 @@ Cập nhật cuối mỗi phiên. Mới nhất ở trên.
 
 ## Ghi chú (việc thấy cần làm nhưng ngoài phạm vi task)
 
+- Đáp án Cambridge hay có phần tuỳ chọn trong ngoặc ("(the) ozone layer") và dấu "/" giữa các biến thể. `AnswerKey` không hiểu cú pháp này — import (M2) cần tách thành nhiều đáp án chấp nhận.
+- Practice (M3) cần `AnswerKey` để chấm nhưng không được import VO của Exam: snapshot ở M1-07 phải mang đủ thông tin (đáp án + giới hạn từ) qua `Contracts`.
 - `created_at`/`updated_at` đang là `Illuminate\Support\Carbon` (mutable) trong khi CONVENTIONS muốn datetime immutable. Cân nhắc `Date::use(CarbonImmutable::class)` trong `AppServiceProvider` — ảnh hưởng toàn app, nên hỏi trước / làm ở M1-09.
