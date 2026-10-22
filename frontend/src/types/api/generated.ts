@@ -46,6 +46,13 @@ readonly passage: string | null,
 readonly groups: AttemptGroupResource[],
 };
 export type AttemptStatus = 'in_progress' | 'submitted' | 'scored';
+export type BandPointResource = {
+readonly attemptId: number,
+readonly examVersionId: number,
+readonly band: number,
+readonly rawScore: number,
+readonly scoredAt: string,
+};
 export type CursorPaginatedDataCollection<TKey, TValue> = CursorPaginator<TKey, TValue>;
 export type CursorPaginator<TKey, TValue> = {
 data: TKey extends string ? Record<TKey, TValue> : TValue[],
@@ -127,6 +134,13 @@ to: number | null,
 },
 };
 export type LengthAwarePaginatorInterface<TKey, TValue> = LengthAwarePaginator<TKey, TValue>;
+export type MasteryOverviewResource = {
+readonly questionTypes: QuestionTypeMasteryResource[],
+readonly weaknesses: QuestionTypeMasteryResource[],
+readonly window: number,
+readonly minSampleSize: number,
+readonly weaknessBelow: number,
+};
 export type Module = 'academic' | 'general_training';
 export type OptionResource = {
 readonly label: string,
@@ -164,6 +178,13 @@ readonly isCorrect: boolean,
 readonly acceptedAnswers: string[],
 };
 export type QuestionType = 'true_false_not_given' | 'yes_no_not_given' | 'multiple_choice' | 'multiple_choice_multi' | 'matching_headings' | 'matching_information' | 'matching_features' | 'matching_sentence_endings' | 'sentence_completion' | 'summary_completion' | 'summary_completion_from_list' | 'diagram_label_completion' | 'short_answer';
+export type QuestionTypeMasteryResource = {
+readonly questionType: QuestionType,
+readonly mastery: number | null,
+readonly sampleSize: number,
+readonly hasEnoughData: boolean,
+readonly isWeakness: boolean,
+};
 export type QuestionTypeResultResource = {
 readonly questionType: QuestionType,
 readonly correct: number,

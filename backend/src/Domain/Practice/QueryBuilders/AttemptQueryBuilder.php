@@ -5,8 +5,10 @@ declare(strict_types=1);
 namespace Domain\Practice\QueryBuilders;
 
 use Carbon\CarbonImmutable;
+use Domain\Practice\Enums\AttemptMode;
 use Domain\Practice\Models\Attempt;
 use Domain\Practice\States\InProgress;
+use Domain\Practice\States\Scored;
 use Domain\Shared\QueryBuilders\OwnedByLearner;
 use Illuminate\Database\Eloquent\Builder;
 
@@ -30,5 +32,17 @@ final class AttemptQueryBuilder extends Builder
         return $this->inProgress()
             ->whereNotNull($this->qualifyColumn('deadline'))
             ->where($this->qualifyColumn('deadline'), '<', $now->subSeconds(Attempt::DEADLINE_GRACE_SECONDS));
+    }
+
+    /**
+     * The learner's scored Test attempts, oldest first: the Reading band over time (SPEC US-50 AC4).
+     */
+    public function bandHistoryOf(int $learnerId): static
+    {
+        return $this->ownedBy($learnerId)
+            ->where($this->qualifyColumn('mode'), AttemptMode::Test)
+            ->where($this->qualifyColumn('state'), Scored::name())
+            ->orderBy($this->qualifyColumn('scored_at'))
+            ->orderBy($this->qualifyColumn('id'));
     }
 }

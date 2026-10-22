@@ -6,6 +6,7 @@ use App\Learner\Controllers\CreateNewVersionController;
 use App\Learner\Controllers\CurrentLearnerController;
 use App\Learner\Controllers\ListExamsController;
 use App\Learner\Controllers\ListImportsController;
+use App\Learner\Controllers\ListReadingBandsController;
 use App\Learner\Controllers\PublishExamVersionController;
 use App\Learner\Controllers\RetryImportController;
 use App\Learner\Controllers\RevisePassageController;
@@ -16,6 +17,7 @@ use App\Learner\Controllers\ShowAttemptController;
 use App\Learner\Controllers\ShowAttemptResultController;
 use App\Learner\Controllers\ShowExamVersionController;
 use App\Learner\Controllers\ShowImportController;
+use App\Learner\Controllers\ShowMasteryController;
 use App\Learner\Controllers\StartAttemptController;
 use App\Learner\Controllers\StartImportController;
 use App\Learner\Controllers\SubmitAttemptController;
@@ -39,6 +41,10 @@ Route::middleware('auth:sanctum')->group(function (): void {
     Route::put('/attempts/{attempt}/answers/{questionId}', SaveAnswerController::class)->whereNumber('questionId')->can('update', 'attempt');
     Route::post('/attempts/{attempt}/submit', SubmitAttemptController::class)->can('update', 'attempt');
     Route::get('/attempts/{attempt}/result', ShowAttemptResultController::class)->can('view', 'attempt');
+
+    // Statistics (SPEC US-50).
+    Route::get('/stats/mastery', ShowMasteryController::class);
+    Route::get('/stats/reading-bands', ListReadingBandsController::class);
 
     // Exam library and draft review (SPEC US-12, US-20). Another learner's record answers 403.
     Route::get('/exams', ListExamsController::class);
