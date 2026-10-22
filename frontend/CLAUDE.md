@@ -44,7 +44,7 @@ src/
 │   ├── ui/               Button, TextField, Alert, Card, Spinner, PageLoader, ErrorState, EmptyState, TextLink
 │   ├── hooks/            useFormState
 │   └── lib/              cx, guards (isRecord…)
-├── types/api/            type response (viết tay tạm thời, sinh tự động từ M1-08)
+├── types/api/            generated.ts sinh từ backend (`php artisan typescript:transform`, ADR-0016) — không sửa tay; file khác chỉ re-export / đặt tên
 └── test/                 setup.ts, fetchMock.ts (mockFetch theo "METHOD /path"), renderApp.tsx (render cây route thật)
 ```
 

@@ -20,6 +20,7 @@ php artisan queue:work --queue=ai,default      # worker
 php artisan schedule:work                      # scheduler (tự nộp attempt hết giờ)
 php artisan test                               # PHPUnit
 php artisan test --filter=PublishExamVersion   # chạy một test
+php artisan typescript:transform               # sinh frontend/src/types/api/generated.ts (ADR-0016)
 vendor/bin/pint                                # format
 vendor/bin/deptrac analyse                     # ranh giới domain (config: deptrac.php)
 vendor/bin/phpstan analyse --memory-limit=1G   # Larastan level max (config: phpstan.neon)
@@ -39,7 +40,7 @@ Ví dụ "người học publish một phiên bản đề":
 5. Event: `src/Domain/Exam/Events/ExamPublished.php` (`ShouldDispatchAfterCommit`, chỉ ID).
 6. Exception domain nếu có luật bị vi phạm: `src/Domain/Exam/Exceptions/…`.
 7. Test Action: `tests/Domain/Exam/Actions/PublishExamVersionTest.php`.
-8. HTTP (nếu task yêu cầu): FormRequest, controller invokable, Resource, route trong `src/App/Learner/routes.php`, Policy, HTTP test (200 / 404 người khác / 422).
+8. HTTP (nếu task yêu cầu): FormRequest có `toData()`, controller invokable, Resource (Data kế thừa `ApiResource`), route trong `src/App/Learner/routes.php` với `->can()`, Policy, HTTP test (200 / 401 / 403 người khác / 409 / 422), rồi `php artisan typescript:transform` và commit `frontend/src/types/api/generated.ts`.
 9. Domain khác cần gọi → thêm interface vào `Contracts/`, binding trong provider.
 10. Chạy `../scripts/check.sh`.
 
@@ -51,7 +52,8 @@ Ví dụ "người học publish một phiên bản đề":
 | Interface cho domain khác | `src/Domain/<X>/Contracts/` (DTO công khai: `Contracts/Data/`, exception công khai: `Contracts/Exceptions/`) |
 | Interface AI (nội bộ) | `src/Domain/Import/Extraction/`, `src/Domain/Assessment/Grading/` |
 | Adapter Claude / Mock | `src/Support/Ai/` |
-| Controller, Request, Resource, routes | `src/App/Learner/` |
+| Controller, Request, Resource, Policy, routes | `src/App/Learner/` (Resource = Data, ADR-0016) |
+| Lớp nền response, render lỗi nghiệp vụ | `src/App/Http/Resources/ApiResource.php`, `src/App/Http/Errors/DomainExceptionResponse.php` |
 | Service provider, binding, đăng ký listener | `src/App/Providers/` (`<Domain>ServiceProvider` cho binding Contracts) |
 | Model `User` (auth) | `src/App/Models/User.php` |
 | Action Fortify (đăng ký) | `src/App/Actions/Fortify/` — chỉ cho auth, không phải Action nghiệp vụ |
@@ -98,7 +100,7 @@ Ví dụ "người học publish một phiên bản đề":
   | `larastan/larastan` (dev) | 3.13.0 (PHPStan 2.3.1) | Dùng | M0-04 |
   | `deptrac/deptrac` (dev) | 4.7.2 | Dùng | M0-04 |
   | `spatie/laravel-data` | 4.23.0 | Dùng | M0-05 |
-  | `spatie/laravel-typescript-transformer` | 3.3.0 | Dùng | M0-07 / M1-08 |
+  | `spatie/laravel-typescript-transformer` (dev) | 3.3.0 | Dùng (kéo theo hạ `jetbrains/phpstorm-stubs` 2025.3) | M1-08 |
   | `spatie/laravel-model-states` | 2.13+ cần PHP 8.4 | **Không dùng** → tự viết (ADR-0015) | — |
 
 ## Hook đang bật

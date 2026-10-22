@@ -6,6 +6,17 @@ set -u
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 failed=()
 
+# Regenerates the SPA's API types and fails if they changed (ADR-0016).
+api_types_up_to_date() {
+  local file="$root/frontend/src/types/api/generated.ts" before
+  before="$(cat "$file" 2>/dev/null)"
+  php artisan typescript:transform >/dev/null || return 1
+  if [ "$before" != "$(cat "$file")" ]; then
+    echo "frontend/src/types/api/generated.ts was out of date and has been regenerated: review and commit it."
+    return 1
+  fi
+}
+
 step() {
   local name="$1"; shift
   printf '\n\033[1m▶ %s\033[0m\n' "$name"
@@ -23,6 +34,7 @@ if [ -f "$root/backend/artisan" ]; then
   step "backend: deptrac"  vendor/bin/deptrac analyse --no-progress
   step "backend: phpstan"  vendor/bin/phpstan analyse --no-progress --memory-limit=1G
   step "backend: tests"    php artisan test
+  step "backend: api types" api_types_up_to_date
 fi
 
 if [ -f "$root/frontend/package.json" ]; then

@@ -245,7 +245,7 @@ Phụ thuộc vào Laravel/vendor không bị chặn (Deptrac báo "Uncovered").
 
 Danh sách đầy đủ và nội dung: [`docs/adr/README.md`](adr/README.md). Tóm tắt:
 
-0001 modular monolith · 0002 bản nháp trong Exam · 0003 version đã publish bất biến · 0004 Module Academic/GT · 0005 AnswerKey + ScoringPolicy · 0006 `learner_id` mọi nơi · 0007 Practice/Test · 0008 AI sau interface · 0009 queue database · 0010 Sanctum + Fortify · 0011 cách tính mastery · 0012 giới hạn import + chọn trang · 0013 stack frontend · 0014 tham chiếu chéo domain bằng ID · 0015 tự viết State machine.
+0001 modular monolith · 0002 bản nháp trong Exam · 0003 version đã publish bất biến · 0004 Module Academic/GT · 0005 AnswerKey + ScoringPolicy · 0006 `learner_id` mọi nơi · 0007 Practice/Test · 0008 AI sau interface · 0009 queue database · 0010 Sanctum + Fortify · 0011 cách tính mastery · 0012 giới hạn import + chọn trang · 0013 stack frontend · 0014 tham chiếu chéo domain bằng ID · 0015 tự viết State machine · 0016 response API là Data + type TS sinh tự động.
 
 ## 12. Rủi ro
 
@@ -259,5 +259,4 @@ Danh sách đầy đủ và nội dung: [`docs/adr/README.md`](adr/README.md). T
 - Writing Task 1: lấy ảnh biểu đồ từ PDF bằng cách nào? (Đề xuất: render trang bằng pdf.js ở frontend, người học khoanh vùng → crop thành ảnh. Để sau MVP.)
 - Bảng quy đổi band Reading Academic / GT: lấy từ nguồn chính thức nào, ghi nguồn vào code (M3-05).
 - Công cụ cắt trang PDF ở backend (M2-02).
-- Sinh type TypeScript từ backend (M1-08): `spatie/typescript-transformer` không đọc được `JsonResource::toArray()`; có thể trả response bằng `spatie/laravel-data`.
 - Thông báo validation từ backend đang tiếng Anh; cân nhắc bản địa hoá tiếng Việt (lang `vi`) thay vì map ở frontend.

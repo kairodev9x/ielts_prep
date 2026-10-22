@@ -19,7 +19,7 @@
 | Node | 24 LTS, ghim trong `frontend/.nvmrc` | |
 
 - Tổ chức theo feature: `src/features/<feature>/{api,components,pages}`; dùng chung ở `src/shared/{api,ui,hooks,lib}`; khung app ở `src/app/`.
-- **Type API:** M0-07 viết tay `src/types/api/learner.ts` + hàm parse runtime ở `features/*/api`. Sinh type tự động bằng `spatie/typescript-transformer` quyết định ở M1-08 (transformer đọc được Data object và enum, **không** đọc được mảng trả về từ `JsonResource::toArray()` — có thể phải trả response bằng `spatie/laravel-data`).
+- **Type API:** M0-07 viết tay `src/types/api/learner.ts` + hàm parse runtime ở `features/*/api`. Từ M1-08 type sinh tự động từ response Data object — xem ADR-0016.
 
 ## Lý do các lựa chọn phiên bản
 - **ESLint 9 thay vì 10:** `eslint-plugin-jsx-a11y` 6.10 chỉ khai báo hỗ trợ ESLint ≤ 9. npm báo ESLint 9 đã hết hỗ trợ; chuyển lên 10 khi jsx-a11y hỗ trợ (chỉ ảnh hưởng tooling dev, không ảnh hưởng bundle).

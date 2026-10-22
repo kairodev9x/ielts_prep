@@ -71,6 +71,10 @@ jobs:
       - name: Tests
         run: php artisan test
 
+      # The SPA's API types are generated from the response Data objects (ADR-0016).
+      - name: API types up to date
+        run: php artisan typescript:transform && git diff --exit-code ../frontend/src/types/api/generated.ts
+
   frontend:
     name: Frontend (Prettier, ESLint, tsc, Vitest, build)
     runs-on: ubuntu-24.04

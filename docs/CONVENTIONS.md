@@ -36,17 +36,17 @@ final class PublishExamVersion
 
 ### Controller — mỏng
 
-- Chỉ: authorize (Policy) → validate (FormRequest) → tạo DTO → gọi Action → trả API Resource.
-- Không query, không if/else nghiệp vụ. Một controller làm một resource; dùng invokable controller khi chỉ có một action.
+- Chỉ: authorize (Policy, gắn ở route bằng `->can()`) → validate (FormRequest) → tạo DTO → gọi Action → trả API Resource.
+- Không query, không if/else nghiệp vụ. Một controller làm một resource; dùng invokable controller khi chỉ có một action. Đọc danh sách: gọi một method có tên của QueryBuilder (`Exam::query()->libraryOf($id)`), không tự ghép điều kiện.
+- Route model binding + `->can('update', 'section')`: người học khác nhận 403. Action vẫn lọc `ownedBy()` (lớp bảo vệ thứ hai).
+- FormRequest dựng DTO domain bằng `toData()` (`XData::from([...$this->validated(), 'learnerId' => ...])`) — DTO domain không biết HTTP.
 
 ```php
-final class PublishExamVersionController
+final class ReviseQuestionController
 {
-    public function __invoke(PublishExamVersionRequest $request, PublishExamVersion $action, int $versionId): ExamVersionResource
+    public function __invoke(#[CurrentUser] User $learner, ReviseQuestionRequest $request, Question $question, ReviseQuestion $action): QuestionResource
     {
-        $version = $action->execute(PublishExamVersionData::fromRequest($request, $versionId));
-
-        return new ExamVersionResource($version);
+        return QuestionResource::fromModel($action->execute($request->toData($learner->id, $question)));
     }
 }
 ```
@@ -150,10 +150,10 @@ final class PublishExamVersionController
 
 - REST JSON, prefix `/api`. Route của người học trong `src/App/Learner/routes.php`.
 - URL dạng kebab-case số nhiều: `/api/exam-versions/{id}/publish`.
-- Response qua API Resource; key JSON camelCase.
-- Lỗi validation: chuẩn 422 của Laravel. Lỗi nghiệp vụ: `{ "error": { "code": "exam_version_already_published", "message": "..." } }`.
+- Response qua API Resource = Data object kế thừa `App\Http\Resources\ApiResource` (ADR-0016), `fromModel()`, key JSON camelCase, bọc `{"data": ...}`.
+- Lỗi validation: chuẩn 422 của Laravel. Lỗi nghiệp vụ: `{ "error": { "code": "exam_version_already_published", "message": "...", "details": {...} } }` — `code` là tên exception dạng snake_case, `details` từ `DomainException::details()` (luôn là object). 422 khi người học sửa được dữ liệu, 409 khi trạng thái hiện tại không cho phép (bảng ở `App\Http\Errors\DomainExceptionResponse`).
 - Authorization qua Policy; không kiểm tra quyền trong Action.
-- Type TypeScript cho response sinh từ DTO/Resource bằng `spatie/typescript-transformer` (ADR-0013) vào `frontend/src/types/api/`. Không viết tay type trùng.
+- Type TypeScript sinh từ Resource bằng `php artisan typescript:transform` vào `frontend/src/types/api/generated.ts` (ADR-0016), commit cùng thay đổi backend. Không viết tay type trùng. `scripts/check.sh` / CI đỏ nếu quên sinh lại.
 
 ---
 

@@ -25,6 +25,18 @@ final class ExamVersionNotPublishable extends DomainException
     }
 
     /**
+     * @return array{questionCount: int, requiredQuestionCount: int, questionsWithoutAnswer: list<int>}
+     */
+    public function details(): array
+    {
+        return [
+            'questionCount' => $this->questionCount,
+            'requiredQuestionCount' => $this->requiredQuestionCount,
+            'questionsWithoutAnswer' => $this->questionsWithoutAnswer,
+        ];
+    }
+
+    /**
      * @param  list<int>  $questionsWithoutAnswer
      */
     public static function because(int $questionCount, int $requiredQuestionCount, array $questionsWithoutAnswer): self

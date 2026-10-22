@@ -14,4 +14,15 @@ use Illuminate\Database\Eloquent\Builder;
 final class ExamQueryBuilder extends Builder
 {
     use OwnedByLearner;
+
+    /**
+     * The learner's exams for the library, newest first, with their versions.
+     */
+    public function libraryOf(int $learnerId): static
+    {
+        return $this->ownedBy($learnerId)
+            ->with('versions')
+            ->orderByDesc($this->qualifyColumn('created_at'))
+            ->orderByDesc($this->qualifyColumn('id'));
+    }
 }

@@ -1,8 +1,2 @@
-// Hand-written until types are generated from backend DTOs (spatie/typescript-transformer, M1-08).
-// Mirrors App\Learner\Resources\LearnerResource.
-
-export interface Learner {
-  id: number
-  name: string
-  email: string
-}
+// Generated from App\Learner\Resources\LearnerResource (ADR-0016).
+export type { LearnerResource as Learner } from '@/types/api/generated'

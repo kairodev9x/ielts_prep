@@ -40,3 +40,4 @@ Làm gì, cụ thể.
 | [0013](0013-frontend-stack.md) | Stack frontend (Tailwind v4, React Router, TanStack Query, ESLint strict + a11y) | Chấp nhận |
 | [0014](0014-cross-domain-references.md) | Tham chiếu chéo domain chỉ bằng ID, bề mặt công khai = Contracts + Events | Chấp nhận |
 | [0015](0015-hand-written-state-machine.md) | Tự viết State machine trong Shared (spatie/laravel-model-states cần PHP 8.4) | Chấp nhận |
+| [0016](0016-api-responses-as-data-with-generated-types.md) | Response API là Data object; type TypeScript sinh tự động | Chấp nhận |

@@ -45,7 +45,7 @@ Mục tiêu: một domain mẫu hoàn chỉnh. **Người dùng review từng d�
 - [x] **M1-06 Publish + version mới.** `PublishExamVersion`; `CreateNewVersionFromPublished` clone version đã publish thành Draft mới.
   Xong khi: test chứng minh version đã publish không đổi sau khi sửa bản mới.
 - [x] **M1-07 `PublishedExamReader`.** Contract trả DTO snapshot của version đã publish (kèm đáp án) cho Practice.
-- [ ] **M1-08 HTTP API Exam.** Danh sách đề, chi tiết version, sửa bản nháp, publish. Policy chủ sở hữu.
+- [x] **M1-08 HTTP API Exam.** Danh sách đề, chi tiết version, sửa bản nháp, publish. Policy chủ sở hữu.
   Xong khi: HTTP test có case người học khác truy cập trả 403/404.
 - [ ] **M1-09 Review reference implementation.** Người dùng review; sửa theo góp ý; cập nhật `CONVENTIONS.md` nếu có quy ước mới.
 

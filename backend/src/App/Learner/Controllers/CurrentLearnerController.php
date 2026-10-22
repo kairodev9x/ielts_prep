@@ -12,6 +12,6 @@ final class CurrentLearnerController
 {
     public function __invoke(#[CurrentUser] User $learner): LearnerResource
     {
-        return new LearnerResource($learner);
+        return LearnerResource::fromModel($learner);
     }
 }

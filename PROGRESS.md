@@ -5,7 +5,7 @@ Cập nhật cuối mỗi phiên. Mới nhất ở trên.
 ## Trạng thái hiện tại
 
 - **Milestone:** M1 — Reference implementation: domain Exam
-- **Task tiếp theo:** M1-08 HTTP API Exam
+- **Task tiếp theo:** M1-09 Review reference implementation — **dừng chờ người dùng review**
 - **Đang vướng:** —
 
 ## Nhật ký
@@ -24,6 +24,9 @@ Cập nhật cuối mỗi phiên. Mới nhất ở trên.
 - Quyết định: `InvalidExamDraft` (tiêu đề trống, không có section, số câu < 1 hoặc trùng trong cả version, đáp án trống / vượt giới hạn từ) ở `Contracts/Exceptions/` để Import bắt được; kiểm tra hết trước khi mở transaction nên không ghi gì khi lỗi.
 - Quyết định (câu hỏi mở từ M1-01): `options` giữ cột JSON `[{label, text}]` cast `array` trên model; ở biên dùng DTO `OptionData`. Không làm VO vì không có luật nghiệp vụ.
 - Sửa tài liệu: bảng phụ thuộc ở ARCHITECTURE §5 nói Contracts dùng `Domain\<X>\Data` — lệch với §10 và `deptrac.php` (nguồn sự thật: DTO công khai nằm trong `Contracts/`). Đã sửa bảng cho khớp; thêm quy ước DTO công khai vào CONVENTIONS và backend/CLAUDE.md.
+- Xong M1-08: `GET /api/exams` (thư viện: id, title, module, skill, `publishedVersionId` mới nhất, `draftVersionId`), `GET /api/exam-versions/{id}` (cả cây, kèm đáp án + `wordLimit` của nhóm), `POST /api/exam-versions/{id}/publish`, `PUT /api/sections/{id}`, `PUT /api/question-groups/{id}`, `PUT /api/questions/{id}`. Policy `LearnerOwnsRecord` (một policy cho 5 model, gắn ở route bằng `->can()`): người khác → 403. Lỗi nghiệp vụ render tập trung (`App\Http\Errors\DomainExceptionResponse`): `{error: {code, message, details}}`, 422 / 409 / 404. 39 HTTP test (401 / 403 / 404 / 409 / 422 / happy path).
+- Quyết định (ADR-0016, đóng câu hỏi mở từ ADR-0013): response là Data object kế thừa `ApiResource` (bọc `{data}`, 200 cho POST sửa trạng thái); `LearnerResource` chuyển sang Data. Cài `spatie/laravel-typescript-transformer` 3.3 (dev) → `frontend/src/types/api/generated.ts`, commit; `types/api/learner.ts` re-export type sinh ra. Bước "backend: api types" trong `check.sh` + CI sinh lại và so sánh. Kéo theo: hạ `jetbrains/phpstorm-stubs` 2026.2 → 2025.3 (chỉ Deptrac dùng, chấp nhận bản này).
+- Quyết định: sửa bản nháp dùng `PUT` (gửi đủ các field sửa được, thay toàn bộ). `DomainException::details()` (Shared) cho dữ liệu có cấu trúc (`questionsWithoutAnswer`, `questionNumbers`). State ra API qua enum `ExamVersionStatus` (TS: `'draft' | 'published'`).
 - Xong M1-07: `Contracts\PublishedExamReader::read(learnerId, examVersionId): ExamVersionSnapshot` (cây `SectionSnapshot` → `QuestionGroupSnapshot` → `QuestionSnapshot` + `WordLimitSnapshot`, `OptionData`), implement `Readers\EloquentPublishedExamReader`, binding ở `ExamServiceProvider`. Draft / của người khác / không tồn tại → `Contracts\Exceptions\PublishedExamNotFound`. Dữ liệu hỏng (version publish thiếu `published_at`, câu thiếu đáp án) → `LogicException`. 9 test mới, gồm: version cũ đọc ra y như lúc publish dù đã có version mới; thử bỏ lọc `published()` / `ownedBy()` → đúng test đỏ.
 - Quyết định: `QuestionSnapshot` (tên theo ADR-0005) mang luôn `questionType` của nhóm để Practice chọn ScoringPolicy theo từng câu, và id của section / nhóm / câu để Practice lưu câu trả lời theo ID (ADR-0014).
 - Quyết định: contract đọc dùng method `read()` và implement ở thư mục mới `Readers/` (không phải Action vì không phải use case ghi); đã ghi vào CONVENTIONS và cây thư mục ARCHITECTURE.
@@ -86,6 +89,9 @@ Cập nhật cuối mỗi phiên. Mới nhất ở trên.
 ## Ghi chú (việc thấy cần làm nhưng ngoài phạm vi task)
 
 - Đáp án Cambridge hay có phần tuỳ chọn trong ngoặc ("(the) ozone layer") và dấu "/" giữa các biến thể. `AnswerKey` không hiểu cú pháp này — import (M2) cần tách thành nhiều đáp án chấp nhận.
+- Endpoint "Tạo phiên bản mới" (SPEC US-12 AC6, Action `CreateNewVersionFromPublished` đã có) không nằm trong M1-08 → thêm khi làm màn S-12 (M2-09) hoặc hỏi ở M1-09.
+- Thư viện đề (SPEC US-20 AC1) còn thiếu số lần đã làm và band gần nhất — dữ liệu của Practice (M3), ghép ở App khi có.
+- DB **dev** còn một user rác `kmurphy@example.com` (id 3) do Claude thử bằng tinker ở M1-08; lệnh xoá bị chặn — người dùng xoá tay nếu muốn: `php artisan tinker --execute 'App\Models\User::query()->whereKey(3)->delete();'`.
 - MySQL không giữ thứ tự key trong cột JSON (`options` đọc ra `{text, label}`). API Resource (M1-08) phải map key tường minh, không trả thẳng mảng.
 - Đánh dấu "trường AI không chắc" (SPEC US-12 AC3, M2-09) cần chỗ lưu — chưa có cột; quyết định khi làm `ExtractedExam` (M2-03).
 - ADR-0003: guard ở model chỉ có trên `ExamVersion`. Section / nhóm / câu của version đã publish chỉ được Action chặn (`ensureIsDraft`) — guard ở model con phải query version mỗi lần lưu. Hỏi ở M1-09 có cần không.

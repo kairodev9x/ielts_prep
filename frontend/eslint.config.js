@@ -6,7 +6,8 @@ import globals from 'globals'
 import tseslint from 'typescript-eslint'
 
 export default tseslint.config(
-  { ignores: ['dist', 'coverage'] },
+  // generated.ts comes from `php artisan typescript:transform` (ADR-0016); tsc still checks it.
+  { ignores: ['dist', 'coverage', 'src/types/api/generated.ts'] },
   {
     files: ['**/*.{ts,tsx}'],
     extends: [

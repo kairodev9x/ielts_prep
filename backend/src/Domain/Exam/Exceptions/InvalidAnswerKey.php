@@ -19,6 +19,14 @@ final class InvalidAnswerKey extends DomainException
         parent::__construct($message);
     }
 
+    /**
+     * @return array{questionNumbers: list<int>}
+     */
+    public function details(): array
+    {
+        return ['questionNumbers' => $this->questionNumbers];
+    }
+
     public static function forQuestion(int $number, string $reason): self
     {
         return new self("Question {$number} has an invalid answer: {$reason}", [$number]);

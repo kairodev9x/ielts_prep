@@ -2,6 +2,8 @@
 
 declare(strict_types=1);
 
+use App\Http\Errors\DomainExceptionResponse;
+use Domain\Shared\Exceptions\DomainException;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -21,6 +23,8 @@ $app = Application::configure(basePath: dirname(__DIR__))
         $exceptions->shouldRenderJsonWhen(
             fn (Request $request) => $request->is('api/*') || $request->expectsJson(),
         );
+
+        $exceptions->render(fn (DomainException $exception) => DomainExceptionResponse::from($exception));
     })->create();
 
 // Application code lives in src/ (App, Domain, Support) instead of app/; see docs/adr/0001.
