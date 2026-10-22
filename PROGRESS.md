@@ -6,7 +6,7 @@ Cập nhật cuối mỗi phiên. Mới nhất ở trên.
 
 - **Milestone:** M1 — Reference implementation: domain Exam
 - **Task tiếp theo:** M1-02 Value object `AnswerKey`, `WordLimit` + cast
-- **Đang vướng:** M0-08 chưa tick — chờ CI trên GitHub xanh sau bản sửa test AC3 (lần chạy #1: backend xanh, frontend đỏ 1 test).
+- **Đang vướng:** —
 
 ## Nhật ký
 
@@ -14,6 +14,7 @@ Cập nhật cuối mỗi phiên. Mới nhất ở trên.
 - Push lần đầu lên `origin/main` (key cá nhân đã thêm vào GitHub, `ssh -T` → `yukihirakirito`).
 - CI #1: backend xanh; frontend đỏ ở test AC3 (`authFlow.test.tsx`) — về `/` nhưng mất `?tab=review`. Không tái hiện ở máy local; nguyên nhân là race thật: sau login, cache có learner → `RequireGuest` render `<Navigate to="/">` (bỏ qua `?redirect=`) và unmount `LoginForm` trước khi callback `navigate(redirectTo)` của form chạy. Máy chậm (CI, người dùng thật) gặp được.
 - Sửa: `RequireGuest` là nơi duy nhất điều hướng khỏi trang login/register, theo `safeRedirectPath(?redirect=)`; `LoginForm`/`RegisterForm` bỏ `navigate` và prop `redirectTo`. Thêm test tất định (learner đã đăng nhập mở `/login?redirect=...` → tới đúng trang) — đỏ trước khi sửa, xanh sau.
+- Xong M0-08: CI #2 trên GitHub xanh cả backend và frontend (người dùng xác nhận).
 
 ### 2026-10-21 (phiên 5)
 - Remote: `origin` → `yukihirakirito/ielts_prep`; `git config --local core.sshCommand "ssh -i ~/.ssh/id_ed25519_personal -o IdentitiesOnly=yes"` để push không bao giờ đi bằng key công ty. `ssh -T` với key cá nhân: `Permission denied (publickey)`.

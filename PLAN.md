@@ -27,7 +27,7 @@ Mục tiêu: repo chạy được, CI bắt được vi phạm kiến trúc **tr
   Xong khi: HTTP test đăng ký/đăng nhập/đăng xuất; gọi `/api/me` khi chưa login trả 401.
 - [x] **M0-07 Scaffold frontend.** Chốt cách làm CSS trước (ADR-0013). Vite + React 19 + TS strict, ESLint, Vitest, React Router, TanStack Query, API client có XSRF, Vite proxy `/api` `/sanctum`. Trang S-01, S-02, logout. Thư mục đã có `CLAUDE.md` → giữ nguyên.
   Xong khi: đăng nhập từ trình duyệt được, `npm run lint && npm run typecheck && npm run test` xanh.
-- [ ] **M0-08 CI.** GitHub Actions: job backend (MySQL service, Pint, Deptrac, Larastan, PHPUnit) và job frontend (lint, typecheck, test).
+- [x] **M0-08 CI.** GitHub Actions: job backend (MySQL service, Pint, Deptrac, Larastan, PHPUnit) và job frontend (lint, typecheck, test).
   Xong khi: push lên GitHub chạy xanh.
 - [x] **M0-09 Rà lại tài liệu sau scaffold.** Đối chiếu `CLAUDE.md` (3 file), ARCHITECTURE, ADR với thực tế sau M0-02 → M0-08; sửa chỗ lệch (lệnh, đường dẫn, kết quả kiểm chứng Laravel 13).
 
