@@ -4,14 +4,16 @@ Cập nhật cuối mỗi phiên. Mới nhất ở trên.
 
 ## Trạng thái hiện tại
 
-- **Milestone:** M4 — LearnerProfile
-- **Task tiếp theo:** M4-04 Frontend màn thống kê
+- **Milestone:** M5 — Writing Task 2
+- **Task tiếp theo:** M5-01 Model `WritingSubmission`
 - **Hoãn (người dùng quyết 2026-10-22):** chạy tay PDF thật của M2-05 và M2-06 eval — chưa có API key (gói Claude không dùng được cho API); làm sau khi có key. Mock là extractor mặc định.
 - **Đang vướng:** —
 
 ## Nhật ký
 
 ### 2026-10-22 (phiên 9 — M4)
+- Xong M4-04: S-50 `/stats` (feature `profile`, menu "Thống kê"). Bảng mastery 13 dạng câu, mỗi dòng một thanh (thanh và vạch ngưỡng 60% chung một trục), giá trị ở đầu thanh, số câu (AC1); < 8 câu → thanh xám + "Chưa đủ dữ liệu (n/8 câu)" (AC2); danh sách điểm yếu yếu nhất trước, ghi luật (AC3); biểu đồ đường band Reading theo thời gian (SVG tự vẽ, điểm nhận focus/hover có tooltip, nhãn giá trị cuối, bảng "Xem dạng bảng") (AC4). Màu kiểm bằng validator của skill dataviz (brand-600 đạt; xám chỉ dùng cho "chưa đủ dữ liệu" kèm chữ). 9 test. Writing (AC4 phần Writing, AC5) chờ M5. **M4 xong.**
+- Chưa kiểm bằng trình duyệt thật (bước "render và nhìn" của skill dataviz) — app chưa có dark mode nên biểu đồ chỉ có bản sáng.
 - Xong M4-03: `GET /api/stats/mastery` (đủ 13 dạng câu — dạng chưa làm có `mastery: null`, `sampleSize: 0`; `hasEnoughData`, `isWeakness`; `weaknesses` sắp yếu nhất trước; kèm `window` / `minSampleSize` / `weaknessBelow` để màn hình giải thích đúng luật ADR-0011) qua `LearnerProfile\Readers\MasteryOverviewReader`. `GET /api/stats/reading-bands` (attempt Test đã chấm, cũ → mới: band, điểm thô, thời điểm) qua `AttemptQueryBuilder::bandHistoryOf()`. 3 HTTP test. Band Writing theo thời gian (US-50 AC4) và tiêu chí Writing (AC5) chờ M5.
 - Xong M4-02: listener `UpdateMasteryOnAttemptScored` (queue `default`, tries 3) → Action `RecordAttemptOutcomes`: tạo `LearnerProfile` nếu chưa có; attempt đã ghi → bỏ qua (thêm lớp chặn unique khi hai worker chạy cùng lúc); ghi từng câu; tính lại mastery của mỗi dạng câu có trong attempt bằng `MasteryCalculator` (20 câu gần nhất); phát `QuestionTypeMasteryUpdated` mỗi dạng, `WeaknessIdentified` chỉ khi dạng vừa **trở thành** điểm yếu. `AttemptScored` thêm `scoredAt` (listener chạy trễ vẫn đúng thứ tự thời gian). Đăng ký listener + binding ở `LearnerProfileServiceProvider`. 6 test (gồm end-to-end: nộp bài → 40 outcome, 8 dạng câu); thử bỏ điều kiện "vừa trở thành" → đúng test đỏ.
 - Xong M4-01: bảng `learner_profiles` (1 dòng / người học), `question_outcomes` (mỗi câu của mỗi attempt đã chấm: `attempt_id`, `question_id` — id domain khác, không FK; `question_type`, `is_correct`, `occurred_at`; unique `(attempt_id, question_id)` để nhận event nhiều lần vẫn ghi một lần), `question_type_masteries` (unique `(learner_id, question_type)`, `mastery` 0–1, `sample_size`). VO `Mastery` (`isWeakness()`: ≥ 8 mẫu và < 0.6 — hằng số có tên). Interface `MasteryCalculator` (`window()`, `calculate(list<bool>)`) + `RecentAccuracyCalculator` (20 câu gần nhất). `QuestionOutcomeQueryBuilder::latestOfType()`. 8 test.

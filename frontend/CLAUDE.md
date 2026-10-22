@@ -49,12 +49,13 @@ src/
 └── test/                 setup.ts, fetchMock.ts (mockFetch theo "METHOD /path"), renderApp.tsx (render cây route thật), importFixtures.ts, examFixtures.ts, practiceFixtures.ts; `renderApp(path, userOptions)` nhận option của user-event (fake timers)
 ```
 
-Feature hiện có: `auth` (S-01, S-02, guard, logout), `home` (S-00 tạm), `imports` (S-10 `/imports/new`, S-11 `/imports`), `exams` (S-12 `/exam-versions/:id/review`, S-20 `/exams`), `practice` (S-30 `/attempts/:id`, S-31 `/attempts/:id/result`). Sắp tới: `profile`, `writing`.
+Feature hiện có: `auth` (S-01, S-02, guard, logout), `home` (S-00 tạm), `imports` (S-10 `/imports/new`, S-11 `/imports`), `exams` (S-12 `/exam-versions/:id/review`, S-20 `/exams`), `practice` (S-30 `/attempts/:id`, S-31 `/attempts/:id/result`). `profile` (S-50 `/stats`). Sắp tới: `writing`.
 
 - Upload file: `apiRequest` nhận `FormData` làm body (multipart, không tự đặt `Content-Type`). Lỗi nghiệp vụ `{error: {code, message, details}}` đọc bằng `readDomainError(error)`.
 - Payload mới: đọc bằng các reader trong `shared/api/parse.ts` (báo đúng đường dẫn field sai).
 - Màn có nhiều khối sửa riêng (S-12): mỗi khối là một `<form>` có state cục bộ + nút Lưu; mutation thành công thay đúng khối đó trong cache (`setQueryData`), khối khác giữ input chưa lưu. Tab / bộ lọc ẩn bằng `hidden`, không unmount.
 - Màn làm bài: `useAnswerAutosave` (debounce 1 s mỗi câu, các lần lưu cùng câu nối tiếp nhau, `flush()` trước khi nộp và khi rời màn); `useCountdown` tính lại từ `deadline` mỗi giây; câu "chọn TWO" lưu mỗi câu một chữ cái (xếp theo alphabet). Test dùng `vi.useFakeTimers({ shouldAdvanceTime: true })` + `renderApp(path, { advanceTimers })`. jsdom không có `showModal` → polyfill trong `test/setup.ts`.
+- Biểu đồ: tự vẽ (bảng + thanh HTML, SVG), không thư viện; theo skill dataviz — một series thì không legend, giá trị ở đầu thanh / cuối đường, điểm có vùng bấm lớn hơn và nhận focus, luôn có bảng số liệu. Màu chỉ token (`brand`, `danger`, `slate`).
 - pdf.js chỉ qua `features/imports/pdf/pdfPreview.ts` (`openPdfPreview` → `PdfPreview`); import kiểu bằng `import type` để pdf.js nằm ở chunk riêng. Test mock module này (`vi.mock`), jsdom không chạy được pdf.js.
 
 ## Auth với backend (ADR-0010)
