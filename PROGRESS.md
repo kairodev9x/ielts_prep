@@ -5,10 +5,14 @@ Cập nhật cuối mỗi phiên. Mới nhất ở trên.
 ## Trạng thái hiện tại
 
 - **Milestone:** M2 — Import Reading
-- **Task tiếp theo:** M2-01 Model `ImportJob` + `SourceDocument`
+- **Task tiếp theo:** M2-02 `StartImport` (cần chọn công cụ cắt trang PDF — hỏi trước)
 - **Đang vướng:** —
 
 ## Nhật ký
+
+### 2026-10-22 (phiên 8 — M2)
+- Xong M2-01: bảng `import_jobs` (tên đề, module, `state`, khoảng trang đề / đáp án, `exam_version_id` chỉ index — ADR-0014, `failure_reason`, `ai_model`, `input_tokens`, `output_tokens`) và `source_documents` (1-1 với import, disk / path / tên gốc / size / số trang / sha256). State `ImportJobState`: `Uploaded → Extracting → Succeeded | Failed`, `Failed → Extracting`. VO `Import\ValueObjects\PageRange` (+ `PageRangeCast` lưu hai cột `<prefix>_from/_to`), `ImportJob::selectedPageCount()`. Factory có `withSourceDocument()`, `extracting()`, `succeeded()`, `failed()`. 30 test mới. Migrate dev DB OK. Thêm `PageRange` vào GLOSSARY.
+- Quyết định: khoảng trang và số token nằm trên `ImportJob` (lựa chọn và kết quả của một lượt import); `SourceDocument` chỉ mô tả file. Token lưu của lần extract gần nhất.
 
 ### 2026-10-22 (phiên 7 — M1-09, sửa theo review)
 - Người dùng chốt 4 điểm: (1) `AnswerKey`/`WordLimit` sang Shared, (2) guard ở model con, (3) timestamp immutable, (4) thêm endpoint tạo phiên bản mới.

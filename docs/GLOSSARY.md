@@ -19,6 +19,7 @@ Ngôn ngữ nghiệp vụ chung. Tên trong code phải dùng đúng cột **Cod
 | --- | --- | --- |
 | `ImportJob` | Lượt import | Một lần người học tải một file PDF lên để extract. State: `Uploaded → Extracting → Succeeded \| Failed`; `Failed → Extracting` khi retry. |
 | `SourceDocument` | File nguồn | File PDF gốc đã lưu (đường dẫn, số trang, hash). Thuộc `ImportJob`. |
+| `PageRange` | Khoảng trang | Value object: trang đầu – trang cuối (đánh số từ 1) mà người học chọn khi import — khoảng trang đề (bắt buộc), khoảng trang đáp án (tuỳ chọn). |
 | `Extraction` | Extract | Quá trình AI đọc PDF và trả về cấu trúc đề. Kết quả là DTO `ExtractedExam`, chưa phải đề. |
 | `ExamExtractor` | Bộ extract | Interface trong domain Import. Adapter: `ClaudeExamExtractor`, `MockExamExtractor`. |
 
