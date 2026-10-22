@@ -5,7 +5,7 @@ Cập nhật cuối mỗi phiên. Mới nhất ở trên.
 ## Trạng thái hiện tại
 
 - **Milestone:** M1 — Reference implementation: domain Exam
-- **Task tiếp theo:** M1-05 Action sửa bản nháp (`ReviseQuestion`, `ReviseQuestionGroup`, `RevisePassage`)
+- **Task tiếp theo:** M1-06 `PublishExamVersion` + `CreateNewVersionFromPublished`
 - **Đang vướng:** —
 
 ## Nhật ký
@@ -24,6 +24,9 @@ Cập nhật cuối mỗi phiên. Mới nhất ở trên.
 - Quyết định: `InvalidExamDraft` (tiêu đề trống, không có section, số câu < 1 hoặc trùng trong cả version, đáp án trống / vượt giới hạn từ) ở `Contracts/Exceptions/` để Import bắt được; kiểm tra hết trước khi mở transaction nên không ghi gì khi lỗi.
 - Quyết định (câu hỏi mở từ M1-01): `options` giữ cột JSON `[{label, text}]` cast `array` trên model; ở biên dùng DTO `OptionData`. Không làm VO vì không có luật nghiệp vụ.
 - Sửa tài liệu: bảng phụ thuộc ở ARCHITECTURE §5 nói Contracts dùng `Domain\<X>\Data` — lệch với §10 và `deptrac.php` (nguồn sự thật: DTO công khai nằm trong `Contracts/`). Đã sửa bảng cho khớp; thêm quy ước DTO công khai vào CONVENTIONS và backend/CLAUDE.md.
+- Xong M1-05: `RevisePassage` (title, passage), `ReviseQuestionGroup` (dạng câu, instruction, options nhóm), `ReviseQuestion` (prompt, options, đáp án; phát `QuestionRevised`), DTO ở `Exam/Data/`. Mỗi Action: tìm qua `ownedBy()` (người khác → `ModelNotFoundException`), khoá dòng version (`lockForUpdate`) rồi `ExamVersion::ensureIsDraft()`. Guard ở model theo ADR-0003: `ExamVersion` đã publish không update được. Gom map options vào `OptionData::listToArray()`. 21 test mới; thử bỏ `ensureIsDraft` / `ownedBy` / guard model → đúng test đỏ.
+- Quyết định: sửa giới hạn từ = sửa instruction (nguồn duy nhất từ M1-04). `ReviseQuestionGroup` dựng lại `AnswerKey` của mọi câu theo giới hạn mới; câu nào không vừa → `InvalidAnswerKey` (mang `questionNumbers` cho UI), không lưu gì. Muốn giới hạn ngắn hơn thì sửa đáp án trước.
+- Quyết định: chỉ `ReviseQuestion` phát event (`QuestionRevised` theo glossary); sửa passage / nhóm chưa có ai cần nghe nên chưa thêm event.
 - Quyết định: `publish()` tự lưu (đúng ví dụ Action trong CONVENTIONS: Action chỉ bọc transaction + phát `ExamPublished` ở M1-06). Publish lần hai ném exception nghiệp vụ riêng thay vì `InvalidStateTransition` chung, để App map 409 có thông điệp rõ.
 - Sửa `Shared\States\State::transitionTo()`: generic `@template T` trả về đúng state đích — trước đó trả `State` nên không gán lại được vào `$model->state` (cách dùng chính docblock hướng dẫn); Larastan bắt khi có lần chuyển state đầu tiên trong `src/`.
 - Quyết định: JSON `answer_key` = `{"accepted": [...], "word_limit": {"max_words", "allows_number"}|null}`. Cast chỉ nhận `AnswerKey|null`, khai báo `CastsAttributes<AnswerKey, mixed>` vì `set()` nhận giá trị chưa kiểm kiểu (fill, factory).
@@ -80,7 +83,7 @@ Cập nhật cuối mỗi phiên. Mới nhất ở trên.
 - Đáp án Cambridge hay có phần tuỳ chọn trong ngoặc ("(the) ozone layer") và dấu "/" giữa các biến thể. `AnswerKey` không hiểu cú pháp này — import (M2) cần tách thành nhiều đáp án chấp nhận.
 - MySQL không giữ thứ tự key trong cột JSON (`options` đọc ra `{text, label}`). API Resource (M1-08) phải map key tường minh, không trả thẳng mảng.
 - Đánh dấu "trường AI không chắc" (SPEC US-12 AC3, M2-09) cần chỗ lưu — chưa có cột; quyết định khi làm `ExtractedExam` (M2-03).
-- ADR-0003 nói model ném exception khi sửa version đã publish. M1-03 chỉ chặn publish lại; chặn sửa section / nhóm / câu của version đã publish làm ở M1-05 (nơi có thao tác sửa) — cân nhắc guard ở model con hay chỉ ở Action.
+- ADR-0003: guard ở model chỉ có trên `ExamVersion`. Section / nhóm / câu của version đã publish chỉ được Action chặn (`ensureIsDraft`) — guard ở model con phải query version mỗi lần lưu. Hỏi ở M1-09 có cần không.
 - `REQUIRED_QUESTION_COUNT = 40` đúng cho Reading và Listening; Writing (M5) không có 40 câu — luật publish phải phân theo `Skill` khi tới đó.
 - Practice (M3) cần `AnswerKey` để chấm nhưng không được import VO của Exam: snapshot ở M1-07 phải mang đủ thông tin (đáp án + giới hạn từ) qua `Contracts`.
 - `created_at`/`updated_at` đang là `Illuminate\Support\Carbon` (mutable) trong khi CONVENTIONS muốn datetime immutable. Cân nhắc `Date::use(CarbonImmutable::class)` trong `AppServiceProvider` — ảnh hưởng toàn app, nên hỏi trước / làm ở M1-09.

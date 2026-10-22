@@ -9,6 +9,7 @@ use Database\Factories\Exam\ExamVersionFactory;
 use Domain\Exam\Exceptions\ExamVersionAlreadyPublished;
 use Domain\Exam\Exceptions\ExamVersionNotPublishable;
 use Domain\Exam\QueryBuilders\ExamVersionQueryBuilder;
+use Domain\Exam\States\Draft;
 use Domain\Exam\States\ExamVersionState;
 use Domain\Exam\States\Published;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -44,6 +45,16 @@ final class ExamVersion extends Model
     /** Every IELTS Reading and Listening test has 40 questions. */
     public const int REQUIRED_QUESTION_COUNT = 40;
 
+    protected static function booted(): void
+    {
+        // A published version is frozen (ADR-0003), whatever code path tries to save it.
+        self::updating(function (ExamVersion $version): void {
+            if ($version->getOriginal('state') instanceof Published) {
+                throw ExamVersionAlreadyPublished::forVersion($version->id);
+            }
+        });
+    }
+
     protected static function newFactory(): ExamVersionFactory
     {
         return ExamVersionFactory::new();
@@ -66,6 +77,18 @@ final class ExamVersion extends Model
     }
 
     /**
+     * Only a Draft may change; its sections, groups and questions included.
+     *
+     * @throws ExamVersionAlreadyPublished
+     */
+    public function ensureIsDraft(): void
+    {
+        if (! $this->state instanceof Draft) {
+            throw ExamVersionAlreadyPublished::forVersion($this->id);
+        }
+    }
+
+    /**
      * Freezes a complete draft (SPEC US-12 AC5): it must have exactly 40 questions and
      * every question needs an answer.
      *
@@ -74,9 +97,7 @@ final class ExamVersion extends Model
      */
     public function publish(): void
     {
-        if (! $this->state->canTransitionTo(Published::class)) {
-            throw ExamVersionAlreadyPublished::forVersion($this->id);
-        }
+        $this->ensureIsDraft();
 
         $questions = Question::query()->inVersion($this->id)->orderBy('number')->get(['number', 'answer_key']);
         $questionsWithoutAnswer = [];

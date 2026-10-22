@@ -55,7 +55,7 @@ final class CreateExamDraft implements CreatesExamDraft
                         'position' => $groupIndex + 1,
                         'question_type' => $groupData->questionType,
                         'instruction' => $groupData->instruction,
-                        'options' => self::optionsToArray($groupData->options),
+                        'options' => OptionData::listToArray($groupData->options),
                     ]);
 
                     foreach ($groupData->questions as $questionData) {
@@ -63,7 +63,7 @@ final class CreateExamDraft implements CreatesExamDraft
                             'learner_id' => $draft->learnerId,
                             'number' => $questionData->number,
                             'prompt' => $questionData->prompt,
-                            'options' => self::optionsToArray($questionData->options),
+                            'options' => OptionData::listToArray($questionData->options),
                             'answer_key' => $answerKeys[$questionData->number],
                         ]);
                     }
@@ -131,16 +131,5 @@ final class CreateExamDraft implements CreatesExamDraft
         } catch (InvalidArgumentException $exception) {
             throw InvalidExamDraft::invalidAnswer($question->number, $exception->getMessage());
         }
-    }
-
-    /**
-     * @param  list<OptionData>|null  $options
-     * @return list<array{label: string, text: string}>|null
-     */
-    private static function optionsToArray(?array $options): ?array
-    {
-        return $options === null
-            ? null
-            : array_map(fn (OptionData $option): array => ['label' => $option->label, 'text' => $option->text], $options);
     }
 }
