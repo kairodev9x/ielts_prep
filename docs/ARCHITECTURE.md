@@ -142,7 +142,7 @@ Practice và Assessment chỉ báo kết quả cho LearnerProfile qua event, kh�
 
 ### AI
 - Interface là nội bộ của domain dùng nó (`Domain\Import\Extraction\ExamExtractor`, `Domain\Assessment\Grading\EssayGrader`), không nằm trong `Contracts/`. Adapter ở `Support\Ai\`, binding trong provider của `App`.
-- Adapter gọi Claude API qua `Http` facade; model, timeout, max tokens trong `config/ai.php` đọc từ env.
+- Adapter gọi Claude API qua `Http` facade (`Support\Ai\ClaudeClient`); model, effort, timeout, max tokens trong `config/ai.php` đọc từ env. Extract: PDF đã cắt gửi dạng document base64 (giới hạn request 32 MB, 600 trang), đầu ra ép bằng structured output (`output_config.format` JSON schema) rồi vẫn validate lại qua `ExtractedExam`; kiểm `stop_reason` (`refusal`, `max_tokens`) trước khi đọc. Bật server-side fallback (`fallbacks: "default"`) khi bộ lọc an toàn từ chối. Lỗi 429 / 5xx / 529 / mất kết nối → queue thử lại; 4xx khác → import `Failed` (`extraction_error`).
 - Prompt là file trong `backend/resources/prompts/<domain>/<name>.md`, có version trong tên hoặc front-matter.
 - Output AI: yêu cầu JSON theo schema → parse → validate (Laravel validator hoặc DTO validation) → DTO. Lỗi parse/validate là lỗi extract, không để lọt dữ liệu bẩn.
 - PDF có thể gửi trực tiếp cho Claude dưới dạng document (Claude đọc được cả trang scan). Kiểm tra giới hạn trang và dung lượng hiện hành trong docs Anthropic ở task M2.

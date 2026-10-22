@@ -43,6 +43,11 @@ final class ExtractedExam extends Data
      */
     public static function fromAiResponse(array $response): self
     {
+        // The prompt asks for no sections when the pages are not an IELTS Reading test.
+        if (($response['sections'] ?? null) === []) {
+            throw InvalidAiResponse::because(['The selected pages do not look like an IELTS Reading test.']);
+        }
+
         $validator = Validator::make($response, [
             'sections' => ['required', 'array', 'list', 'min:1', 'max:'.self::MAX_SECTIONS],
             'sections.*.title' => ['present', 'nullable', 'string'],

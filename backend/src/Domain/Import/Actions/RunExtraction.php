@@ -9,6 +9,7 @@ use Domain\Exam\Contracts\Exceptions\InvalidExamDraft;
 use Domain\Import\Data\ExtractionInput;
 use Domain\Import\Enums\ImportFailure;
 use Domain\Import\Events\ExtractionSucceeded;
+use Domain\Import\Exceptions\AiRequestRejected;
 use Domain\Import\Exceptions\InvalidAiResponse;
 use Domain\Import\Exceptions\InvalidImport;
 use Domain\Import\Extraction\ExamExtractor;
@@ -52,6 +53,8 @@ final readonly class RunExtraction
             $this->recordFailure->execute($importJob->id, ImportFailure::InvalidAiResponse, $exception->getMessage());
         } catch (InvalidExamDraft $exception) {
             $this->recordFailure->execute($importJob->id, ImportFailure::InvalidDraft, $exception->getMessage());
+        } catch (AiRequestRejected $exception) {
+            $this->recordFailure->execute($importJob->id, ImportFailure::ExtractionError, $exception->getMessage());
         } finally {
             if (is_file($selectedPdf)) {
                 unlink($selectedPdf);
@@ -78,7 +81,7 @@ final readonly class RunExtraction
     }
 
     /**
-     * @throws InvalidImport|InvalidAiResponse|InvalidExamDraft
+     * @throws InvalidImport|InvalidAiResponse|InvalidExamDraft|AiRequestRejected
      */
     private function extractInto(ImportJob $importJob, string $selectedPdf): void
     {

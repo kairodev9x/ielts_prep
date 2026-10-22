@@ -14,6 +14,7 @@ use Domain\Import\Data\ExtractionResult;
 use Domain\Import\Enums\ImportFailure;
 use Domain\Import\Events\ExtractionFailed;
 use Domain\Import\Events\ExtractionSucceeded;
+use Domain\Import\Exceptions\AiRequestRejected;
 use Domain\Import\Exceptions\InvalidAiResponse;
 use Domain\Import\Extraction\ExamExtractor;
 use Domain\Import\Models\ImportJob;
@@ -129,6 +130,16 @@ final class RunExtractionTest extends TestCase
         $this->runExtraction($importJob);
 
         $this->assertFailedWith($importJob, ImportFailure::UnreadablePdf, 'not a readable PDF');
+    }
+
+    public function test_a_request_the_ai_service_rejects_fails_the_import(): void
+    {
+        $importJob = $this->uploadedImport();
+        $this->useExtractor(fn (): never => throw AiRequestRejected::because('HTTP 413 Request too large.'));
+
+        $this->runExtraction($importJob);
+
+        $this->assertFailedWith($importJob, ImportFailure::ExtractionError, 'HTTP 413 Request too large.');
     }
 
     public function test_a_temporary_error_is_thrown_for_the_queue_to_retry(): void

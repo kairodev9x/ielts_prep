@@ -19,6 +19,6 @@ enum ImportFailure: string
     /** The PDF could not be read or cut. */
     case UnreadablePdf = 'unreadable_pdf';
 
-    /** The AI could not be reached after every retry. */
+    /** The AI service refused the request, or could not be reached after every retry. */
     case ExtractionError = 'extraction_error';
 }

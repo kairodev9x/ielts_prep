@@ -8,6 +8,8 @@ use Domain\Import\Extraction\ExamExtractor;
 use Domain\Import\Pdf\PdfPages;
 use Illuminate\Support\Facades\Config;
 use Illuminate\Support\ServiceProvider;
+use Support\Ai\ClaudeClient;
+use Support\Ai\ClaudeExamExtractor;
 use Support\Ai\MockExamExtractor;
 use Support\Pdf\QpdfPdfPages;
 
@@ -20,9 +22,28 @@ final class ImportServiceProvider extends ServiceProvider
     {
         $this->app->bind(PdfPages::class, fn (): QpdfPdfPages => new QpdfPdfPages(Config::string('import.qpdf_binary')));
 
-        // The Claude adapter arrives in M2-05; until then every environment uses the mock.
-        $this->app->bind(ExamExtractor::class, fn (): MockExamExtractor => new MockExamExtractor(
-            resource_path('fixtures/ai/extract-reading.json'),
-        ));
+        // ADR-0008: tests, and any environment without an API key, use the mock.
+        $this->app->bind(ExamExtractor::class, function (): ExamExtractor {
+            $apiKey = Config::get('ai.api_key');
+
+            if ($this->app->environment('testing') || ! is_string($apiKey) || $apiKey === '') {
+                return new MockExamExtractor(resource_path('fixtures/ai/extract-reading.json'));
+            }
+
+            return new ClaudeExamExtractor(
+                client: new ClaudeClient(
+                    apiKey: $apiKey,
+                    baseUrl: Config::string('ai.base_url'),
+                    version: Config::string('ai.version'),
+                    timeoutSeconds: Config::integer('ai.timeout_seconds'),
+                ),
+                model: Config::string('ai.extract.model'),
+                effort: Config::string('ai.extract.effort'),
+                maxTokens: Config::integer('ai.extract.max_tokens'),
+                prompt: Config::string('ai.extract.prompt'),
+                fallbacks: Config::boolean('ai.fallbacks'),
+                maxRequestBytes: Config::integer('ai.max_request_bytes'),
+            );
+        });
     }
 }

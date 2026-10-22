@@ -5,13 +5,15 @@ Cập nhật cuối mỗi phiên. Mới nhất ở trên.
 ## Trạng thái hiện tại
 
 - **Milestone:** M2 — Import Reading
-- **Task tiếp theo:** M2-05 `ClaudeClient` + `ClaudeExamExtractor`
+- **Task tiếp theo:** M2-05 — chạy tay một PDF thật (cần người dùng: API key + PDF), rồi M2-06 eval
 - **Đang vướng:** —
 
 ## Nhật ký
 
 ### 2026-10-22 (phiên 8 — M2)
 - Xong M2-01: bảng `import_jobs` (tên đề, module, `state`, khoảng trang đề / đáp án, `exam_version_id` chỉ index — ADR-0014, `failure_reason`, `ai_model`, `input_tokens`, `output_tokens`) và `source_documents` (1-1 với import, disk / path / tên gốc / size / số trang / sha256). State `ImportJobState`: `Uploaded → Extracting → Succeeded | Failed`, `Failed → Extracting`. VO `Import\ValueObjects\PageRange` (+ `PageRangeCast` lưu hai cột `<prefix>_from/_to`), `ImportJob::selectedPageCount()`. Factory có `withSourceDocument()`, `extracting()`, `succeeded()`, `failed()`. 30 test mới. Migrate dev DB OK. Thêm `PageRange` vào GLOSSARY.
+- M2-05 (code xong, chờ chạy tay PDF thật): `config/ai.php` (+ `.env.example`), `Support\Ai\ClaudeClient` (Http facade, header `x-api-key` / `anthropic-version` / `anthropic-beta`; 408/409/429/5xx/529/mất kết nối → `AiUnavailable` cho queue retry, 4xx khác → `Import\Exceptions\AiRequestRejected`), `Support\Ai\ClaudeExamExtractor` (document base64, prompt `resources/prompts/import/extract-reading.v1.md`, structured output JSON schema sinh từ `QuestionType`, kiểm `stop_reason`, ghép các block text, usage gồm cả cache tokens, model thật từ response, log không chứa nội dung). Binding: `testing` hoặc không có key → Mock. `RunExtraction` bắt `AiRequestRejected` → `extraction_error`. `ExtractedExam`: `sections: []` → "không phải đề IELTS Reading". 28 test mới (Http::fake, không gọi API thật).
+- Quyết định (theo skill claude-api, cần người dùng xem): model mặc định `claude-opus-5-5`, effort `medium`, `max_tokens` 32000, không streaming (Http facade, timeout 540 s < job 600 s); bật `fallbacks: "default"` (beta `server-side-fallback-2026-07-01`) — tắt bằng `AI_FALLBACKS=false`.
 - Xong M2-04: `RunExtraction` (khoá dòng, `Uploaded → Extracting`; cắt trang đã chọn bằng `PdfPages` ra file tạm, gọi `ExamExtractor`, `toDraft()` → `CreatesExamDraft`, `Succeeded` + token + `ExtractionSucceeded`). Lỗi nghiệp vụ → `RecordExtractionFailure` (`Failed`, `failure_code`, `ExtractionFailed`); lỗi khác ném lại cho queue. Idempotent: đã xong / đã lỗi → bỏ qua; `Extracting` → chạy tiếp. `RetryImport` (chỉ `Failed`, về `Extracting`, dispatch lại). `ExtractExamJob`: queue `ai`, tries 3, backoff 60 / 300, timeout 600, `failed()` → `extraction_error`. Model `ImportJob`: `startExtraction()`, `markAsSucceeded()`, `markAsFailed()`. Migration thêm `failure_code` (enum `ImportFailure`). Test end-to-end `ImportToDraftTest`: StartImport → job (sync) → qpdf thật → mock → Draft 40 câu. 19 test mới; thử bỏ bắt `InvalidExamDraft` / bỏ kiểm state khi nhận job → đúng test đỏ.
 - Quyết định: `failure_code` (mã cho SPA dịch thành lời dễ hiểu — SPEC US-11 AC3) tách khỏi `failure_reason` (chi tiết kỹ thuật). Event `ExtractionFailed` mang mã dạng chuỗi (event công khai chỉ dùng scalar / Shared — Deptrac bắt).
 - Quyết định: `retry_after` của queue database mặc định 660 s (> timeout 600 s của job), tránh hai worker cùng chạy một lượt extract.
@@ -109,6 +111,7 @@ Cập nhật cuối mỗi phiên. Mới nhất ở trên.
 - Đáp án Cambridge hay có phần tuỳ chọn trong ngoặc ("(the) ozone layer") và dấu "/" giữa các biến thể. `AnswerKey` không hiểu cú pháp này — import (M2) cần tách thành nhiều đáp án chấp nhận.
 - Thư viện đề (SPEC US-20 AC1) còn thiếu số lần đã làm và band gần nhất — dữ liệu của Practice (M3), ghép ở App khi có.
 - DB **dev** còn một user rác `kmurphy@example.com` (id 3) do Claude thử bằng tinker ở M1-08; lệnh xoá bị chặn — người dùng xoá tay nếu muốn: `php artisan tinker --execute 'App\Models\User::query()->whereKey(3)->delete();'`.
+- Extract không streaming: nếu đề dài làm request vượt ~10 phút, cần chuyển sang streaming SSE (xem lại sau lần chạy thật).
 - Lỗi `InvalidAiResponse` không ghi token đã tốn (AI đã trả lời nhưng sai) — cân nhắc ở M2-05 khi có usage thật.
 - `RunExtraction` đọc PDF bằng `Storage::path()` — chỉ chạy với disk local; đổi sang S3 phải tải file về trước.
 - MySQL không giữ thứ tự key trong cột JSON (`options` đọc ra `{text, label}`). API Resource (M1-08) phải map key tường minh, không trả thẳng mảng.

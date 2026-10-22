@@ -57,7 +57,7 @@ final class ExtractedExamTest extends TestCase
      */
     public static function invalidResponses(): iterable
     {
-        yield 'no sections' => [fn (array $r): array => ['sections' => []], 'sections'];
+        yield 'no sections' => [fn (array $r): array => ['sections' => []], 'do not look like an IELTS Reading test'];
         yield 'not an object of sections' => [fn (array $r): array => ['exam' => $r['sections']], 'sections'];
         yield 'too many sections' => [fn (array $r): array => ['sections' => [...$r['sections'], ...$r['sections']]], 'sections'];
         yield 'missing passage key' => [function (array $r): array {
