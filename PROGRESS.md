@@ -5,13 +5,15 @@ Cập nhật cuối mỗi phiên. Mới nhất ở trên.
 ## Trạng thái hiện tại
 
 - **Milestone:** M3 — Practice Reading
-- **Task tiếp theo:** M3-08 API Practice
+- **Task tiếp theo:** M3-09 Frontend màn làm bài
 - **Hoãn (người dùng quyết 2026-10-22):** chạy tay PDF thật của M2-05 và M2-06 eval — chưa có API key (gói Claude không dùng được cho API); làm sau khi có key. Mock là extractor mặc định.
 - **Đang vướng:** —
 
 ## Nhật ký
 
 ### 2026-10-22 (phiên 9 — M3)
+- Xong M3-08: `POST /api/attempts` (201 mới / 200 đang làm dở), `GET /api/attempts/{id}` (đề trong phạm vi + câu trả lời đã lưu, **không có đáp án** — có test chặn rò rỉ; Test quá hạn → nộp luôn rồi trả `status: scored`), `PUT /api/attempts/{id}/answers/{questionId}` (autosave), `POST /api/attempts/{id}/submit` (tóm tắt: status, điểm, band), `GET /api/attempts/{id}/result` (chưa chấm → 409 `attempt_not_scored`; từng câu: câu trả lời, đúng/sai, đáp án chấp nhận, dạng câu, section; tổng hợp theo dạng câu). Domain: `OpenAttempt` / `OpenAttemptResult` trả `AttemptSheet` (attempt + snapshot). Lỗi: `InvalidAttempt`, `QuestionNotInAttempt` → 422; `AttemptNotInProgress`, `AttemptDeadlinePassed`, `AttemptNotScored` → 409. Policy `LearnerOwnsRecord` + `PracticeServiceProvider`. Type TS thêm `AttemptMode` (thư mục `Practice/Enums`). 11 HTTP test.
+- Quyết định: nộp bài trả về bản tóm tắt; màn kết quả tải chi tiết qua `/result` (mỗi controller gọi đúng một Action). Giới hạn từ hiển thị lấy từ hướng dẫn nhóm, không từ đáp án.
 - Xong M3-07: `AttemptQueryBuilder::overdue(now)` (Test đang làm, `deadline` + ân hạn đã qua). `SubmitOverdueAttempt` (khoá, kiểm lại quá hạn, nộp + chấm qua `SubmitAttempt`), `SubmitOverdueAttempts` (quét; một attempt lỗi thì `report()` và làm tiếp). Lệnh `practice:submit-overdue` chạy mỗi phút (`routes/console.php`, `withoutOverlapping`). Request trễ: `SaveAnswer` nộp attempt quá hạn rồi mới từ chối câu trả lời. 4 test; thử bỏ ân hạn khỏi truy vấn → đúng test đỏ.
 - Sự cố: command trong `src/App/Console/Commands` không được nhận (discovery tính đường dẫn trước `useAppPath`) → đăng ký thư mục trong `bootstrap/app.php`. Ghi vào backend/CLAUDE.md, cùng bẫy Pint đổi tên helper `test…`.
 - Xong M3-06: `SubmitAttempt` (khoá dòng, `InProgress → Submitted`, phát `AttemptSubmitted`, chấm ngay trong cùng transaction); đã nộp rồi → trả về nguyên trạng, không lỗi (bấm hai lần / scheduler M3-07 tranh với người học). `ScoreAttempt::execute(attemptId)`: chấm mọi câu trong phạm vi (`questionsIn`) bằng `ScoringPolicyResolver`, ghi `is_correct` cho mọi câu — câu bỏ trống cũng có dòng (`answer` null, sai) để kết quả / thống kê thấy đủ câu; `raw_score`, `question_count`, band (chỉ Test, theo module); `Submitted → Scored`; phát `AttemptScored` mang `results: list<QuestionResult>` (`questionId`, `questionType`, `isCorrect`, `answeredAt` = lần autosave cuối). `QuestionResult` ở `Practice/Events/Data/` (API công khai, chỉ dùng Shared). `BandCast` (Shared) → `Attempt::$band` là VO `Band`. 9 test; thử cho Practice có band → đúng test đỏ.

@@ -1,3 +1,51 @@
+export type AttemptGroupResource = {
+readonly id: number,
+readonly questionType: QuestionType,
+readonly instruction: string,
+readonly options: OptionResource[] | null,
+readonly wordLimit: WordLimitResource | null,
+readonly questions: AttemptQuestionResource[],
+};
+export type AttemptMode = 'practice' | 'test';
+export type AttemptQuestionResource = {
+readonly id: number,
+readonly number: number,
+readonly prompt: string | null,
+readonly options: OptionResource[] | null,
+};
+export type AttemptResource = {
+readonly id: number,
+readonly examVersionId: number,
+readonly examTitle: string,
+readonly module: Module,
+readonly mode: AttemptMode,
+readonly status: AttemptStatus,
+readonly startedAt: string,
+readonly deadline: string | null,
+readonly sections: AttemptSectionResource[],
+readonly answers: SavedAnswerResource[],
+};
+export type AttemptResultResource = {
+readonly id: number,
+readonly examVersionId: number,
+readonly examTitle: string,
+readonly module: Module,
+readonly mode: AttemptMode,
+readonly rawScore: number,
+readonly questionCount: number,
+readonly band: number | null,
+readonly submittedAt: string,
+readonly questions: QuestionResultResource[],
+readonly byQuestionType: QuestionTypeResultResource[],
+};
+export type AttemptSectionResource = {
+readonly id: number,
+readonly position: number,
+readonly title: string | null,
+readonly passage: string | null,
+readonly groups: AttemptGroupResource[],
+};
+export type AttemptStatus = 'in_progress' | 'submitted' | 'scored';
 export type CursorPaginatedDataCollection<TKey, TValue> = CursorPaginator<TKey, TValue>;
 export type CursorPaginator<TKey, TValue> = {
 data: TKey extends string ? Record<TKey, TValue> : TValue[],
@@ -105,7 +153,27 @@ readonly prompt: string | null,
 readonly options: OptionResource[] | null,
 readonly acceptedAnswers: string[],
 };
+export type QuestionResultResource = {
+readonly questionId: number,
+readonly number: number,
+readonly sectionId: number,
+readonly questionType: QuestionType,
+readonly prompt: string | null,
+readonly answer: string | null,
+readonly isCorrect: boolean,
+readonly acceptedAnswers: string[],
+};
 export type QuestionType = 'true_false_not_given' | 'yes_no_not_given' | 'multiple_choice' | 'multiple_choice_multi' | 'matching_headings' | 'matching_information' | 'matching_features' | 'matching_sentence_endings' | 'sentence_completion' | 'summary_completion' | 'summary_completion_from_list' | 'diagram_label_completion' | 'short_answer';
+export type QuestionTypeResultResource = {
+readonly questionType: QuestionType,
+readonly correct: number,
+readonly total: number,
+};
+export type SavedAnswerResource = {
+readonly questionId: number,
+readonly answer: string | null,
+readonly savedAt: string,
+};
 export type SectionResource = {
 readonly id: number,
 readonly position: number,
@@ -114,6 +182,13 @@ readonly passage: string | null,
 readonly groups: QuestionGroupResource[],
 };
 export type Skill = 'reading' | 'listening' | 'writing' | 'speaking';
+export type SubmittedAttemptResource = {
+readonly id: number,
+readonly status: AttemptStatus,
+readonly rawScore: number | null,
+readonly questionCount: number | null,
+readonly band: number | null,
+};
 export type WordLimitResource = {
 readonly maxWords: number,
 readonly allowsNumber: boolean,

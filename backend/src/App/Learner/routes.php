@@ -11,9 +11,14 @@ use App\Learner\Controllers\RetryImportController;
 use App\Learner\Controllers\RevisePassageController;
 use App\Learner\Controllers\ReviseQuestionController;
 use App\Learner\Controllers\ReviseQuestionGroupController;
+use App\Learner\Controllers\SaveAnswerController;
+use App\Learner\Controllers\ShowAttemptController;
+use App\Learner\Controllers\ShowAttemptResultController;
 use App\Learner\Controllers\ShowExamVersionController;
 use App\Learner\Controllers\ShowImportController;
+use App\Learner\Controllers\StartAttemptController;
 use App\Learner\Controllers\StartImportController;
+use App\Learner\Controllers\SubmitAttemptController;
 use Illuminate\Support\Facades\Route;
 
 // Loaded from routes/api.php: every route here is prefixed with /api.
@@ -27,6 +32,13 @@ Route::middleware('auth:sanctum')->group(function (): void {
     Route::get('/imports', ListImportsController::class);
     Route::get('/imports/{importJob}', ShowImportController::class)->can('view', 'importJob');
     Route::post('/imports/{importJob}/retry', RetryImportController::class)->can('update', 'importJob');
+
+    // Taking a Reading test (SPEC US-30–US-32).
+    Route::post('/attempts', StartAttemptController::class);
+    Route::get('/attempts/{attempt}', ShowAttemptController::class)->can('view', 'attempt');
+    Route::put('/attempts/{attempt}/answers/{questionId}', SaveAnswerController::class)->whereNumber('questionId')->can('update', 'attempt');
+    Route::post('/attempts/{attempt}/submit', SubmitAttemptController::class)->can('update', 'attempt');
+    Route::get('/attempts/{attempt}/result', ShowAttemptResultController::class)->can('view', 'attempt');
 
     // Exam library and draft review (SPEC US-12, US-20). Another learner's record answers 403.
     Route::get('/exams', ListExamsController::class);
