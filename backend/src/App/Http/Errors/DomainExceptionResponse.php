@@ -8,6 +8,7 @@ use Domain\Exam\Contracts\Exceptions\InvalidExamDraft;
 use Domain\Exam\Contracts\Exceptions\PublishedExamNotFound;
 use Domain\Exam\Exceptions\ExamVersionNotPublishable;
 use Domain\Exam\Exceptions\InvalidAnswerKey;
+use Domain\Import\Exceptions\InvalidImport;
 use Domain\Shared\Exceptions\DomainException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Str;
@@ -27,6 +28,7 @@ final class DomainExceptionResponse
         ExamVersionNotPublishable::class => 422,
         InvalidAnswerKey::class => 422,
         InvalidExamDraft::class => 422,
+        InvalidImport::class => 422,
         PublishedExamNotFound::class => 404,
     ];
 

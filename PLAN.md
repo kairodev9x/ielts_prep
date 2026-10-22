@@ -59,7 +59,7 @@ Mục tiêu: một domain mẫu hoàn chỉnh. **Người dùng review từng d�
 - [ ] **M2-05 `ClaudeClient` + `ClaudeExamExtractor`.** `config/ai.php`, gửi PDF dạng document, prompt `prompts/import/extract-reading.v1.md`, parse + validate JSON, ghi token. Kiểm tra giới hạn PDF hiện hành trong docs Anthropic.
   Xong khi: test với `Http::fake()`; chạy tay một PDF thật thành công.
 - [ ] **M2-06 Eval extract.** Lệnh `eval:extraction`, fixture trong `tests/Fixtures/private/` (gồm file JSON đáp án chuẩn tự soạn), báo tỉ lệ đúng theo trường.
-- [ ] **M2-07 API Import.** Upload, danh sách, chi tiết trạng thái, retry.
+- [x] **M2-07 API Import.** Upload, danh sách, chi tiết trạng thái, retry.
 - [ ] **M2-08 Frontend upload + trạng thái (S-10, S-11).** Chọn file, xem thumbnail trang bằng pdf.js và chọn khoảng trang, danh sách import, polling trạng thái, token đã dùng, lỗi + nút retry.
 - [ ] **M2-09 Frontend review bản nháp (S-12).** Hiện passage bên trái, nhóm câu + đáp án bên phải; sửa câu, dạng câu, đáp án; đánh dấu chỗ AI không chắc chắn (nếu extractor trả về); nút publish.
 

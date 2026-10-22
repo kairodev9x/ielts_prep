@@ -36,6 +36,22 @@ readonly skill: Skill,
 readonly sections: SectionResource[],
 };
 export type ExamVersionStatus = 'draft' | 'published';
+export type ImportFailure = 'invalid_ai_response' | 'invalid_draft' | 'unreadable_pdf' | 'extraction_error';
+export type ImportResource = {
+readonly id: number,
+readonly title: string,
+readonly module: Module,
+readonly status: ImportStatus,
+readonly fileName: string | null,
+readonly questionPages: PageRangeResource,
+readonly answerPages: PageRangeResource | null,
+readonly failureCode: ImportFailure | null,
+readonly examVersionId: number | null,
+readonly inputTokens: number | null,
+readonly outputTokens: number | null,
+readonly createdAt: string,
+};
+export type ImportStatus = 'uploaded' | 'extracting' | 'succeeded' | 'failed';
 export type LearnerResource = {
 readonly id: number,
 readonly name: string,
@@ -67,6 +83,10 @@ export type Module = 'academic' | 'general_training';
 export type OptionResource = {
 readonly label: string,
 readonly text: string,
+};
+export type PageRangeResource = {
+readonly from: number,
+readonly to: number,
 };
 export type PaginatedDataCollection<TKey, TValue> = LengthAwarePaginator<TKey, TValue>;
 export type QuestionGroupResource = {

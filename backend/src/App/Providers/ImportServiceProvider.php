@@ -4,9 +4,12 @@ declare(strict_types=1);
 
 namespace App\Providers;
 
+use App\Learner\Policies\LearnerOwnsRecord;
 use Domain\Import\Extraction\ExamExtractor;
+use Domain\Import\Models\ImportJob;
 use Domain\Import\Pdf\PdfPages;
 use Illuminate\Support\Facades\Config;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\ServiceProvider;
 use Support\Ai\ClaudeClient;
 use Support\Ai\ClaudeExamExtractor;
@@ -14,7 +17,8 @@ use Support\Ai\MockExamExtractor;
 use Support\Pdf\QpdfPdfPages;
 
 /**
- * Wires the Import domain's interfaces to their adapters in Support.
+ * Wires the Import domain's interfaces to their adapters in Support, and its imports
+ * to the ownership policy.
  */
 final class ImportServiceProvider extends ServiceProvider
 {
@@ -45,5 +49,10 @@ final class ImportServiceProvider extends ServiceProvider
                 maxRequestBytes: Config::integer('ai.max_request_bytes'),
             );
         });
+    }
+
+    public function boot(): void
+    {
+        Gate::policy(ImportJob::class, LearnerOwnsRecord::class);
     }
 }

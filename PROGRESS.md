@@ -5,11 +5,16 @@ Cập nhật cuối mỗi phiên. Mới nhất ở trên.
 ## Trạng thái hiện tại
 
 - **Milestone:** M2 — Import Reading
-- **Task tiếp theo:** M2-07 API Import
+- **Task tiếp theo:** M2-08 Frontend upload + trạng thái (S-10, S-11)
 - **Hoãn (người dùng quyết 2026-10-22):** chạy tay PDF thật của M2-05 và M2-06 eval — chưa có API key (gói Claude không dùng được cho API); làm sau khi có key. Mock là extractor mặc định.
 - **Đang vướng:** —
 
 ## Nhật ký
+
+### 2026-10-22 (phiên 9 — M2)
+- Xong M2-07: `POST /api/imports` (multipart `file`, `title`, `module`, `questionPages[from|to]`, `answerPages[from|to]` tuỳ chọn → 201), `GET /api/imports` (mới nhất trước, chỉ của mình), `GET /api/imports/{id}` (cho polling), `POST /api/imports/{id}/retry` (200; chưa lỗi → 409 `import_not_retryable`). `StartImportRequest` kiểm trước PDF (`mimetypes:application/pdf`), ≤ 50 MB (đọc `config/import.php`), khoảng trang hợp lệ; luật ADR-0012 còn lại do `StartImport` kiểm, `InvalidImport` → 422 (`details.pageCount`, `selectedPages`…). Policy `LearnerOwnsRecord` thêm `ImportJob` (đăng ký ở `ImportServiceProvider`). `ImportJobQueryBuilder::listOf()`. 27 HTTP test (upload thật qua qpdf + fixture 5 trang); thử bỏ `->can()` / mapping 422 / đảo thứ tự → đúng test đỏ.
+- Quyết định: `ImportResource` gồm id, title, module, `status` (enum `ImportStatus`: `uploaded | extracting | succeeded | failed`, map theo tên state đã lưu — state mới thiếu case thì lỗi ngay, có test phủ mọi state), `fileName`, `questionPages` / `answerPages` (`PageRangeResource`), `failureCode` (enum `ImportFailure`, SPA dịch sang lời dễ hiểu), `examVersionId` (nút Review bản nháp), `inputTokens` / `outputTokens`, `createdAt`. **Không** trả `failure_reason` (chi tiết kỹ thuật, có thể lộ nội bộ). Sinh type TS thêm thư mục `src/Domain/Import/Enums`.
+- Danh sách import chưa phân trang (app cá nhân, số import ít); cần thì thêm sau.
 
 ### 2026-10-22 (phiên 8 — M2)
 - Xong M2-01: bảng `import_jobs` (tên đề, module, `state`, khoảng trang đề / đáp án, `exam_version_id` chỉ index — ADR-0014, `failure_reason`, `ai_model`, `input_tokens`, `output_tokens`) và `source_documents` (1-1 với import, disk / path / tên gốc / size / số trang / sha256). State `ImportJobState`: `Uploaded → Extracting → Succeeded | Failed`, `Failed → Extracting`. VO `Import\ValueObjects\PageRange` (+ `PageRangeCast` lưu hai cột `<prefix>_from/_to`), `ImportJob::selectedPageCount()`. Factory có `withSourceDocument()`, `extracting()`, `succeeded()`, `failed()`. 30 test mới. Migrate dev DB OK. Thêm `PageRange` vào GLOSSARY.

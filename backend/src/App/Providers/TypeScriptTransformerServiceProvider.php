@@ -12,7 +12,7 @@ use Spatie\TypeScriptTransformer\Writers\FlatModuleWriter;
 
 /**
  * `php artisan typescript:transform` writes the API types for the SPA (ADR-0016):
- * every response in src/App/Learner/Resources and the Shared enums they use.
+ * every response in src/App/Learner/Resources and the domain enums they use.
  * Dev only; registered by AppServiceProvider when the package is installed.
  */
 final class TypeScriptTransformerServiceProvider extends TypeScriptTransformerApplicationServiceProvider
@@ -22,7 +22,7 @@ final class TypeScriptTransformerServiceProvider extends TypeScriptTransformerAp
         $config
             ->extension(new LaravelDataTypeScriptTransformerExtension)
             ->transformer(EnumTransformer::class)
-            ->transformDirectories(app_path('Learner/Resources'), base_path('src/Domain/Shared/Enums'))
+            ->transformDirectories(app_path('Learner/Resources'), base_path('src/Domain/Shared/Enums'), base_path('src/Domain/Import/Enums'))
             ->outputDirectory(base_path('../frontend/src/types/api'))
             ->writer(new FlatModuleWriter('generated.ts'))
             ->withoutManifest();
