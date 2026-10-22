@@ -1,0 +1,34 @@
+{
+  "criteria": [
+    {
+      "criterion": "task_response",
+      "band": 6.5,
+      "feedback": "The essay answers the question and keeps a clear position, but the main ideas need fuller support with specific examples.",
+      "issues": [
+        {
+          "excerpt": "{{excerpt}}",
+          "suggestion": "Open with a sentence that states your position directly.",
+          "explanation": "Mock grading: shows how a quoted problem looks. Real feedback needs an API key."
+        }
+      ]
+    },
+    {
+      "criterion": "coherence_cohesion",
+      "band": 6.0,
+      "feedback": "Paragraphs are organised logically, though linking words are sometimes repetitive.",
+      "issues": []
+    },
+    {
+      "criterion": "lexical_resource",
+      "band": 6.5,
+      "feedback": "A reasonable range of vocabulary with occasional imprecise word choice.",
+      "issues": []
+    },
+    {
+      "criterion": "grammatical_range",
+      "band": 6.0,
+      "feedback": "A mix of simple and complex sentences; some errors in articles and agreement.",
+      "issues": []
+    }
+  ]
+}

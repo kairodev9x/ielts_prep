@@ -86,7 +86,7 @@ Mục tiêu: một domain mẫu hoàn chỉnh. **Người dùng review từng d�
 ## M5 — Writing Task 2
 
 - [x] **M5-01 Model `WritingSubmission`**, state `Submitted → Grading → Graded | Failed`, value object `CriterionScore`.
-- [ ] **M5-02 Interface `EssayGrader` + DTO `GradingResult` + `MockEssayGrader`.**
+- [x] **M5-02 Interface `EssayGrader` + DTO `GradingResult` + `MockEssayGrader`.**
 - [ ] **M5-03 `SubmitEssay` + `GradeEssayJob`**, retry khi `Failed`.
 - [ ] **M5-04 `ClaudeEssayGrader`** + prompt `prompts/assessment/grade-task2.v1.md` (band + nhận xét + lỗi cụ thể theo 4 tiêu chí).
 - [ ] **M5-05 Listener `UpdateMasteryOnEssayGraded`** → `CriterionMastery`.

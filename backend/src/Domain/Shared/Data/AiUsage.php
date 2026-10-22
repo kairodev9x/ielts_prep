@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Domain\Import\Data;
+namespace Domain\Shared\Data;
 
 use Spatie\LaravelData\Data;
 

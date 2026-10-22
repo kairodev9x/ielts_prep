@@ -5,13 +5,15 @@ Cập nhật cuối mỗi phiên. Mới nhất ở trên.
 ## Trạng thái hiện tại
 
 - **Milestone:** M5 — Writing Task 2
-- **Task tiếp theo:** M5-02 Interface `EssayGrader` + `GradingResult` + `MockEssayGrader`
+- **Task tiếp theo:** M5-03 `SubmitEssay` + `GradeEssayJob`
 - **Hoãn (người dùng quyết 2026-10-22):** chạy tay PDF thật của M2-05 và M2-06 eval — chưa có API key (gói Claude không dùng được cho API); làm sau khi có key. Mock là extractor mặc định.
 - **Đang vướng:** —
 
 ## Nhật ký
 
 ### 2026-10-22 (phiên 9 — M5)
+- Xong M5-02: `Assessment\Grading\EssayGrader::grade(EssayToGrade): GradingResult` (điểm 4 tiêu chí + `AiUsage`). `GradedEssay::fromAiResponse(json, essay)` validate (đủ 4 tiêu chí, không trùng, band 0–9 bước 0.5, có nhận xét) → `CriterionScores`; lỗi → `InvalidGradingResponse`. Lỗi trích dẫn mà câu trích **không có trong bài** (so không phân biệt hoa thường / khoảng trắng) bị bỏ — người học chỉ thấy chữ mình đã viết. `Support\Ai\MockEssayGrader` đọc `resources/fixtures/ai/grade-task2.json` qua cùng bước validate (`{{excerpt}}` = 6 từ đầu bài). Binding ở `AssessmentServiceProvider` (luôn Mock tới M5-04). 14 test.
+- Refactor: `AiUsage` chuyển từ `Import\Data` sang `Shared\Data` (Import và Assessment cùng dùng).
 - Xong M5-01: bảng `writing_submissions` (đề bài nhập tay, bài viết, số từ, state, `overall_band`, `criterion_scores` JSON, thời điểm chấm, `failure_code` / `failure_reason`, model + token). State `Submitted → Grading → Graded | Failed`, `Failed → Grading` (chấm lại). Enum `WritingCriterion` ở **Shared** (Assessment chấm theo, LearnerProfile đo mastery theo — M5-05), enum `GradingFailure`. VO `CriterionScore` (tiêu chí, `Band`, nhận xét, `WritingIssue` trích câu gốc → gợi ý + giải thích), `CriterionScores` (đúng một điểm cho mỗi tiêu chí, `overallBand()`), cast `CriterionScoresCast`. Model: `startGrading()`, `markAsGraded()`, `markAsFailed()`. 19 test.
 - Quyết định: band tổng của bài = trung bình 4 tiêu chí làm tròn tới 0.5 gần nhất, .25 và .75 làm tròn lên (cách IELTS làm tròn điểm trung bình) — tính trong code, không lấy band tổng AI tự đưa.
 

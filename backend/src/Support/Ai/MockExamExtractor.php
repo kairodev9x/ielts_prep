@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace Support\Ai;
 
-use Domain\Import\Data\AiUsage;
 use Domain\Import\Data\ExtractedExam;
 use Domain\Import\Data\ExtractionInput;
 use Domain\Import\Data\ExtractionResult;
 use Domain\Import\Exceptions\InvalidAiResponse;
 use Domain\Import\Extraction\ExamExtractor;
+use Domain\Shared\Data\AiUsage;
 use JsonException;
 use RuntimeException;
 

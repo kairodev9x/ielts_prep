@@ -6,7 +6,6 @@ namespace Domain\Import\Models;
 
 use Carbon\CarbonImmutable;
 use Database\Factories\Import\ImportJobFactory;
-use Domain\Import\Data\AiUsage;
 use Domain\Import\Enums\ImportFailure;
 use Domain\Import\QueryBuilders\ImportJobQueryBuilder;
 use Domain\Import\States\Extracting;
@@ -15,6 +14,7 @@ use Domain\Import\States\ImportJobState;
 use Domain\Import\States\Succeeded;
 use Domain\Import\ValueObjects\Casts\PageRangeCast;
 use Domain\Import\ValueObjects\PageRange;
+use Domain\Shared\Data\AiUsage;
 use Domain\Shared\Enums\Module;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\UseEloquentBuilder;
