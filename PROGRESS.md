@@ -5,13 +5,15 @@ Cập nhật cuối mỗi phiên. Mới nhất ở trên.
 ## Trạng thái hiện tại
 
 - **Milestone:** M3 — Practice Reading
-- **Task tiếp theo:** M3-03 `SaveAnswer`
+- **Task tiếp theo:** M3-04 `ScoringPolicy` theo `QuestionType`
 - **Hoãn (người dùng quyết 2026-10-22):** chạy tay PDF thật của M2-05 và M2-06 eval — chưa có API key (gói Claude không dùng được cho API); làm sau khi có key. Mock là extractor mặc định.
 - **Đang vướng:** —
 
 ## Nhật ký
 
 ### 2026-10-22 (phiên 9 — M3)
+- Xong M3-03: `SaveAnswer` (khoá dòng attempt; `Attempt::ensureAcceptsAnswers()` — đã nộp → `AttemptNotInProgress`, Test quá `deadline` + `DEADLINE_GRACE_SECONDS` (10 s, ADR-0007) → `AttemptDeadlinePassed`; câu ngoài phạm vi → `QuestionNotInAttempt`). `updateOrCreate` theo `(attempt_id, question_id)`: lưu lại không tạo dòng mới, chỉ đổi `updated_at`; câu trả lời được trim, rỗng → null (xoá). `Attempt::questionsIn(ExamVersionSnapshot)`: câu của section (Practice) hoặc cả đề (Test) — dùng lại khi chấm. 10 test; thử bỏ thời gian ân hạn / bỏ lọc theo section → đúng test đỏ.
+- Quyết định: không phát event cho mỗi lần autosave (quá dày, chưa ai cần). Tự nộp khi quá hạn để M3-07; ở đây chỉ từ chối.
 - Xong M3-02: `StartAttempt` đọc version qua `PublishedExamReader` (bản nháp / của người khác → `PublishedExamNotFound`). Practice cần `sectionId` thuộc version; Test không nhận section, `deadline = now + 60 phút` (`READING_TEST_MINUTES`). Sai → `InvalidAttempt`. Phát `AttemptStarted` (mode dạng chuỗi) sau commit. 10 test; thử bỏ tìm attempt dở / bỏ kiểm section → đúng test đỏ.
 - Quyết định: bắt đầu lại khi đang có attempt `InProgress` cùng version + mode + section → trả về attempt đó (nút "Tiếp tục", SPEC US-20 AC3; Test giữ nguyên deadline). Hai request song song được tuần tự hoá bằng `Cache::lock` theo learner + version (driver database / array đều hỗ trợ lock).
 - Sửa: migration của M3-01 đặt nhầm ngày 2026-10-23 → đổi thành `2026_10_22_000004/5` (chưa push; dev DB đã rollback + migrate lại).

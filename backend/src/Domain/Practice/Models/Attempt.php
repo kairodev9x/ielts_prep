@@ -6,9 +6,14 @@ namespace Domain\Practice\Models;
 
 use Carbon\CarbonImmutable;
 use Database\Factories\Practice\AttemptFactory;
+use Domain\Exam\Contracts\Data\ExamVersionSnapshot;
+use Domain\Exam\Contracts\Data\QuestionSnapshot;
 use Domain\Practice\Enums\AttemptMode;
+use Domain\Practice\Exceptions\AttemptDeadlinePassed;
+use Domain\Practice\Exceptions\AttemptNotInProgress;
 use Domain\Practice\QueryBuilders\AttemptQueryBuilder;
 use Domain\Practice\States\AttemptState;
+use Domain\Practice\States\InProgress;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\UseEloquentBuilder;
 use Illuminate\Database\Eloquent\Collection;
@@ -44,6 +49,9 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 #[UseEloquentBuilder(AttemptQueryBuilder::class)]
 final class Attempt extends Model
 {
+    /** Answers this late after the deadline still count: network delay (ADR-0007). */
+    public const int DEADLINE_GRACE_SECONDS = 10;
+
     /** @use HasFactory<AttemptFactory> */
     use HasFactory;
 
@@ -58,6 +66,51 @@ final class Attempt extends Model
     public function answers(): HasMany
     {
         return $this->hasMany(AttemptAnswer::class);
+    }
+
+    /**
+     * The deadline plus the grace period has passed. Always false in Practice mode.
+     */
+    public function isPastDeadline(CarbonImmutable $now): bool
+    {
+        return $this->deadline !== null && $now->greaterThan($this->deadline->addSeconds(self::DEADLINE_GRACE_SECONDS));
+    }
+
+    /**
+     * @throws AttemptNotInProgress
+     * @throws AttemptDeadlinePassed
+     */
+    public function ensureAcceptsAnswers(CarbonImmutable $now): void
+    {
+        if (! $this->state instanceof InProgress) {
+            throw AttemptNotInProgress::forAttempt($this->id);
+        }
+
+        if ($this->isPastDeadline($now)) {
+            throw AttemptDeadlinePassed::forAttempt($this->id);
+        }
+    }
+
+    /**
+     * The questions this attempt covers: its section in Practice mode, every section in Test mode.
+     *
+     * @return list<QuestionSnapshot>
+     */
+    public function questionsIn(ExamVersionSnapshot $exam): array
+    {
+        $questions = [];
+        foreach ($exam->sections as $section) {
+            if ($this->section_id !== null && $section->id !== $this->section_id) {
+                continue;
+            }
+            foreach ($section->groups as $group) {
+                foreach ($group->questions as $question) {
+                    $questions[] = $question;
+                }
+            }
+        }
+
+        return $questions;
     }
 
     protected function casts(): array
