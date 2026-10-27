@@ -106,6 +106,9 @@ readonly module: Module,
 readonly skill: Skill,
 readonly publishedVersionId: number | null,
 readonly draftVersionId: number | null,
+readonly attemptCount: number,
+readonly lastBand: number | null,
+readonly inProgressAttemptId: number | null,
 };
 export type ExamVersionResource = {
 readonly id: number,

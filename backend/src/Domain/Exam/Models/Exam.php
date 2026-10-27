@@ -48,6 +48,16 @@ final class Exam extends Model
         return $this->hasMany(ExamVersion::class)->orderBy('number');
     }
 
+    /**
+     * Ids of every version, oldest first: other domains reference versions, not exams.
+     *
+     * @return list<int>
+     */
+    public function versionIds(): array
+    {
+        return array_values($this->versions->map(fn (ExamVersion $version): int => $version->id)->all());
+    }
+
     public function nextVersionNumber(): int
     {
         return ($this->versions()->reorder('number', 'desc')->first()->number ?? 0) + 1;

@@ -16,6 +16,9 @@ function exam(overrides: Partial<ExamSummary>): ExamSummary {
     skill: 'reading',
     publishedVersionId: null,
     draftVersionId: null,
+    attemptCount: 0,
+    lastBand: null,
+    inProgressAttemptId: null,
     ...overrides,
   }
 }
@@ -54,6 +57,39 @@ describe('exam library', () => {
     expect(within(published).getByRole('button', { name: 'Luyện tập' })).toBeInTheDocument()
     expect(within(published).getByRole('button', { name: 'Thi thử 60 phút' })).toBeInTheDocument()
     expect(within(published).queryByRole('link', { name: 'Review' })).not.toBeInTheDocument()
+  })
+
+  it('shows how often each exam was done and its latest band (AC1)', async () => {
+    setup([
+      exam({ id: 1, title: 'Done before', publishedVersionId: 12, attemptCount: 3, lastBand: 7 }),
+      exam({ id: 2, title: 'Practised only', publishedVersionId: 13, attemptCount: 1 }),
+      exam({ id: 3, title: 'Never done', publishedVersionId: 14 }),
+    ])
+
+    expect(await screen.findByRole('article', { name: 'Done before' })).toHaveTextContent(
+      'Đã làm 3 lần · Band gần nhất 7.0',
+    )
+    const practised = screen.getByRole('article', { name: 'Practised only' })
+    expect(practised).toHaveTextContent('Đã làm 1 lần')
+    expect(practised).not.toHaveTextContent('Band gần nhất')
+    expect(screen.getByRole('article', { name: 'Never done' })).toHaveTextContent(
+      'Chưa làm lần nào',
+    )
+  })
+
+  it('offers to continue an attempt in progress (AC3)', async () => {
+    setup([
+      exam({ id: 1, title: 'Half done', publishedVersionId: 12, inProgressAttemptId: 7 }),
+      exam({ id: 2, title: 'Not started', publishedVersionId: 13 }),
+    ])
+
+    const halfDone = await screen.findByRole('article', { name: 'Half done' })
+    expect(within(halfDone).getByRole('link', { name: 'Tiếp tục' })).toHaveAttribute(
+      'href',
+      '/attempts/7',
+    )
+    const notStarted = screen.getByRole('article', { name: 'Not started' })
+    expect(within(notStarted).queryByRole('link', { name: 'Tiếp tục' })).not.toBeInTheDocument()
   })
 
   it('starts a test and opens it (US-31)', async () => {

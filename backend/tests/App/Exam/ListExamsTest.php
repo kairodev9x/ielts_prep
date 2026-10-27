@@ -8,10 +8,12 @@ use App\Models\User;
 use Carbon\CarbonImmutable;
 use Domain\Exam\Models\Exam;
 use Domain\Exam\Models\ExamVersion;
+use Domain\Practice\Models\Attempt;
+use Domain\Shared\ValueObjects\Band;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
-// SPEC US-20 AC1: the library lists only the learner's own exams.
+// SPEC US-20 AC1, AC3: the learner's own exams, with their attempts.
 final class ListExamsTest extends TestCase
 {
     use RefreshDatabase;
@@ -42,6 +44,9 @@ final class ListExamsTest extends TestCase
                     'skill' => 'reading',
                     'publishedVersionId' => null,
                     'draftVersionId' => null,
+                    'attemptCount' => 0,
+                    'lastBand' => null,
+                    'inProgressAttemptId' => null,
                 ],
                 [
                     'id' => $older->id,
@@ -50,6 +55,9 @@ final class ListExamsTest extends TestCase
                     'skill' => 'reading',
                     'publishedVersionId' => null,
                     'draftVersionId' => null,
+                    'attemptCount' => 0,
+                    'lastBand' => null,
+                    'inProgressAttemptId' => null,
                 ],
             ]]);
     }
@@ -66,6 +74,44 @@ final class ListExamsTest extends TestCase
             ->assertOk()
             ->assertJsonPath('data.0.publishedVersionId', $latestPublished->id)
             ->assertJsonPath('data.0.draftVersionId', $draft->id);
+    }
+
+    public function test_counts_finished_attempts_across_versions_with_the_latest_test_band(): void
+    {
+        $this->travelTo(CarbonImmutable::parse('2026-10-22 09:00:00'));
+        $first = ExamVersion::factory()->withReadingTest()->published()->create(['number' => 1]);
+        $second = ExamVersion::factory()->for($first->exam)->withReadingTest()->published()->create(['number' => 2]);
+        Attempt::factory()->forVersion($first)->scored(band: new Band(6.0))->create();
+        $this->travel(1)->day();
+        Attempt::factory()->forVersion($second)->scored(band: new Band(7.5))->create();
+        $this->travel(1)->day();
+        Attempt::factory()->forVersion($second)->practice($second->sections()->firstOrFail()->id)->scored(band: null)->create();
+        // Neither finished nor to continue: submitted, and a Test whose time is up.
+        Attempt::factory()->forVersion($second)->submitted()->create();
+        Attempt::factory()->forVersion($first)->create(['started_at' => now()->subHours(3), 'deadline' => now()->subHours(2)]);
+
+        $this->actingAs(User::query()->findOrFail($first->learner_id), 'sanctum')
+            ->getJson('/api/exams')
+            ->assertOk()
+            ->assertJsonPath('data.0.attemptCount', 3)
+            ->assertJsonPath('data.0.lastBand', 7.5)
+            ->assertJsonPath('data.0.inProgressAttemptId', null);
+    }
+
+    public function test_points_to_the_latest_attempt_to_continue(): void
+    {
+        $this->travelTo(CarbonImmutable::parse('2026-10-22 09:00:00'));
+        $version = ExamVersion::factory()->withReadingTest()->published()->create();
+        $sectionId = $version->sections()->firstOrFail()->id;
+        Attempt::factory()->forVersion($version)->practice($sectionId)->create(['started_at' => now()->subMinutes(30)]);
+        $latest = Attempt::factory()->forVersion($version)->create(['started_at' => now()->subMinutes(5)]);
+
+        $this->actingAs(User::query()->findOrFail($version->learner_id), 'sanctum')
+            ->getJson('/api/exams')
+            ->assertOk()
+            ->assertJsonPath('data.0.attemptCount', 0)
+            ->assertJsonPath('data.0.lastBand', null)
+            ->assertJsonPath('data.0.inProgressAttemptId', $latest->id);
     }
 
     public function test_a_learner_without_exams_gets_an_empty_list(): void

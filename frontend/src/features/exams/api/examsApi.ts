@@ -97,6 +97,12 @@ function readExamSummary(value: unknown, path: string): ExamSummary {
       `${path}.publishedVersionId`,
     ),
     draftVersionId: readNullable(readNumber)(exam['draftVersionId'], `${path}.draftVersionId`),
+    attemptCount: readNumber(exam['attemptCount'], `${path}.attemptCount`),
+    lastBand: readNullable(readNumber)(exam['lastBand'], `${path}.lastBand`),
+    inProgressAttemptId: readNullable(readNumber)(
+      exam['inProgressAttemptId'],
+      `${path}.inProgressAttemptId`,
+    ),
   }
 }
 

@@ -10,7 +10,10 @@ import { Button } from '@/shared/ui/Button'
 import { ButtonLink } from '@/shared/ui/ButtonLink'
 import { type ExamSummary } from '@/types/api/exams'
 
-/** One exam of S-20: review a draft, or practise / sit a published one (SPEC US-20 AC2). */
+/**
+ * One exam of S-20 (SPEC US-20): what the learner has done with it (AC1), then review a
+ * draft, or continue, practise or sit a published one (AC2, AC3).
+ */
 export function ExamLibraryItem({ exam }: { exam: ExamSummary }) {
   const navigate = useNavigate()
   const start = useStartAttempt()
@@ -37,6 +40,12 @@ export function ExamLibraryItem({ exam }: { exam: ExamSummary }) {
           <p className="text-sm text-slate-600">
             {exam.module === 'academic' ? 'Academic' : 'General Training'} · Reading
           </p>
+          <p className="text-sm text-slate-600">
+            {exam.attemptCount === 0
+              ? 'Chưa làm lần nào'
+              : `Đã làm ${String(exam.attemptCount)} lần`}
+            {exam.lastBand !== null && ` · Band gần nhất ${exam.lastBand.toFixed(1)}`}
+          </p>
         </div>
         <div className="flex gap-2">
           {publishedId !== null && <Badge tone="success">Đã publish</Badge>}
@@ -55,6 +64,9 @@ export function ExamLibraryItem({ exam }: { exam: ExamSummary }) {
         )}
         {publishedId !== null && (
           <>
+            {exam.inProgressAttemptId !== null && (
+              <ButtonLink to={`/attempts/${String(exam.inProgressAttemptId)}`}>Tiếp tục</ButtonLink>
+            )}
             <Button
               variant="secondary"
               aria-expanded={picking}

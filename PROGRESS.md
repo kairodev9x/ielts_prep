@@ -5,7 +5,7 @@ Cập nhật cuối mỗi phiên. Mới nhất ở trên.
 ## Trạng thái hiện tại
 
 - **Milestone:** MVP xong (M0–M6)
-- **Task tiếp theo:** các việc người dùng duyệt 2026-10-27 (phiên 11): chấm "Choose TWO" theo nhóm, throttle đăng ký, thư viện S-20 có số lần làm / band gần nhất; sau đó chạy thật với API key (M2-05, M5-04), M2-06 eval, ảnh chụp README
+- **Task tiếp theo:** chờ người dùng — chạy thật với API key (M2-05, M5-04; quyết "trường AI không chắc" US-12 AC3 cùng lúc), M2-06 eval, ảnh chụp README; chia task cho phần sau MVP (M7)
 - **Hoãn (người dùng quyết 2026-10-22):** chạy tay PDF thật của M2-05, chạy thử chấm Writing thật của M5-04, và M2-06 eval — chưa có API key (gói Claude không dùng được cho API); làm sau khi có key. Mock là extractor mặc định.
 - **Đang vướng:** —
 
@@ -13,6 +13,7 @@ Cập nhật cuối mỗi phiên. Mới nhất ở trên.
 
 ### 2026-10-27 (phiên 11 — việc sau MVP người dùng duyệt)
 - **Người dùng quyết:** bản ghi người khác → 404; nhận xét Writing giữ tiếng Việt; ADR-0005 giữ một policy chung + thêm chấm theo nhóm cho "Choose TWO"; chấp nhận bảng band hiện tại (mốc ielts.org + bảng sách Cambridge); làm thư viện S-20 và throttle đăng ký; "trường AI không chắc" quyết cùng lúc chạy M2-05 thật.
+- Xong **thư viện đề S-20 đủ AC**: `GET /api/exams` thêm `attemptCount` (attempt đã chấm, cả Practice lẫn Test, gộp mọi version), `lastBand` (band của bài Test chấm gần nhất), `inProgressAttemptId` (attempt dở mới nhất, bỏ Test đã hết giờ). `Practice\Readers\ExamAttemptSummaryReader` nhận id version nhóm theo đề (Practice chỉ biết version, ADR-0014); `Exam::versionIds()`. SPA: "Đã làm N lần · Band gần nhất 7.0" / "Chưa làm lần nào", nút **Tiếp tục** (US-20 AC3 — trước đó bấm Luyện tập / Thi thử cũng mở lại attempt dở nhưng không có nút rõ ràng). 2 HTTP test + 2 test FE; thử bỏ lọc hết giờ / bỏ lọc band → đỏ.
 - Xong **throttle đăng ký**: Fortify chỉ throttle login và không có chỗ gắn middleware cho route đăng ký → `CreateNewUser` tự giới hạn 10 lần / giờ / IP (`ATTEMPTS_PER_HOUR`), tính cả lần bị từ chối; quá hạn → 429 + `Retry-After`, SPA báo "thử lại sau ít phút" (đã có sẵn trong `describeError`). Test: IP khác không bị ảnh hưởng, hết giờ thì mở lại; bỏ throttle → đỏ.
 - Sửa **trang chủ gọi API vòng lặp vô hạn khi lỗi** (tìm ra từ test logout chập chờn): `exams` / `imports` lỗi → HomePage render các khối con → `ImportActivity` mount một observer mới của `imports` → TanStack v5 fetch lại và đưa query chưa có data về `pending` → spinner, gỡ khối con → lỗi → mount lại… (hàng trăm request trong 3 s; production: một endpoint 500 là trang chủ dội request mãi). Giờ lỗi → `ErrorState` + "Thử lại", không mount khối con. Test: lỗi chỉ gọi 1 lần, thử lại xong số request đứng yên; bỏ sửa → đỏ. Test logout hết chập chờn dưới tải (3 bộ test song song).
 - Xong **chấm "Choose TWO" theo nhóm** (ADR-0005 cập nhật): `ScoringPolicy` chấm cả nhóm (`QuestionGroupSnapshot` + câu trả lời theo id câu); `AcceptedAnswerPolicy` giữ luật cũ từng câu; `AnyOrderLettersPolicy` cho `MultipleChoiceMulti` — chữ đúng ở câu nào cũng được, chữ trùng chỉ tính một lần. Trước đó: đề import lưu 14 = D, 15 = B mà frontend gửi B, D (xếp theo bảng chữ cái) → đúng cả mà 0 điểm; còn lưu mỗi câu "B hoặc D" thì B, B được 2. `Attempt::groupsIn()`, `AnswerKey::same()`. Màn kết quả: mỗi câu của nhóm hiện cả bộ chữ. **Factory** từng chọn chữ ngẫu nhiên cho từng câu nên cặp có thể trùng chữ (test sẽ chập chờn với cách chấm mới) → chữ theo số câu. Test: 6 case nhóm + key "B hoặc D", đầu-cuối khi đảo thứ tự, HTTP kết quả, `AnswerKey::same`. Thử dùng lại policy cũ / bỏ kiểm chữ trùng → đúng test đỏ.
@@ -196,7 +197,6 @@ Cập nhật cuối mỗi phiên. Mới nhất ở trên.
 ## Ghi chú (việc thấy cần làm nhưng ngoài phạm vi task)
 
 - Đáp án Cambridge hay có phần tuỳ chọn trong ngoặc ("(the) ozone layer") và dấu "/" giữa các biến thể. `AnswerKey` không hiểu cú pháp này — import (M2) cần tách thành nhiều đáp án chấp nhận.
-- Thư viện đề (SPEC US-20 AC1) còn thiếu số lần đã làm và band gần nhất — dữ liệu của Practice (M3), ghép ở App khi có.
 - DB **dev** còn một user rác `kmurphy@example.com` (id 3) do Claude thử bằng tinker ở M1-08; lệnh xoá bị chặn — người dùng xoá tay nếu muốn: `php artisan tinker --execute 'App\Models\User::query()->whereKey(3)->delete();'`.
 - Extract không streaming: nếu đề dài làm request vượt ~10 phút, cần chuyển sang streaming SSE (xem lại sau lần chạy thật).
 - Lỗi `InvalidAiResponse` không ghi token đã tốn (AI đã trả lời nhưng sai) — cân nhắc ở M2-05 khi có usage thật.
