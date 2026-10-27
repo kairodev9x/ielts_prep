@@ -1,4 +1,4 @@
-import { screen, within } from '@testing-library/react'
+import { screen, waitFor, within } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 import { importJobFixture } from '@/test/importFixtures'
 import { learnerFixture, mockFetch, type MockResponse } from '@/test/fetchMock'
@@ -24,6 +24,14 @@ const anExam = {
       },
     ],
   },
+}
+
+function importRequests(requests: { path: string }[]): number {
+  return requests.filter((request) => request.path === '/api/imports').length
+}
+
+function pause(): Promise<void> {
+  return new Promise((resolve) => setTimeout(resolve, 50))
 }
 
 function setup(routes: Record<string, MockResponse>) {
@@ -130,5 +138,29 @@ describe('home', () => {
       'href',
       '/imports/new',
     )
+  })
+
+  it('stops on an error with a retry instead of requesting again and again', async () => {
+    const { requests } = mockFetch({
+      'GET /api/me': loggedIn,
+      'GET /api/exams': anExam,
+      'GET /api/imports': [{ status: 500, body: {} }, { body: { data: [] } }],
+      'GET /api/attempts/in-progress': { body: { data: [] } },
+      'GET /api/stats/mastery': noWeaknesses,
+      'GET /api/stats/writing-criteria': noCriteria,
+    })
+    const { user } = renderApp('/')
+
+    const error = await screen.findByRole('alert')
+    await pause()
+    expect(importRequests(requests)).toBe(1)
+
+    await user.click(within(error).getByRole('button', { name: 'Thử lại' }))
+    await waitFor(() => {
+      expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+    })
+    const afterRetry = importRequests(requests)
+    await pause()
+    expect(importRequests(requests)).toBe(afterRetry)
   })
 })

@@ -5,7 +5,9 @@ import { GettingStarted } from '@/features/home/components/GettingStarted'
 import { ImportActivity } from '@/features/home/components/ImportActivity'
 import { TopWeaknesses } from '@/features/home/components/TopWeaknesses'
 import { useImports } from '@/features/imports/api/queries'
+import { describeError } from '@/shared/api/errors'
 import { ButtonLink } from '@/shared/ui/ButtonLink'
+import { ErrorState } from '@/shared/ui/ErrorState'
 import { Spinner } from '@/shared/ui/Spinner'
 
 /** S-00 Trang chủ (SPEC US-60): what to do next. */
@@ -14,6 +16,9 @@ export function HomePage() {
   const exams = useExams()
   const imports = useImports()
   const isNew = exams.data?.length === 0 && imports.data?.length === 0
+  // Stay on the error until the learner retries: the sections below observe the same
+  // queries, and mounting them would refetch, show the spinner and unmount them again.
+  const failed = exams.isError ? exams.error : imports.isError ? imports.error : null
 
   return (
     <div className="flex flex-col gap-8">
@@ -37,7 +42,15 @@ export function HomePage() {
         )}
       </header>
 
-      {exams.isPending || imports.isPending ? (
+      {failed !== null ? (
+        <ErrorState
+          message={describeError(failed)}
+          onRetry={() => {
+            if (exams.isError) void exams.refetch()
+            if (imports.isError) void imports.refetch()
+          }}
+        />
+      ) : exams.isPending || imports.isPending ? (
         <Spinner size="lg" label="Đang tải…" className="mx-auto text-brand-600" />
       ) : isNew ? (
         <GettingStarted />
