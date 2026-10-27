@@ -5,13 +5,14 @@ Cập nhật cuối mỗi phiên. Mới nhất ở trên.
 ## Trạng thái hiện tại
 
 - **Milestone:** M5 — Writing Task 2
-- **Task tiếp theo:** M5-05 Listener `UpdateMasteryOnEssayGraded`
+- **Task tiếp theo:** M5-06 API + frontend Writing
 - **Hoãn (người dùng quyết 2026-10-22):** chạy tay PDF thật của M2-05, chạy thử chấm Writing thật của M5-04, và M2-06 eval — chưa có API key (gói Claude không dùng được cho API); làm sau khi có key. Mock là extractor mặc định.
 - **Đang vướng:** —
 
 ## Nhật ký
 
 ### 2026-10-27 (phiên 10 — M5)
+- Xong M5-05: bảng `criterion_outcomes` (band từng tiêu chí của mỗi bài đã chấm; unique `(submission_id, criterion)`) và `criterion_masteries` (`average_band`, `sample_size`). Interface `CriterionMasteryCalculator` + `RecentAverageCalculator` (trung bình 5 bài gần nhất); `CriterionWeaknesses::among()` (≥ 3 bài và thấp hơn trung bình 3 tiêu chí kia ≥ 0.5 band, yếu nhất trước). Listener `UpdateMasteryOnEssayGraded` (queue) → `RecordEssayOutcome` (idempotent theo bài; phát `CriterionMasteryUpdated` cho 4 tiêu chí, `CriterionWeaknessIdentified` chỉ khi tiêu chí vừa trở thành điểm yếu). 9 test (gồm end-to-end: nộp bài → chấm Mock → hồ sơ cập nhật); thử bỏ điều kiện "vừa trở thành" → đúng test đỏ.
 - Xong M5-04 (code + test; chạy thật chờ API key như M2-05): `Support\Ai\ClaudeEssayGrader` — prompt `resources/prompts/assessment/grade-task2.v1.md` (giám khảo IELTS, chấm 4 tiêu chí theo band descriptors công khai, không tự nâng điểm, < 250 từ bị trừ ở Task Response; đề bài / bài viết bọc thẻ XML và coi là dữ liệu, không phải chỉ dẫn), structured output JSON schema, kiểm `stop_reason` (refusal / max_tokens → `InvalidGradingResponse`), validate lại qua `GradedEssay`, log chỉ model / token / thời gian / band (không log bài). `config/ai.php` nhánh `grade` (model `claude-opus-5-5`, effort `medium`, `max_tokens` 16000, timeout 240 s < job 300 s); `.env.example` thêm `AI_GRADE_MODEL`, `AI_GRADE_EFFORT`. Binding: `testing` hoặc không có key → Mock. `GradeEssay` bắt `AiRequestRejected` → `grading_error`. 9 test mới (`Http::fake`, không gọi API thật).
 - **Cần người dùng xem (quyết định sản phẩm nhỏ):** nhận xét và giải thích lỗi viết **tiếng Việt**, câu trích và gợi ý sửa giữ tiếng Anh — vì người học là người Việt. Đổi được bằng prompt v2.
 - Refactor: `AiRequestRejected` chuyển từ `Import\Exceptions` sang `Shared\Exceptions` (ClaudeClient dùng chung); phần đọc response (stop reason, text, model, token) tách thành `Support\Ai\ClaudeResponse`, extractor và grader cùng dùng — test extractor giữ nguyên, vẫn xanh.
