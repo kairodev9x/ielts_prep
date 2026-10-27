@@ -1,9 +1,10 @@
 {
-  "semi": false,
-  "singleQuote": true,
-  "printWidth": 100,
-  "trailingComma": "all",
-  "plugins": ["prettier-plugin-tailwindcss"],
-  "tailwindStylesheet": "./src/app/styles.css",
-  "tailwindFunctions": ["cx"]
+	"semi": false,
+	"useTabs": true,
+	"singleQuote": true,
+	"printWidth": 100,
+	"trailingComma": "all",
+	"plugins": ["prettier-plugin-tailwindcss"],
+	"tailwindStylesheet": "./src/app/styles.css",
+	"tailwindFunctions": ["cx"]
 }

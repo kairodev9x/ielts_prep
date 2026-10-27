@@ -3,9 +3,9 @@ import { fetchMastery, fetchReadingBands } from '@/features/profile/api/statsApi
 import { queryKeys } from '@/shared/api/queryKeys'
 
 export function useMastery() {
-  return useQuery({ queryKey: queryKeys.mastery, queryFn: fetchMastery })
+	return useQuery({ queryKey: queryKeys.mastery, queryFn: fetchMastery })
 }
 
 export function useReadingBands() {
-  return useQuery({ queryKey: queryKeys.readingBands, queryFn: fetchReadingBands })
+	return useQuery({ queryKey: queryKeys.readingBands, queryFn: fetchReadingBands })
 }

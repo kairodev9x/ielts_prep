@@ -1,6 +1,6 @@
 export function readCookie(name: string): string | undefined {
-  const prefix = `${name}=`
-  const entry = document.cookie.split('; ').find((part) => part.startsWith(prefix))
+	const prefix = `${name}=`
+	const entry = document.cookie.split('; ').find((part) => part.startsWith(prefix))
 
-  return entry === undefined ? undefined : decodeURIComponent(entry.slice(prefix.length))
+	return entry === undefined ? undefined : decodeURIComponent(entry.slice(prefix.length))
 }

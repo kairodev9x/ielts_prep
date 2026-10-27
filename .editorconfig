@@ -11,7 +11,8 @@ indent_size = 4
 [*.{yml,yaml,json,neon}]
 indent_size = 2
 
-[frontend/**.{ts,tsx,js,jsx,css,html}]
+[frontend/**.{ts,tsx,js,jsx,css,html,json}]
+indent_style = tab
 indent_size = 2
 
 [*.md]

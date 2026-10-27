@@ -10,20 +10,20 @@ import { routes } from '@/app/routes'
  * Retries are off so failing requests surface immediately.
  */
 export function renderApp(
-  initialPath = '/',
-  /** e.g. `{ advanceTimers: vi.advanceTimersByTime }` for tests on fake timers. */
-  userOptions: Parameters<typeof userEvent.setup>[0] = {},
+	initialPath = '/',
+	/** e.g. `{ advanceTimers: vi.advanceTimersByTime }` for tests on fake timers. */
+	userOptions: Parameters<typeof userEvent.setup>[0] = {},
 ) {
-  const queryClient = createQueryClient()
-  queryClient.setDefaultOptions({ queries: { retry: false }, mutations: { retry: false } })
-  const router = createMemoryRouter(routes, { initialEntries: [initialPath] })
+	const queryClient = createQueryClient()
+	queryClient.setDefaultOptions({ queries: { retry: false }, mutations: { retry: false } })
+	const router = createMemoryRouter(routes, { initialEntries: [initialPath] })
 
-  const user = userEvent.setup(userOptions)
-  const utils = render(
-    <QueryClientProvider client={queryClient}>
-      <RouterProvider router={router} />
-    </QueryClientProvider>,
-  )
+	const user = userEvent.setup(userOptions)
+	const utils = render(
+		<QueryClientProvider client={queryClient}>
+			<RouterProvider router={router} />
+		</QueryClientProvider>,
+	)
 
-  return { ...utils, user, router, queryClient }
+	return { ...utils, user, router, queryClient }
 }

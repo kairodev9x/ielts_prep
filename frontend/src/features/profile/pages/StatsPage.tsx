@@ -5,19 +5,19 @@ import { WritingCriteriaPanel } from '@/features/profile/components/WritingCrite
 
 /** S-50 Thống kê: Reading mastery and bands, Writing criteria and bands. */
 export function StatsPage() {
-  return (
-    <div className="flex flex-col gap-8">
-      <title>Thống kê · IELTS Prep</title>
-      <header className="space-y-1">
-        <h1 className="text-2xl font-semibold tracking-tight text-slate-900">Thống kê</h1>
-        <p className="text-sm text-slate-600">
-          Bạn mạnh, yếu dạng câu nào và band thay đổi ra sao.
-        </p>
-      </header>
-      <MasteryOverviewPanel />
-      <ReadingBandPanel />
-      <WritingCriteriaPanel />
-      <WritingBandPanel />
-    </div>
-  )
+	return (
+		<div className="flex flex-col gap-8">
+			<title>Thống kê · IELTS Prep</title>
+			<header className="space-y-1">
+				<h1 className="text-2xl font-semibold tracking-tight text-slate-900">Thống kê</h1>
+				<p className="text-sm text-slate-600">
+					Bạn mạnh, yếu dạng câu nào và band thay đổi ra sao.
+				</p>
+			</header>
+			<MasteryOverviewPanel />
+			<ReadingBandPanel />
+			<WritingCriteriaPanel />
+			<WritingBandPanel />
+		</div>
+	)
 }

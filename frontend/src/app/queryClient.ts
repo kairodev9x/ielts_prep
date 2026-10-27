@@ -10,25 +10,25 @@ const MAX_RETRIES = 2
  * route guard sends them to log in and back (SPEC US-01 AC3).
  */
 export function createQueryClient(): QueryClient {
-  const client: QueryClient = new QueryClient({
-    queryCache: new QueryCache({ onError: endSessionOn }),
-    mutationCache: new MutationCache({ onError: endSessionOn }),
-    defaultOptions: {
-      queries: {
-        retry: (failureCount, error) =>
-          !(error instanceof ApiError && error.status < 500) && failureCount < MAX_RETRIES,
-      },
-      mutations: {
-        retry: false,
-      },
-    },
-  })
+	const client: QueryClient = new QueryClient({
+		queryCache: new QueryCache({ onError: endSessionOn }),
+		mutationCache: new MutationCache({ onError: endSessionOn }),
+		defaultOptions: {
+			queries: {
+				retry: (failureCount, error) =>
+					!(error instanceof ApiError && error.status < 500) && failureCount < MAX_RETRIES,
+			},
+			mutations: {
+				retry: false,
+			},
+		},
+	})
 
-  function endSessionOn(error: unknown) {
-    if (error instanceof ApiError && error.status === 401) {
-      client.setQueryData(queryKeys.currentLearner, null)
-    }
-  }
+	function endSessionOn(error: unknown) {
+		if (error instanceof ApiError && error.status === 401) {
+			client.setQueryData(queryKeys.currentLearner, null)
+		}
+	}
 
-  return client
+	return client
 }

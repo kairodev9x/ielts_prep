@@ -9,30 +9,30 @@ export type FormErrors<TValues> = Partial<Record<keyof TValues, string>>
  * so a message never sticks to input the learner has already corrected.
  */
 export function useFormState<TValues extends FormValues<TValues>>(initialValues: TValues) {
-  const [values, setValues] = useState(initialValues)
-  const [errors, setErrors] = useState<FormErrors<TValues>>({})
+	const [values, setValues] = useState(initialValues)
+	const [errors, setErrors] = useState<FormErrors<TValues>>({})
 
-  const setField = useCallback(
-    <TField extends keyof TValues>(field: TField, value: TValues[TField]) => {
-      setValues((current) => ({ ...current, [field]: value }))
-      setErrors((current) =>
-        current[field] === undefined ? current : { ...current, [field]: undefined },
-      )
-    },
-    [],
-  )
+	const setField = useCallback(
+		<TField extends keyof TValues>(field: TField, value: TValues[TField]) => {
+			setValues((current) => ({ ...current, [field]: value }))
+			setErrors((current) =>
+				current[field] === undefined ? current : { ...current, [field]: undefined },
+			)
+		},
+		[],
+	)
 
-  return { values, setField, errors, setErrors }
+	return { values, setField, errors, setErrors }
 }
 
 /** First field (in display order) that has an error, to move focus there. */
 export function firstInvalidField<TValues, TField extends keyof TValues>(
-  order: readonly TField[],
-  errors: FormErrors<TValues>,
+	order: readonly TField[],
+	errors: FormErrors<TValues>,
 ): TField | undefined {
-  return order.find((field) => errors[field] !== undefined)
+	return order.find((field) => errors[field] !== undefined)
 }
 
 export function hasErrors<TValues>(errors: FormErrors<TValues>): boolean {
-  return Object.values(errors).some((message) => message !== undefined)
+	return Object.values(errors).some((message) => message !== undefined)
 }

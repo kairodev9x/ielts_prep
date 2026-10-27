@@ -10,16 +10,16 @@ import { PageLoader } from '@/shared/ui/PageLoader'
  * If the session check fails, the guest pages still render so the learner can log in.
  */
 export function RequireGuest() {
-  const [searchParams] = useSearchParams()
-  const { data: learner, isPending } = useCurrentLearner()
+	const [searchParams] = useSearchParams()
+	const { data: learner, isPending } = useCurrentLearner()
 
-  if (isPending) {
-    return <PageLoader />
-  }
+	if (isPending) {
+		return <PageLoader />
+	}
 
-  if (learner !== undefined && learner !== null) {
-    return <Navigate to={safeRedirectPath(searchParams.get(REDIRECT_PARAM))} replace />
-  }
+	if (learner !== undefined && learner !== null) {
+		return <Navigate to={safeRedirectPath(searchParams.get(REDIRECT_PARAM))} replace />
+	}
 
-  return <Outlet />
+	return <Outlet />
 }

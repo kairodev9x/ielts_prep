@@ -185,7 +185,7 @@ final class ReviseQuestionController
 - `declare(strict_types=1);` mọi file.
 - Class `final` mặc định; `readonly` cho DTO, VO, event.
 - Type đầy đủ cho param, return, property. Không `mixed` trừ khi bắt buộc.
-- Pint (preset `laravel`) + Larastan level max, không baseline.
+- Pint (preset `laravel`, thụt lề 4 space — Pint không hỗ trợ tab) + Larastan level max, không baseline.
 - Không helper toàn cục mới. Không facade trong Domain ngoại trừ `DB` (transaction) và `Event`/`event()`; ưu tiên inject.
 - Comment giải thích *vì sao*, không lặp lại *cái gì*.
 
@@ -201,7 +201,7 @@ Chi tiết đầy đủ (cấu trúc thư mục, quy tắc component, a11y, test
 - Server state qua TanStack Query; không lưu dữ liệu server vào `useState`/context.
 - API client một chỗ (`src/shared/api/client.ts`, cookie Sanctum + XSRF); response được kiểm tra runtime trước khi dùng.
 - Component: PascalCase file `.tsx`, named export; hook: `useX.ts`; import bằng `@/…`.
-- Không `any`, không API deprecated, không tắt rule ESLint thiếu lý do. Prettier định dạng.
+- Không `any`, không API deprecated, không tắt rule ESLint thiếu lý do. Prettier định dạng, thụt lề bằng tab (`useTabs`).
 - Màn làm bài: autosave debounce (~1s) + lưu khi rời trang; timer hiển thị theo `deadline` từ server.
 - Test: Vitest + Testing Library — unit cho logic thuần, hành vi + a11y cho UI dùng chung, luồng tích hợp theo AC của SPEC.
 

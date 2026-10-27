@@ -5,11 +5,11 @@ import '@/app/styles.css'
 
 const container = document.getElementById('root')
 if (container === null) {
-  throw new Error('Missing #root element in index.html')
+	throw new Error('Missing #root element in index.html')
 }
 
 createRoot(container).render(
-  <StrictMode>
-    <App />
-  </StrictMode>,
+	<StrictMode>
+		<App />
+	</StrictMode>,
 )

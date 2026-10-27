@@ -6,31 +6,31 @@ import { type Option } from '@/types/api/exams'
  */
 
 export function nullIfBlank(value: string): string | null {
-  const trimmed = value.trim()
-  return trimmed === '' ? null : trimmed
+	const trimmed = value.trim()
+	return trimmed === '' ? null : trimmed
 }
 
 /** Rows left fully blank are dropped; no rows at all is "no options". */
 export function cleanOptions(options: readonly Option[]): Option[] | null {
-  const kept = options
-    .map((option) => ({ label: option.label.trim(), text: option.text.trim() }))
-    .filter((option) => option.label !== '' || option.text !== '')
-  return kept.length === 0 ? null : kept
+	const kept = options
+		.map((option) => ({ label: option.label.trim(), text: option.text.trim() }))
+		.filter((option) => option.label !== '' || option.text !== '')
+	return kept.length === 0 ? null : kept
 }
 
 export function cleanAnswers(answers: readonly string[]): string[] {
-  return [...new Set(answers.map((answer) => answer.trim()).filter((answer) => answer !== ''))]
+	return [...new Set(answers.map((answer) => answer.trim()).filter((answer) => answer !== ''))]
 }
 
 export function sameOptions(a: readonly Option[] | null, b: readonly Option[] | null): boolean {
-  if (a === null || b === null) return a === b
-  return (
-    a.length === b.length &&
-    a.every((option, index) => option.label === b[index]?.label && option.text === b[index].text)
-  )
+	if (a === null || b === null) return a === b
+	return (
+		a.length === b.length &&
+		a.every((option, index) => option.label === b[index]?.label && option.text === b[index].text)
+	)
 }
 
 /** Same accepted answers, in any order. */
 export function sameAnswers(a: readonly string[], b: readonly string[]): boolean {
-  return a.length === b.length && a.every((answer) => b.includes(answer))
+	return a.length === b.length && a.every((answer) => b.includes(answer))
 }

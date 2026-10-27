@@ -8,11 +8,11 @@ import { routes } from '@/app/routes'
 const router = createBrowserRouter(routes)
 
 export function App() {
-  const [queryClient] = useState(createQueryClient)
+	const [queryClient] = useState(createQueryClient)
 
-  return (
-    <QueryClientProvider client={queryClient}>
-      <RouterProvider router={router} />
-    </QueryClientProvider>
-  )
+	return (
+		<QueryClientProvider client={queryClient}>
+			<RouterProvider router={router} />
+		</QueryClientProvider>
+	)
 }

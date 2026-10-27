@@ -7,27 +7,27 @@ import { PageLoader } from '@/shared/ui/PageLoader'
 
 /** Route guard: guests are sent to the login page and brought back afterwards (SPEC US-01 AC3). */
 export function RequireAuth() {
-  const location = useLocation()
-  const { data: learner, isPending, isError, error, refetch } = useCurrentLearner()
+	const location = useLocation()
+	const { data: learner, isPending, isError, error, refetch } = useCurrentLearner()
 
-  if (isPending) {
-    return <PageLoader label="Đang kiểm tra phiên đăng nhập…" />
-  }
+	if (isPending) {
+		return <PageLoader label="Đang kiểm tra phiên đăng nhập…" />
+	}
 
-  if (isError) {
-    return (
-      <ErrorState
-        message={describeError(error)}
-        onRetry={() => {
-          void refetch()
-        }}
-      />
-    )
-  }
+	if (isError) {
+		return (
+			<ErrorState
+				message={describeError(error)}
+				onRetry={() => {
+					void refetch()
+				}}
+			/>
+		)
+	}
 
-  if (learner === null) {
-    return <Navigate to={loginPathFor(location.pathname + location.search)} replace />
-  }
+	if (learner === null) {
+		return <Navigate to={loginPathFor(location.pathname + location.search)} replace />
+	}
 
-  return <Outlet />
+	return <Outlet />
 }

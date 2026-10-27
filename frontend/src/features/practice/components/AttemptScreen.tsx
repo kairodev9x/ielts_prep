@@ -18,150 +18,150 @@ import { Tabs } from '@/shared/ui/Tabs'
 import { type Attempt, type AttemptSection } from '@/types/api/practice'
 
 const reminderText: Record<number, string> = {
-  600: 'Còn 10 phút.',
-  60: 'Còn 1 phút. Bài sẽ tự nộp khi hết giờ.',
+	600: 'Còn 10 phút.',
+	60: 'Còn 1 phút. Bài sẽ tự nộp khi hết giờ.',
 }
 
 function passageLabel(section: AttemptSection): string {
-  return `Passage ${String(section.position)}`
+	return `Passage ${String(section.position)}`
 }
 
 /** S-30: answering an attempt, saved as the learner goes. */
 export function AttemptScreen({ attempt }: { attempt: Attempt }) {
-  const navigate = useNavigate()
-  const submit = useSubmitAttempt(attempt.id)
-  const [selected, setSelected] = useState(String(attempt.sections[0]?.id ?? ''))
-  const [confirming, setConfirming] = useState(false)
-  const [reminder, setReminder] = useState<string | null>(null)
+	const navigate = useNavigate()
+	const submit = useSubmitAttempt(attempt.id)
+	const [selected, setSelected] = useState(String(attempt.sections[0]?.id ?? ''))
+	const [confirming, setConfirming] = useState(false)
+	const [reminder, setReminder] = useState<string | null>(null)
 
-  const goToResult = useCallback(() => {
-    void navigate(`/attempts/${String(attempt.id)}/result`, { replace: true })
-  }, [navigate, attempt.id])
+	const goToResult = useCallback(() => {
+		void navigate(`/attempts/${String(attempt.id)}/result`, { replace: true })
+	}, [navigate, attempt.id])
 
-  const { answers, setAnswer, status, flush } = useAnswerAutosave(
-    attempt.id,
-    attempt.answers,
-    goToResult,
-  )
+	const { answers, setAnswer, status, flush } = useAnswerAutosave(
+		attempt.id,
+		attempt.answers,
+		goToResult,
+	)
 
-  const finish = useCallback(() => {
-    void flush().then(() => {
-      submit.mutate(undefined, { onSuccess: goToResult })
-    })
-  }, [flush, submit, goToResult])
+	const finish = useCallback(() => {
+		void flush().then(() => {
+			submit.mutate(undefined, { onSuccess: goToResult })
+		})
+	}, [flush, submit, goToResult])
 
-  const secondsLeft = useCountdown(attempt.deadline, {
-    onReminder: (seconds) => {
-      setReminder(reminderText[seconds] ?? null)
-    },
-    // SPEC US-31 AC3: the server also submits it; this takes the learner to the result.
-    onExpire: finish,
-  })
+	const secondsLeft = useCountdown(attempt.deadline, {
+		onReminder: (seconds) => {
+			setReminder(reminderText[seconds] ?? null)
+		},
+		// SPEC US-31 AC3: the server also submits it; this takes the learner to the result.
+		onExpire: finish,
+	})
 
-  // SPEC US-31 AC4.
-  useBeforeUnload(attempt.mode === 'test' && !submit.isSuccess)
+	// SPEC US-31 AC4.
+	useBeforeUnload(attempt.mode === 'test' && !submit.isSuccess)
 
-  const questions = attempt.sections.flatMap((section) =>
-    section.groups.flatMap((group) => group.questions),
-  )
-  const unanswered = questions.filter((question) => (answers.get(question.id) ?? '') === '').length
+	const questions = attempt.sections.flatMap((section) =>
+		section.groups.flatMap((group) => group.questions),
+	)
+	const unanswered = questions.filter((question) => (answers.get(question.id) ?? '') === '').length
 
-  function goTo(sectionId: number, questionId: number) {
-    setSelected(String(sectionId))
-    // After the tab switch renders, bring the question into view.
-    requestAnimationFrame(() => {
-      const target = document.querySelector<HTMLElement>(
-        `[data-questions~="${String(questionId)}"]`,
-      )
-      target?.scrollIntoView({ block: 'center' })
-      target?.focus({ preventScroll: true })
-    })
-  }
+	function goTo(sectionId: number, questionId: number) {
+		setSelected(String(sectionId))
+		// After the tab switch renders, bring the question into view.
+		requestAnimationFrame(() => {
+			const target = document.querySelector<HTMLElement>(
+				`[data-questions~="${String(questionId)}"]`,
+			)
+			target?.scrollIntoView({ block: 'center' })
+			target?.focus({ preventScroll: true })
+		})
+	}
 
-  function workspace(section: AttemptSection) {
-    return (
-      <div className="grid gap-6 lg:h-[calc(100dvh-15rem)] lg:grid-cols-2">
-        <div className="rounded-2xl border border-slate-200 bg-white p-5 lg:overflow-y-auto">
-          <PassagePane section={section} label={passageLabel(section)} />
-        </div>
-        <div className="flex flex-col gap-8 rounded-2xl border border-slate-200 bg-white p-5 lg:overflow-y-auto">
-          {section.groups.map((group) => (
-            <QuestionGroupBlock
-              key={group.id}
-              group={group}
-              answers={answers}
-              onChange={setAnswer}
-            />
-          ))}
-        </div>
-      </div>
-    )
-  }
+	function workspace(section: AttemptSection) {
+		return (
+			<div className="grid gap-6 lg:h-[calc(100dvh-15rem)] lg:grid-cols-2">
+				<div className="rounded-2xl border border-slate-200 bg-white p-5 lg:overflow-y-auto">
+					<PassagePane section={section} label={passageLabel(section)} />
+				</div>
+				<div className="flex flex-col gap-8 rounded-2xl border border-slate-200 bg-white p-5 lg:overflow-y-auto">
+					{section.groups.map((group) => (
+						<QuestionGroupBlock
+							key={group.id}
+							group={group}
+							answers={answers}
+							onChange={setAnswer}
+						/>
+					))}
+				</div>
+			</div>
+		)
+	}
 
-  const onlySection = attempt.sections.length === 1 ? attempt.sections[0] : undefined
+	const onlySection = attempt.sections.length === 1 ? attempt.sections[0] : undefined
 
-  return (
-    <div className="flex flex-col gap-4">
-      <header className="flex flex-wrap items-center justify-between gap-4">
-        <div className="flex min-w-0 flex-col gap-1">
-          <h1 className="truncate text-xl font-semibold text-slate-900">{attempt.examTitle}</h1>
-          <div className="flex items-center gap-3">
-            <Badge tone={attempt.mode === 'test' ? 'info' : 'neutral'}>
-              {attempt.mode === 'test' ? 'Thi thử' : 'Luyện tập'}
-            </Badge>
-            <SaveIndicator status={status} />
-          </div>
-        </div>
-        <div className="flex items-center gap-3">
-          {secondsLeft !== null && <CountdownClock seconds={secondsLeft} />}
-          <Button
-            onClick={() => {
-              setConfirming(true)
-            }}
-          >
-            Nộp bài
-          </Button>
-        </div>
-      </header>
+	return (
+		<div className="flex flex-col gap-4">
+			<header className="flex flex-wrap items-center justify-between gap-4">
+				<div className="flex min-w-0 flex-col gap-1">
+					<h1 className="truncate text-xl font-semibold text-slate-900">{attempt.examTitle}</h1>
+					<div className="flex items-center gap-3">
+						<Badge tone={attempt.mode === 'test' ? 'info' : 'neutral'}>
+							{attempt.mode === 'test' ? 'Thi thử' : 'Luyện tập'}
+						</Badge>
+						<SaveIndicator status={status} />
+					</div>
+				</div>
+				<div className="flex items-center gap-3">
+					{secondsLeft !== null && <CountdownClock seconds={secondsLeft} />}
+					<Button
+						onClick={() => {
+							setConfirming(true)
+						}}
+					>
+						Nộp bài
+					</Button>
+				</div>
+			</header>
 
-      {reminder !== null && <Alert variant="warning">{reminder}</Alert>}
+			{reminder !== null && <Alert variant="warning">{reminder}</Alert>}
 
-      <QuestionNavigator sections={attempt.sections} answers={answers} onGoTo={goTo} />
+			<QuestionNavigator sections={attempt.sections} answers={answers} onGoTo={goTo} />
 
-      {onlySection !== undefined ? (
-        workspace(onlySection)
-      ) : (
-        <Tabs
-          label="Các passage"
-          selected={selected}
-          onSelect={setSelected}
-          items={attempt.sections.map((section) => ({
-            key: String(section.id),
-            label: passageLabel(section),
-            panel: workspace(section),
-          }))}
-        />
-      )}
+			{onlySection !== undefined ? (
+				workspace(onlySection)
+			) : (
+				<Tabs
+					label="Các passage"
+					selected={selected}
+					onSelect={setSelected}
+					items={attempt.sections.map((section) => ({
+						key: String(section.id),
+						label: passageLabel(section),
+						panel: workspace(section),
+					}))}
+				/>
+			)}
 
-      <ConfirmDialog
-        open={confirming}
-        title="Nộp bài?"
-        confirmLabel="Nộp bài"
-        isConfirming={submit.isPending}
-        onConfirm={finish}
-        onCancel={() => {
-          setConfirming(false)
-        }}
-      >
-        {unanswered === 0
-          ? 'Bạn đã trả lời tất cả các câu. Nộp xong sẽ không sửa được nữa.'
-          : `Còn ${String(unanswered)} câu chưa trả lời. Nộp xong sẽ không sửa được nữa.`}
-        {submit.isError && (
-          <Alert variant="error" className="mt-3">
-            {describeError(submit.error)}
-          </Alert>
-        )}
-      </ConfirmDialog>
-    </div>
-  )
+			<ConfirmDialog
+				open={confirming}
+				title="Nộp bài?"
+				confirmLabel="Nộp bài"
+				isConfirming={submit.isPending}
+				onConfirm={finish}
+				onCancel={() => {
+					setConfirming(false)
+				}}
+			>
+				{unanswered === 0
+					? 'Bạn đã trả lời tất cả các câu. Nộp xong sẽ không sửa được nữa.'
+					: `Còn ${String(unanswered)} câu chưa trả lời. Nộp xong sẽ không sửa được nữa.`}
+				{submit.isError && (
+					<Alert variant="error" className="mt-3">
+						{describeError(submit.error)}
+					</Alert>
+				)}
+			</ConfirmDialog>
+		</div>
+	)
 }

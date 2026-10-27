@@ -4,25 +4,25 @@ import { RegisterForm } from '@/features/auth/components/RegisterForm'
 import { TextLink } from '@/shared/ui/TextLink'
 
 export function RegisterPage() {
-  const [searchParams] = useSearchParams()
+	const [searchParams] = useSearchParams()
 
-  return (
-    <>
-      <title>Đăng ký · IELTS Prep</title>
-      <AuthCard
-        title="Tạo tài khoản"
-        description="Thư viện đề và lịch sử làm bài của bạn là riêng tư."
-        footer={
-          <>
-            Đã có tài khoản?{' '}
-            <TextLink to={{ pathname: '/login', search: searchParams.toString() }}>
-              Đăng nhập
-            </TextLink>
-          </>
-        }
-      >
-        <RegisterForm />
-      </AuthCard>
-    </>
-  )
+	return (
+		<>
+			<title>Đăng ký · IELTS Prep</title>
+			<AuthCard
+				title="Tạo tài khoản"
+				description="Thư viện đề và lịch sử làm bài của bạn là riêng tư."
+				footer={
+					<>
+						Đã có tài khoản?{' '}
+						<TextLink to={{ pathname: '/login', search: searchParams.toString() }}>
+							Đăng nhập
+						</TextLink>
+					</>
+				}
+			>
+				<RegisterForm />
+			</AuthCard>
+		</>
+	)
 }

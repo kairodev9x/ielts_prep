@@ -14,77 +14,77 @@ export const INVALID_CREDENTIALS_MESSAGE = 'Email hoặc mật khẩu không đ�
 
 /** On success the session refreshes and RequireGuest moves the learner on. */
 export function LoginForm() {
-  const loginMutation = useLogin()
-  const { values, setField, errors, setErrors } = useFormState<LoginValues>({
-    email: '',
-    password: '',
-  })
-  const [formError, setFormError] = useState<string | null>(null)
+	const loginMutation = useLogin()
+	const { values, setField, errors, setErrors } = useFormState<LoginValues>({
+		email: '',
+		password: '',
+	})
+	const [formError, setFormError] = useState<string | null>(null)
 
-  const emailRef = useRef<HTMLInputElement>(null)
-  const passwordRef = useRef<HTMLInputElement>(null)
+	const emailRef = useRef<HTMLInputElement>(null)
+	const passwordRef = useRef<HTMLInputElement>(null)
 
-  function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
-    event.preventDefault()
-    setFormError(null)
+	function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
+		event.preventDefault()
+		setFormError(null)
 
-    const validation = validateLogin(values)
-    if (hasErrors(validation)) {
-      setErrors(validation)
-      const fieldRefs = { email: emailRef, password: passwordRef }
-      const field = firstInvalidField(FIELD_ORDER, validation)
-      if (field !== undefined) fieldRefs[field].current?.focus()
-      return
-    }
+		const validation = validateLogin(values)
+		if (hasErrors(validation)) {
+			setErrors(validation)
+			const fieldRefs = { email: emailRef, password: passwordRef }
+			const field = firstInvalidField(FIELD_ORDER, validation)
+			if (field !== undefined) fieldRefs[field].current?.focus()
+			return
+		}
 
-    loginMutation.mutate(
-      { email: values.email.trim(), password: values.password },
-      {
-        onError: (error) => {
-          setFormError(
-            error instanceof ValidationError ? INVALID_CREDENTIALS_MESSAGE : describeError(error),
-          )
-        },
-      },
-    )
-  }
+		loginMutation.mutate(
+			{ email: values.email.trim(), password: values.password },
+			{
+				onError: (error) => {
+					setFormError(
+						error instanceof ValidationError ? INVALID_CREDENTIALS_MESSAGE : describeError(error),
+					)
+				},
+			},
+		)
+	}
 
-  return (
-    <form noValidate onSubmit={handleSubmit} className="flex flex-col gap-5">
-      {formError !== null && <Alert variant="error">{formError}</Alert>}
+	return (
+		<form noValidate onSubmit={handleSubmit} className="flex flex-col gap-5">
+			{formError !== null && <Alert variant="error">{formError}</Alert>}
 
-      <TextField
-        ref={emailRef}
-        label="Email"
-        type="email"
-        name="email"
-        autoComplete="email"
-        inputMode="email"
-        required
-        value={values.email}
-        error={errors.email}
-        onChange={(event) => {
-          setField('email', event.target.value)
-        }}
-      />
+			<TextField
+				ref={emailRef}
+				label="Email"
+				type="email"
+				name="email"
+				autoComplete="email"
+				inputMode="email"
+				required
+				value={values.email}
+				error={errors.email}
+				onChange={(event) => {
+					setField('email', event.target.value)
+				}}
+			/>
 
-      <TextField
-        ref={passwordRef}
-        label="Mật khẩu"
-        type="password"
-        name="password"
-        autoComplete="current-password"
-        required
-        value={values.password}
-        error={errors.password}
-        onChange={(event) => {
-          setField('password', event.target.value)
-        }}
-      />
+			<TextField
+				ref={passwordRef}
+				label="Mật khẩu"
+				type="password"
+				name="password"
+				autoComplete="current-password"
+				required
+				value={values.password}
+				error={errors.password}
+				onChange={(event) => {
+					setField('password', event.target.value)
+				}}
+			/>
 
-      <Button type="submit" size="lg" fullWidth isLoading={loginMutation.isPending}>
-        Đăng nhập
-      </Button>
-    </form>
-  )
+			<Button type="submit" size="lg" fullWidth isLoading={loginMutation.isPending}>
+				Đăng nhập
+			</Button>
+		</form>
+	)
 }

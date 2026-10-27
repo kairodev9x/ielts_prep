@@ -1,12 +1,12 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import {
-  fetchWritingBands,
-  fetchWritingCriteria,
-  fetchWritingSubmission,
-  fetchWritingSubmissions,
-  retryGrading,
-  submitEssay,
-  type SubmitEssayInput,
+	fetchWritingBands,
+	fetchWritingCriteria,
+	fetchWritingSubmission,
+	fetchWritingSubmissions,
+	retryGrading,
+	submitEssay,
+	type SubmitEssayInput,
 } from '@/features/writing/api/writingApi'
 import { isGradingPending } from '@/features/writing/essay'
 import { queryKeys } from '@/shared/api/queryKeys'
@@ -15,45 +15,45 @@ import { queryKeys } from '@/shared/api/queryKeys'
 export const GRADING_POLL_INTERVAL_MS = 3000
 
 export function useWritingSubmission(id: number) {
-  return useQuery({
-    queryKey: queryKeys.writingSubmission(id),
-    queryFn: () => fetchWritingSubmission(id),
-    refetchInterval: (query) =>
-      query.state.data !== undefined && isGradingPending(query.state.data.status)
-        ? GRADING_POLL_INTERVAL_MS
-        : false,
-  })
+	return useQuery({
+		queryKey: queryKeys.writingSubmission(id),
+		queryFn: () => fetchWritingSubmission(id),
+		refetchInterval: (query) =>
+			query.state.data !== undefined && isGradingPending(query.state.data.status)
+				? GRADING_POLL_INTERVAL_MS
+				: false,
+	})
 }
 
 export function useWritingSubmissions() {
-  return useQuery({ queryKey: queryKeys.writingSubmissions, queryFn: fetchWritingSubmissions })
+	return useQuery({ queryKey: queryKeys.writingSubmissions, queryFn: fetchWritingSubmissions })
 }
 
 export function useWritingCriteria() {
-  return useQuery({ queryKey: queryKeys.writingCriteria, queryFn: fetchWritingCriteria })
+	return useQuery({ queryKey: queryKeys.writingCriteria, queryFn: fetchWritingCriteria })
 }
 
 export function useWritingBands() {
-  return useQuery({ queryKey: queryKeys.writingBands, queryFn: fetchWritingBands })
+	return useQuery({ queryKey: queryKeys.writingBands, queryFn: fetchWritingBands })
 }
 
 export function useSubmitEssay() {
-  const queryClient = useQueryClient()
-  return useMutation({
-    mutationFn: (input: SubmitEssayInput) => submitEssay(input),
-    onSuccess: (submission) => {
-      queryClient.setQueryData(queryKeys.writingSubmission(submission.id), submission)
-      void queryClient.invalidateQueries({ queryKey: queryKeys.writingSubmissions })
-    },
-  })
+	const queryClient = useQueryClient()
+	return useMutation({
+		mutationFn: (input: SubmitEssayInput) => submitEssay(input),
+		onSuccess: (submission) => {
+			queryClient.setQueryData(queryKeys.writingSubmission(submission.id), submission)
+			void queryClient.invalidateQueries({ queryKey: queryKeys.writingSubmissions })
+		},
+	})
 }
 
 export function useRetryGrading(id: number) {
-  const queryClient = useQueryClient()
-  return useMutation({
-    mutationFn: () => retryGrading(id),
-    onSuccess: (submission) => {
-      queryClient.setQueryData(queryKeys.writingSubmission(id), submission)
-    },
-  })
+	const queryClient = useQueryClient()
+	return useMutation({
+		mutationFn: () => retryGrading(id),
+		onSuccess: (submission) => {
+			queryClient.setQueryData(queryKeys.writingSubmission(id), submission)
+		},
+	})
 }

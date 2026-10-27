@@ -20,43 +20,43 @@ import { WritingResultPage } from '@/features/writing/pages/WritingResultPage'
 import { AttemptResultPage } from '@/features/practice/pages/AttemptResultPage'
 
 export const routes: RouteObject[] = [
-  {
-    errorElement: <RouteErrorPage />,
-    children: [
-      {
-        element: <RequireGuest />,
-        children: [
-          {
-            element: <AuthLayout />,
-            children: [
-              { path: 'login', element: <LoginPage /> },
-              { path: 'register', element: <RegisterPage /> },
-            ],
-          },
-        ],
-      },
-      {
-        element: <RequireAuth />,
-        children: [
-          {
-            element: <AppLayout />,
-            children: [
-              { index: true, element: <HomePage /> },
-              { path: 'exams', element: <LibraryPage /> },
-              { path: 'imports', element: <ImportsPage /> },
-              { path: 'imports/new', element: <ImportUploadPage /> },
-              { path: 'exam-versions/:examVersionId/review', element: <ExamReviewPage /> },
-              { path: 'attempts/:attemptId', element: <AttemptPage /> },
-              { path: 'attempts/:attemptId/result', element: <AttemptResultPage /> },
-              { path: 'writing', element: <WritingHistoryPage /> },
-              { path: 'writing/new', element: <WritingNewPage /> },
-              { path: 'writing/:submissionId', element: <WritingResultPage /> },
-              { path: 'stats', element: <StatsPage /> },
-            ],
-          },
-        ],
-      },
-      { path: '*', element: <NotFoundPage /> },
-    ],
-  },
+	{
+		errorElement: <RouteErrorPage />,
+		children: [
+			{
+				element: <RequireGuest />,
+				children: [
+					{
+						element: <AuthLayout />,
+						children: [
+							{ path: 'login', element: <LoginPage /> },
+							{ path: 'register', element: <RegisterPage /> },
+						],
+					},
+				],
+			},
+			{
+				element: <RequireAuth />,
+				children: [
+					{
+						element: <AppLayout />,
+						children: [
+							{ index: true, element: <HomePage /> },
+							{ path: 'exams', element: <LibraryPage /> },
+							{ path: 'imports', element: <ImportsPage /> },
+							{ path: 'imports/new', element: <ImportUploadPage /> },
+							{ path: 'exam-versions/:examVersionId/review', element: <ExamReviewPage /> },
+							{ path: 'attempts/:attemptId', element: <AttemptPage /> },
+							{ path: 'attempts/:attemptId/result', element: <AttemptResultPage /> },
+							{ path: 'writing', element: <WritingHistoryPage /> },
+							{ path: 'writing/new', element: <WritingNewPage /> },
+							{ path: 'writing/:submissionId', element: <WritingResultPage /> },
+							{ path: 'stats', element: <StatsPage /> },
+						],
+					},
+				],
+			},
+			{ path: '*', element: <NotFoundPage /> },
+		],
+	},
 ]
