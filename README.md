@@ -110,7 +110,7 @@ API response types for the SPA are **generated** from the backend's Data resourc
 
 ## Quality
 
-- **Tests:** 611 backend tests (actions against a real MySQL database, HTTP tests per endpoint covering 401 / 404 for other learners' records / 409 / 422, value objects, scoring and band tables) and 198 frontend tests (pure logic, shared components, user flows through the real route tree, written against the acceptance criteria in [`SPEC.md`](SPEC.md)).
+- **Tests:** 634 backend tests (actions against a real MySQL database, HTTP tests per endpoint covering 401 / 404 for other learners' records / 409 / 422, value objects, scoring and band tables) and 204 frontend tests (pure logic, shared components, user flows through the real route tree, written against the acceptance criteria in [`SPEC.md`](SPEC.md)).
 - **Mutation checks:** new tests are checked by deliberately breaking the code they cover and confirming they fail.
 - **Gates:** `scripts/check.sh` and CI run every gate; nothing is baselined or suppressed:
   - Backend: Pint, Deptrac, Larastan, PHPUnit, generated-types freshness.
