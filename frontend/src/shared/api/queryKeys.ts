@@ -8,6 +8,7 @@ export const queryKeys = {
 	attempt: (id: number) => ['attempts', id] as const,
 	mastery: ['stats', 'mastery'] as const,
 	readingBands: ['stats', 'reading-bands'] as const,
+	recommendations: ['stats', 'recommendations'] as const,
 	writingCriteria: ['stats', 'writing-criteria'] as const,
 	writingBands: ['stats', 'writing-bands'] as const,
 	writingSubmissions: ['writing-submissions'] as const,

@@ -1,9 +1,10 @@
 import { MasteryOverviewPanel } from '@/features/profile/components/MasteryOverviewPanel'
+import { PracticeRecommendationsPanel } from '@/features/profile/components/PracticeRecommendationsPanel'
 import { ReadingBandPanel } from '@/features/profile/components/ReadingBandPanel'
 import { WritingBandPanel } from '@/features/profile/components/WritingBandPanel'
 import { WritingCriteriaPanel } from '@/features/profile/components/WritingCriteriaPanel'
 
-/** S-50 Thống kê: Reading mastery and bands, Writing criteria and bands. */
+/** S-50 Thống kê: Reading mastery, what to practise and bands; Writing criteria and bands. */
 export function StatsPage() {
 	return (
 		<div className="flex flex-col gap-8">
@@ -15,6 +16,7 @@ export function StatsPage() {
 				</p>
 			</header>
 			<MasteryOverviewPanel />
+			<PracticeRecommendationsPanel />
 			<ReadingBandPanel />
 			<WritingCriteriaPanel />
 			<WritingBandPanel />

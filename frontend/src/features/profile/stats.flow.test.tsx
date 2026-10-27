@@ -59,6 +59,7 @@ function setup(routes: Record<string, MockResponse> = {}) {
 		'GET /api/stats/mastery': { body: { data: overview } },
 		'GET /api/stats/reading-bands': { body: { data: bands } },
 		'GET /api/stats/writing-criteria': { body: { data: writingCriteria } },
+		'GET /api/recommendations': { body: { data: [] } },
 		'GET /api/stats/writing-bands': {
 			body: { data: [{ submissionId: 4, band: 6.5, gradedAt: '2026-10-25T10:00:00+00:00' }] },
 		},

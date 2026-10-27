@@ -8,7 +8,13 @@ import {
 	readString,
 } from '@/shared/api/parse'
 import { readQuestionType } from '@/shared/ielts/readers'
-import { type BandPoint, type MasteryOverview, type QuestionTypeMastery } from '@/types/api/stats'
+import {
+	type BandPoint,
+	type MasteryOverview,
+	type PracticeRecommendation,
+	type QuestionTypeMastery,
+	type RecommendedPassage,
+} from '@/types/api/stats'
 
 export async function fetchMastery(): Promise<MasteryOverview> {
 	return readOverview(unwrapData(await apiRequest('/api/stats/mastery')), 'data')
@@ -16,6 +22,10 @@ export async function fetchMastery(): Promise<MasteryOverview> {
 
 export async function fetchReadingBands(): Promise<BandPoint[]> {
 	return readList(readBandPoint)(unwrapData(await apiRequest('/api/stats/reading-bands')), 'data')
+}
+
+export async function fetchRecommendations(): Promise<PracticeRecommendation[]> {
+	return readList(readRecommendation)(unwrapData(await apiRequest('/api/recommendations')), 'data')
 }
 
 function readTypeMastery(value: unknown, path: string): QuestionTypeMastery {
@@ -48,5 +58,32 @@ function readBandPoint(value: unknown, path: string): BandPoint {
 		band: readNumber(point['band'], `${path}.band`),
 		rawScore: readNumber(point['rawScore'], `${path}.rawScore`),
 		scoredAt: readString(point['scoredAt'], `${path}.scoredAt`),
+	}
+}
+
+function readRecommendation(value: unknown, path: string): PracticeRecommendation {
+	const recommendation = readRecord(value, path)
+	return {
+		questionType: readQuestionType(recommendation['questionType'], `${path}.questionType`),
+		mastery: readNumber(recommendation['mastery'], `${path}.mastery`),
+		sampleSize: readNumber(recommendation['sampleSize'], `${path}.sampleSize`),
+		passages: readList(readRecommendedPassage)(recommendation['passages'], `${path}.passages`),
+	}
+}
+
+function readRecommendedPassage(value: unknown, path: string): RecommendedPassage {
+	const passage = readRecord(value, path)
+	return {
+		examId: readNumber(passage['examId'], `${path}.examId`),
+		examTitle: readString(passage['examTitle'], `${path}.examTitle`),
+		examVersionId: readNumber(passage['examVersionId'], `${path}.examVersionId`),
+		sectionId: readNumber(passage['sectionId'], `${path}.sectionId`),
+		position: readNumber(passage['position'], `${path}.position`),
+		title: readNullable(readString)(passage['title'], `${path}.title`),
+		questionCount: readNumber(passage['questionCount'], `${path}.questionCount`),
+		lastPractisedAt: readNullable(readString)(
+			passage['lastPractisedAt'],
+			`${path}.lastPractisedAt`,
+		),
 	}
 }

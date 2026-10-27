@@ -45,6 +45,7 @@ function setup(routes: Record<string, MockResponse>) {
 		'GET /api/attempts/in-progress': { body: { data: [] } },
 		'GET /api/stats/mastery': noWeaknesses,
 		'GET /api/stats/writing-criteria': noCriteria,
+		'GET /api/recommendations': { body: { data: [] } },
 		...routes,
 	})
 	return renderApp('/')

@@ -3,6 +3,7 @@ import { useExams } from '@/features/exams/api/queries'
 import { ContinueAttempts } from '@/features/home/components/ContinueAttempts'
 import { GettingStarted } from '@/features/home/components/GettingStarted'
 import { ImportActivity } from '@/features/home/components/ImportActivity'
+import { SuggestedPractice } from '@/features/home/components/SuggestedPractice'
 import { TopWeaknesses } from '@/features/home/components/TopWeaknesses'
 import { useImports } from '@/features/imports/api/queries'
 import { describeError } from '@/shared/api/errors'
@@ -59,6 +60,7 @@ export function HomePage() {
 					<ContinueAttempts />
 					<ImportActivity />
 					<TopWeaknesses />
+					<SuggestedPractice />
 				</>
 			)}
 		</div>
