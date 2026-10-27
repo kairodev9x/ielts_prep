@@ -71,6 +71,8 @@ return static function (DeptracConfig $config): void {
                 $publicApi['LearnerProfile'],
                 $publicApi['Practice'],
                 $publicApi['Assessment'],
+                // Passages to recommend for practice (ADR-0018).
+                $publicApi['Exam'],
             ),
 
             // Adapters implement interfaces owned by the domains that use AI (ADR-0008).
