@@ -8,6 +8,7 @@ use App\Learner\Controllers\CurrentLearnerController;
 use App\Learner\Controllers\ListAttemptsInProgressController;
 use App\Learner\Controllers\ListExamsController;
 use App\Learner\Controllers\ListImportsController;
+use App\Learner\Controllers\ListPracticeRecommendationsController;
 use App\Learner\Controllers\ListReadingBandsController;
 use App\Learner\Controllers\ListWritingBandsController;
 use App\Learner\Controllers\ListWritingSubmissionsController;
@@ -63,6 +64,9 @@ Route::middleware('auth:sanctum')->group(function (): void {
     Route::get('/stats/reading-bands', ListReadingBandsController::class);
     Route::get('/stats/writing-criteria', ShowWritingCriteriaController::class);
     Route::get('/stats/writing-bands', ListWritingBandsController::class);
+
+    // Practice recommendations by weakness (SPEC US-51).
+    Route::get('/recommendations', ListPracticeRecommendationsController::class);
 
     // Exam library and draft review (SPEC US-12, US-20). Another learner's record answers 404.
     Route::get('/exams', ListExamsController::class);

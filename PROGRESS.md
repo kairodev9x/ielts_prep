@@ -5,7 +5,7 @@ Cập nhật cuối mỗi phiên. Mới nhất ở trên.
 ## Trạng thái hiện tại
 
 - **Milestone:** M7 — gợi ý luyện tập theo điểm yếu (MVP M0–M6 xong)
-- **Task tiếp theo:** M7-03 API `GET /recommendations`. Vẫn chờ API key: chạy thật M2-05, M5-04 (quyết "trường AI không chắc" US-12 AC3 cùng lúc), M2-06 eval, ảnh chụp README
+- **Task tiếp theo:** M7-04 frontend gợi ý luyện tập (S-50, S-00). Vẫn chờ API key: chạy thật M2-05, M5-04 (quyết "trường AI không chắc" US-12 AC3 cùng lúc), M2-06 eval, ảnh chụp README
 - **Hoãn (người dùng quyết 2026-10-22):** chạy tay PDF thật của M2-05, chạy thử chấm Writing thật của M5-04, và M2-06 eval — chưa có API key (gói Claude không dùng được cho API); làm sau khi có key. Mock là extractor mặc định.
 - **Đang vướng:** —
 
@@ -17,6 +17,7 @@ Cập nhật cuối mỗi phiên. Mới nhất ở trên.
 - Chia task M7 (PLAN), thêm SPEC US-51, ADR-0018 (gợi ý nằm trong LearnerProfile; Exam expose `PublishedPassageCatalog`; Deptrac cho LearnerProfile dùng `ExamPublic`), GLOSSARY: `PracticeRecommendation`, `RecommendedPassage`, `PublishedPassage`.
 - Xong M7-01: `Exam\Contracts\PublishedPassageCatalog::forLearner()` → `PublishedPassage` (đề, version, section, vị trí, tiêu đề, `PassageQuestion` id + dạng; không có đáp án). `ExamVersionQueryBuilder::latestPublished()` (không còn version publish nào số lớn hơn của cùng đề) và `ofSkill()`. 8 test; thử bỏ lọc version mới nhất / lọc state của version mới hơn / đảo dấu so sánh / bỏ lọc skill / bỏ `ownedBy` → đỏ.
 - Xong M7-02: `LearnerProfile\Readers\PracticeRecommendationReader` → `PracticeRecommendation` (dạng yếu + `Mastery` + tối đa 3 `RecommendedPassage`) cho 3 dạng yếu nhất. Xếp: chưa làm trong 7 ngày (`RECENT_DAYS`, mốc đúng 7 ngày coi là không gần đây) → nhiều câu dạng đó hơn → làm lâu hơn / chưa làm. Lần làm gần nhất = `max(occurred_at)` theo câu (`QuestionOutcomeQueryBuilder::lastOccurrenceOf`) gộp theo passage. Test dùng catalog giả (catalog thật đã có test ở M7-01). 9 test; 8 mutation (đảo thứ tự số câu, bỏ ưu tiên chưa làm gần đây, đổi `>` thành `>=` ở mốc 7 ngày, null xếp cuối, bỏ giới hạn 3 dạng / 3 passage, bỏ lấy mốc mới nhất trong passage, bỏ `ownedBy`) → đỏ.
+- Xong M7-03: `GET /api/recommendations` (`ListPracticeRecommendationsController`) → `PracticeRecommendationResource` (`questionType`, `mastery`, `sampleSize`, `passages`) + `RecommendedPassageResource` (đề, version, section, vị trí, tiêu đề, `questionCount`, `lastPractisedAt`). Type TS sinh lại. 4 HTTP test (401, rỗng khi không có điểm yếu, JSON đầy đủ, dạng yếu không có passage — đề người khác không lọt vào).
 
 ### 2026-10-27 (phiên 11 — việc sau MVP người dùng duyệt)
 - **Người dùng quyết:** bản ghi người khác → 404; nhận xét Writing giữ tiếng Việt; ADR-0005 giữ một policy chung + thêm chấm theo nhóm cho "Choose TWO"; chấp nhận bảng band hiện tại (mốc ielts.org + bảng sách Cambridge); làm thư viện S-20 và throttle đăng ký; "trường AI không chắc" quyết cùng lúc chạy M2-05 thật.

@@ -183,6 +183,12 @@ readonly from: number,
 readonly to: number,
 };
 export type PaginatedDataCollection<TKey, TValue> = LengthAwarePaginator<TKey, TValue>;
+export type PracticeRecommendationResource = {
+readonly questionType: QuestionType,
+readonly mastery: number,
+readonly sampleSize: number,
+readonly passages: RecommendedPassageResource[],
+};
 export type QuestionGroupResource = {
 readonly id: number,
 readonly position: number,
@@ -221,6 +227,16 @@ export type QuestionTypeResultResource = {
 readonly questionType: QuestionType,
 readonly correct: number,
 readonly total: number,
+};
+export type RecommendedPassageResource = {
+readonly examId: number,
+readonly examTitle: string,
+readonly examVersionId: number,
+readonly sectionId: number,
+readonly position: number,
+readonly title: string | null,
+readonly questionCount: number,
+readonly lastPractisedAt: string | null,
 };
 export type SavedAnswerResource = {
 readonly questionId: number,
