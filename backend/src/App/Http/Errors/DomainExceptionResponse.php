@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Errors;
 
+use Domain\Assessment\Exceptions\InvalidEssay;
 use Domain\Exam\Contracts\Exceptions\InvalidExamDraft;
 use Domain\Exam\Contracts\Exceptions\PublishedExamNotFound;
 use Domain\Exam\Exceptions\ExamVersionNotPublishable;
@@ -31,6 +32,7 @@ final class DomainExceptionResponse
         InvalidAnswerKey::class => 422,
         InvalidExamDraft::class => 422,
         InvalidImport::class => 422,
+        InvalidEssay::class => 422,
         InvalidAttempt::class => 422,
         QuestionNotInAttempt::class => 422,
         PublishedExamNotFound::class => 404,

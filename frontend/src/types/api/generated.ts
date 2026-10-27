@@ -53,6 +53,24 @@ readonly band: number,
 readonly rawScore: number,
 readonly scoredAt: string,
 };
+export type CriterionMasteryResource = {
+readonly criterion: WritingCriterion,
+readonly averageBand: number | null,
+readonly sampleSize: number,
+readonly isWeakness: boolean,
+};
+export type CriterionOverviewResource = {
+readonly criteria: CriterionMasteryResource[],
+readonly window: number,
+readonly minEssays: number,
+readonly gap: number,
+};
+export type CriterionScoreResource = {
+readonly criterion: WritingCriterion,
+readonly band: number,
+readonly feedback: string,
+readonly issues: WritingIssueResource[],
+};
 export type CursorPaginatedDataCollection<TKey, TValue> = CursorPaginator<TKey, TValue>;
 export type CursorPaginator<TKey, TValue> = {
 data: TKey extends string ? Record<TKey, TValue> : TValue[],
@@ -91,6 +109,7 @@ readonly skill: Skill,
 readonly sections: SectionResource[],
 };
 export type ExamVersionStatus = 'draft' | 'published';
+export type GradingFailure = 'invalid_ai_response' | 'grading_error';
 export type ImportFailure = 'invalid_ai_response' | 'invalid_draft' | 'unreadable_pdf' | 'extraction_error';
 export type ImportResource = {
 readonly id: number,
@@ -214,4 +233,35 @@ export type WordLimitResource = {
 readonly maxWords: number,
 readonly allowsNumber: boolean,
 };
+export type WritingBandPointResource = {
+readonly submissionId: number,
+readonly band: number,
+readonly gradedAt: string,
+};
 export type WritingCriterion = 'task_response' | 'coherence_cohesion' | 'lexical_resource' | 'grammatical_range';
+export type WritingIssueResource = {
+readonly excerpt: string,
+readonly suggestion: string,
+readonly explanation: string,
+};
+export type WritingStatus = 'submitted' | 'grading' | 'graded' | 'failed';
+export type WritingSubmissionResource = {
+readonly id: number,
+readonly prompt: string,
+readonly essay: string,
+readonly wordCount: number,
+readonly status: WritingStatus,
+readonly overallBand: number | null,
+readonly criteria: CriterionScoreResource[] | null,
+readonly failureCode: GradingFailure | null,
+readonly submittedAt: string,
+readonly gradedAt: string | null,
+};
+export type WritingSubmissionSummaryResource = {
+readonly id: number,
+readonly prompt: string,
+readonly wordCount: number,
+readonly status: WritingStatus,
+readonly overallBand: number | null,
+readonly submittedAt: string,
+};

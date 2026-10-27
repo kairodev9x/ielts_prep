@@ -4,15 +4,19 @@ declare(strict_types=1);
 
 namespace App\Providers;
 
+use App\Learner\Policies\LearnerOwnsRecord;
 use Domain\Assessment\Grading\EssayGrader;
+use Domain\Assessment\Models\WritingSubmission;
 use Illuminate\Support\Facades\Config;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\ServiceProvider;
 use Support\Ai\ClaudeClient;
 use Support\Ai\ClaudeEssayGrader;
 use Support\Ai\MockEssayGrader;
 
 /**
- * Wires the Assessment domain's grader to its adapter in Support.
+ * Wires the Assessment domain's grader to its adapter in Support, and its essays to the
+ * ownership policy.
  */
 final class AssessmentServiceProvider extends ServiceProvider
 {
@@ -40,5 +44,10 @@ final class AssessmentServiceProvider extends ServiceProvider
                 fallbacks: Config::boolean('ai.fallbacks'),
             );
         });
+    }
+
+    public function boot(): void
+    {
+        Gate::policy(WritingSubmission::class, LearnerOwnsRecord::class);
     }
 }

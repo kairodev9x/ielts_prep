@@ -7,7 +7,10 @@ use App\Learner\Controllers\CurrentLearnerController;
 use App\Learner\Controllers\ListExamsController;
 use App\Learner\Controllers\ListImportsController;
 use App\Learner\Controllers\ListReadingBandsController;
+use App\Learner\Controllers\ListWritingBandsController;
+use App\Learner\Controllers\ListWritingSubmissionsController;
 use App\Learner\Controllers\PublishExamVersionController;
+use App\Learner\Controllers\RetryGradingController;
 use App\Learner\Controllers\RetryImportController;
 use App\Learner\Controllers\RevisePassageController;
 use App\Learner\Controllers\ReviseQuestionController;
@@ -18,9 +21,12 @@ use App\Learner\Controllers\ShowAttemptResultController;
 use App\Learner\Controllers\ShowExamVersionController;
 use App\Learner\Controllers\ShowImportController;
 use App\Learner\Controllers\ShowMasteryController;
+use App\Learner\Controllers\ShowWritingCriteriaController;
+use App\Learner\Controllers\ShowWritingSubmissionController;
 use App\Learner\Controllers\StartAttemptController;
 use App\Learner\Controllers\StartImportController;
 use App\Learner\Controllers\SubmitAttemptController;
+use App\Learner\Controllers\SubmitEssayController;
 use Illuminate\Support\Facades\Route;
 
 // Loaded from routes/api.php: every route here is prefixed with /api.
@@ -42,9 +48,17 @@ Route::middleware('auth:sanctum')->group(function (): void {
     Route::post('/attempts/{attempt}/submit', SubmitAttemptController::class)->can('update', 'attempt');
     Route::get('/attempts/{attempt}/result', ShowAttemptResultController::class)->can('view', 'attempt');
 
+    // Writing Task 2 (SPEC US-40–US-42).
+    Route::post('/writing-submissions', SubmitEssayController::class);
+    Route::get('/writing-submissions', ListWritingSubmissionsController::class);
+    Route::get('/writing-submissions/{writingSubmission}', ShowWritingSubmissionController::class)->can('view', 'writingSubmission');
+    Route::post('/writing-submissions/{writingSubmission}/retry', RetryGradingController::class)->can('update', 'writingSubmission');
+
     // Statistics (SPEC US-50).
     Route::get('/stats/mastery', ShowMasteryController::class);
     Route::get('/stats/reading-bands', ListReadingBandsController::class);
+    Route::get('/stats/writing-criteria', ShowWritingCriteriaController::class);
+    Route::get('/stats/writing-bands', ListWritingBandsController::class);
 
     // Exam library and draft review (SPEC US-12, US-20). Another learner's record answers 403.
     Route::get('/exams', ListExamsController::class);

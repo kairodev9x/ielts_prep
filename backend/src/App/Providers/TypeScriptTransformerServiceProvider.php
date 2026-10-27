@@ -22,7 +22,7 @@ final class TypeScriptTransformerServiceProvider extends TypeScriptTransformerAp
         $config
             ->extension(new LaravelDataTypeScriptTransformerExtension)
             ->transformer(EnumTransformer::class)
-            ->transformDirectories(app_path('Learner/Resources'), base_path('src/Domain/Shared/Enums'), base_path('src/Domain/Import/Enums'), base_path('src/Domain/Practice/Enums'))
+            ->transformDirectories(app_path('Learner/Resources'), base_path('src/Domain/Shared/Enums'), base_path('src/Domain/Import/Enums'), base_path('src/Domain/Practice/Enums'), base_path('src/Domain/Assessment/Enums'))
             ->outputDirectory(base_path('../frontend/src/types/api'))
             ->writer(new FlatModuleWriter('generated.ts'))
             ->withoutManifest();
