@@ -2,13 +2,11 @@
 
 declare(strict_types=1);
 
-namespace Domain\Import\Exceptions;
-
-use Domain\Shared\Exceptions\DomainException;
+namespace Domain\Shared\Exceptions;
 
 /**
  * The AI service refused the request itself (invalid request, file too large, bad API
- * key). Retrying the same request would fail again, so the import fails.
+ * key). Retrying the same request would fail again, so the import or grading fails.
  */
 final class AiRequestRejected extends DomainException
 {

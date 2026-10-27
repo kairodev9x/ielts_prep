@@ -5,11 +5,11 @@ declare(strict_types=1);
 namespace Tests\Support\Ai;
 
 use Domain\Import\Data\ExtractionInput;
-use Domain\Import\Exceptions\AiRequestRejected;
 use Domain\Import\Exceptions\InvalidAiResponse;
 use Domain\Import\Extraction\ExamExtractor;
 use Domain\Shared\Enums\Module;
 use Domain\Shared\Enums\QuestionType;
+use Domain\Shared\Exceptions\AiRequestRejected;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\Config;

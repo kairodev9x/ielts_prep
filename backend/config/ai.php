@@ -21,6 +21,15 @@ return [
         'prompt' => 'import/extract-reading.v1',
     ],
 
+    'grade' => [
+        'model' => env('AI_GRADE_MODEL', 'claude-opus-5-5'),
+        'effort' => env('AI_GRADE_EFFORT', 'medium'),
+        'max_tokens' => (int) env('AI_GRADE_MAX_TOKENS', 16000),
+        'prompt' => 'assessment/grade-task2.v1',
+        // Below the GradeEssayJob timeout (300 s) so the job can record the failure itself.
+        'timeout_seconds' => (int) env('AI_GRADE_TIMEOUT_SECONDS', 240),
+    ],
+
     // Anthropic's request limit for PDF input (32 MB, base64 included).
     'max_request_bytes' => 32 * 1024 * 1024,
 ];

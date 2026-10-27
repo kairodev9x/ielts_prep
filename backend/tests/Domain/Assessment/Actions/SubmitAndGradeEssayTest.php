@@ -26,6 +26,7 @@ use Domain\Assessment\States\Failed;
 use Domain\Assessment\States\Graded;
 use Domain\Assessment\States\Grading;
 use Domain\Assessment\States\Submitted;
+use Domain\Shared\Exceptions\AiRequestRejected;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Queue;
@@ -107,6 +108,18 @@ final class SubmitAndGradeEssayTest extends TestCase
         $this->assertInstanceOf(Failed::class, $stored->state);
         $this->assertSame(GradingFailure::InvalidAiResponse, $stored->failure_code);
         Event::assertDispatched(GradingFailed::class, fn (GradingFailed $event): bool => $event->failureCode === 'invalid_ai_response');
+    }
+
+    public function test_a_request_the_ai_service_rejects_fails_the_grading(): void
+    {
+        $this->graderThrows(AiRequestRejected::because('HTTP 400 prompt is too long'));
+        $submission = WritingSubmission::factory()->create();
+
+        app(GradeEssay::class)->execute($submission->id);
+
+        $stored = WritingSubmission::query()->findOrFail($submission->id);
+        $this->assertInstanceOf(Failed::class, $stored->state);
+        $this->assertSame(GradingFailure::GradingError, $stored->failure_code);
     }
 
     public function test_a_temporary_error_is_left_to_the_queue_and_its_last_failure_is_recorded(): void

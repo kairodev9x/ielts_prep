@@ -13,6 +13,7 @@ use Domain\Assessment\Grading\EssayGrader;
 use Domain\Assessment\Models\WritingSubmission;
 use Domain\Assessment\States\Grading;
 use Domain\Assessment\States\Submitted;
+use Domain\Shared\Exceptions\AiRequestRejected;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -41,6 +42,10 @@ final readonly class GradeEssay
             ));
         } catch (InvalidGradingResponse $exception) {
             $this->recordFailure->execute($submission->id, GradingFailure::InvalidAiResponse, $exception->getMessage());
+
+            return;
+        } catch (AiRequestRejected $exception) {
+            $this->recordFailure->execute($submission->id, GradingFailure::GradingError, $exception->getMessage());
 
             return;
         }

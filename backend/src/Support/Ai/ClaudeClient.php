@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Support\Ai;
 
-use Domain\Import\Exceptions\AiRequestRejected;
+use Domain\Shared\Exceptions\AiRequestRejected;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Support\Facades\Http;
 

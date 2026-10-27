@@ -5,11 +5,16 @@ Cập nhật cuối mỗi phiên. Mới nhất ở trên.
 ## Trạng thái hiện tại
 
 - **Milestone:** M5 — Writing Task 2
-- **Task tiếp theo:** M5-04 `ClaudeEssayGrader` (cần API key để chạy thật; code + test bằng `Http::fake` làm được)
-- **Hoãn (người dùng quyết 2026-10-22):** chạy tay PDF thật của M2-05 và M2-06 eval — chưa có API key (gói Claude không dùng được cho API); làm sau khi có key. Mock là extractor mặc định.
+- **Task tiếp theo:** M5-05 Listener `UpdateMasteryOnEssayGraded`
+- **Hoãn (người dùng quyết 2026-10-22):** chạy tay PDF thật của M2-05, chạy thử chấm Writing thật của M5-04, và M2-06 eval — chưa có API key (gói Claude không dùng được cho API); làm sau khi có key. Mock là extractor mặc định.
 - **Đang vướng:** —
 
 ## Nhật ký
+
+### 2026-10-27 (phiên 10 — M5)
+- Xong M5-04 (code + test; chạy thật chờ API key như M2-05): `Support\Ai\ClaudeEssayGrader` — prompt `resources/prompts/assessment/grade-task2.v1.md` (giám khảo IELTS, chấm 4 tiêu chí theo band descriptors công khai, không tự nâng điểm, < 250 từ bị trừ ở Task Response; đề bài / bài viết bọc thẻ XML và coi là dữ liệu, không phải chỉ dẫn), structured output JSON schema, kiểm `stop_reason` (refusal / max_tokens → `InvalidGradingResponse`), validate lại qua `GradedEssay`, log chỉ model / token / thời gian / band (không log bài). `config/ai.php` nhánh `grade` (model `claude-opus-5-5`, effort `medium`, `max_tokens` 16000, timeout 240 s < job 300 s); `.env.example` thêm `AI_GRADE_MODEL`, `AI_GRADE_EFFORT`. Binding: `testing` hoặc không có key → Mock. `GradeEssay` bắt `AiRequestRejected` → `grading_error`. 9 test mới (`Http::fake`, không gọi API thật).
+- **Cần người dùng xem (quyết định sản phẩm nhỏ):** nhận xét và giải thích lỗi viết **tiếng Việt**, câu trích và gợi ý sửa giữ tiếng Anh — vì người học là người Việt. Đổi được bằng prompt v2.
+- Refactor: `AiRequestRejected` chuyển từ `Import\Exceptions` sang `Shared\Exceptions` (ClaudeClient dùng chung); phần đọc response (stop reason, text, model, token) tách thành `Support\Ai\ClaudeResponse`, extractor và grader cùng dùng — test extractor giữ nguyên, vẫn xanh.
 
 ### 2026-10-22 (phiên 9 — M5)
 - Xong M5-03: `SubmitEssay` (đề bài / bài viết trống → `InvalidEssay`; đếm từ theo khoảng trắng; `Submitted`; `EssaySubmitted`; dispatch `GradeEssayJob` queue `ai` sau commit). `GradeEssay` (nhận việc `Submitted → Grading`, đã xong / đã lỗi → bỏ qua; output AI sai → `Failed` + `invalid_ai_response`; lỗi khác ném lại cho queue). `GradeEssayJob` (tries 3, backoff 60/300, timeout 300 < `retry_after` 660; hết lượt → `grading_error`). `RecordGradingFailure`, `RetryGrading` (chỉ `Failed`, `GradingNotRetryable`). Event `EssayGraded` mang band tổng + band từng tiêu chí + thời điểm chấm (cho M5-05), `GradingFailed`. 9 test (gồm end-to-end trên queue sync với Mock).

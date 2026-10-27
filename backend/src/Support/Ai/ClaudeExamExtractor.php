@@ -7,11 +7,11 @@ namespace Support\Ai;
 use Domain\Import\Data\ExtractedExam;
 use Domain\Import\Data\ExtractionInput;
 use Domain\Import\Data\ExtractionResult;
-use Domain\Import\Exceptions\AiRequestRejected;
 use Domain\Import\Exceptions\InvalidAiResponse;
 use Domain\Import\Extraction\ExamExtractor;
 use Domain\Shared\Data\AiUsage;
 use Domain\Shared\Enums\QuestionType;
+use Domain\Shared\Exceptions\AiRequestRejected;
 use Illuminate\Support\Facades\Log;
 use JsonException;
 use RuntimeException;
@@ -47,12 +47,13 @@ final readonly class ClaudeExamExtractor implements ExamExtractor
         $response = $this->client->createMessage($this->requestFor($input), $this->fallbacks ? [self::FALLBACK_BETA] : []);
         $durationMs = intdiv(hrtime(true) - $startedAt, 1_000_000);
 
-        $exam = ExtractedExam::fromAiResponse($this->decodedAnswer($response));
+        $answer = new ClaudeResponse($response);
+        $exam = ExtractedExam::fromAiResponse($this->decodedAnswer($answer));
         $usage = new AiUsage(
-            model: is_string($response['model'] ?? null) ? $response['model'] : $this->model,
+            model: $answer->model($this->model),
             promptVersion: $this->prompt,
-            inputTokens: self::inputTokens($response),
-            outputTokens: self::usage($response, 'output_tokens'),
+            inputTokens: $answer->inputTokens(),
+            outputTokens: $answer->outputTokens(),
             durationMs: $durationMs,
         );
 
@@ -128,57 +129,26 @@ final readonly class ClaudeExamExtractor implements ExamExtractor
     }
 
     /**
-     * @param  array<mixed>  $response
      * @return array<mixed>
      *
      * @throws InvalidAiResponse
      */
-    private function decodedAnswer(array $response): array
+    private function decodedAnswer(ClaudeResponse $answer): array
     {
         // Check why generation stopped before reading the content.
-        match ($response['stop_reason'] ?? null) {
+        match ($answer->stopReason()) {
             'refusal' => throw InvalidAiResponse::because(['The AI declined to read this document.']),
             'max_tokens' => throw InvalidAiResponse::because(["The answer was cut off at {$this->maxTokens} tokens."]),
             default => null,
         };
 
-        $text = '';
-        foreach (is_array($response['content'] ?? null) ? $response['content'] : [] as $block) {
-            if (is_array($block) && ($block['type'] ?? null) === 'text' && is_string($block['text'] ?? null)) {
-                $text .= $block['text'];
-            }
-        }
-
         try {
-            $decoded = json_decode($text, true, flags: JSON_THROW_ON_ERROR);
+            $decoded = json_decode($answer->text(), true, flags: JSON_THROW_ON_ERROR);
         } catch (JsonException $exception) {
             throw InvalidAiResponse::notJson($exception->getMessage());
         }
 
         return is_array($decoded) ? $decoded : throw InvalidAiResponse::notJson('expected a JSON object.');
-    }
-
-    /**
-     * Input tokens including cached ones, so the import shows what was really processed.
-     *
-     * @param  array<mixed>  $response
-     */
-    private static function inputTokens(array $response): int
-    {
-        return self::usage($response, 'input_tokens')
-            + self::usage($response, 'cache_creation_input_tokens')
-            + self::usage($response, 'cache_read_input_tokens');
-    }
-
-    /**
-     * @param  array<mixed>  $response
-     */
-    private static function usage(array $response, string $field): int
-    {
-        $usage = $response['usage'] ?? null;
-        $value = is_array($usage) ? ($usage[$field] ?? null) : null;
-
-        return is_int($value) ? $value : 0;
     }
 
     /**
