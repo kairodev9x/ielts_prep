@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Http\RateLimits\AiRateLimits;
 use App\Learner\Controllers\CreateNewVersionController;
 use App\Learner\Controllers\CurrentLearnerController;
 use App\Learner\Controllers\ListAttemptsInProgressController;
@@ -37,10 +38,10 @@ Route::middleware('auth:sanctum')->group(function (): void {
     Route::get('/me', CurrentLearnerController::class);
 
     // PDF imports (SPEC US-10, US-11).
-    Route::post('/imports', StartImportController::class);
+    Route::post('/imports', StartImportController::class)->middleware('throttle:'.AiRateLimits::IMPORT);
     Route::get('/imports', ListImportsController::class);
     Route::get('/imports/{importJob}', ShowImportController::class)->can('view', 'importJob');
-    Route::post('/imports/{importJob}/retry', RetryImportController::class)->can('update', 'importJob');
+    Route::post('/imports/{importJob}/retry', RetryImportController::class)->can('update', 'importJob')->middleware('throttle:'.AiRateLimits::IMPORT);
 
     // Taking a Reading test (SPEC US-30–US-32).
     Route::post('/attempts', StartAttemptController::class);
@@ -52,10 +53,10 @@ Route::middleware('auth:sanctum')->group(function (): void {
     Route::get('/attempts/{attempt}/result', ShowAttemptResultController::class)->can('view', 'attempt');
 
     // Writing Task 2 (SPEC US-40–US-42).
-    Route::post('/writing-submissions', SubmitEssayController::class);
+    Route::post('/writing-submissions', SubmitEssayController::class)->middleware('throttle:'.AiRateLimits::GRADING);
     Route::get('/writing-submissions', ListWritingSubmissionsController::class);
     Route::get('/writing-submissions/{writingSubmission}', ShowWritingSubmissionController::class)->can('view', 'writingSubmission');
-    Route::post('/writing-submissions/{writingSubmission}/retry', RetryGradingController::class)->can('update', 'writingSubmission');
+    Route::post('/writing-submissions/{writingSubmission}/retry', RetryGradingController::class)->can('update', 'writingSubmission')->middleware('throttle:'.AiRateLimits::GRADING);
 
     // Statistics (SPEC US-50).
     Route::get('/stats/mastery', ShowMasteryController::class);

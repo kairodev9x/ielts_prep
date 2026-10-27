@@ -4,14 +4,22 @@ Cập nhật cuối mỗi phiên. Mới nhất ở trên.
 
 ## Trạng thái hiện tại
 
-- **Milestone:** M6 — Hoàn thiện MVP
-- **Task tiếp theo:** M6-04 Review bảo mật
+- **Milestone:** MVP xong (M0–M6)
+- **Task tiếp theo:** chờ người dùng — quyết 403 / 404 (xem phiên 10), chạy thật với API key (M2-05, M5-04), M2-06 eval, ảnh chụp README
 - **Hoãn (người dùng quyết 2026-10-22):** chạy tay PDF thật của M2-05, chạy thử chấm Writing thật của M5-04, và M2-06 eval — chưa có API key (gói Claude không dùng được cho API); làm sau khi có key. Mock là extractor mặc định.
 - **Đang vướng:** —
 
 ## Nhật ký
 
 ### 2026-10-27 (phiên 10 — M6)
+- Xong M6-04 (rà soát bảo mật):
+  - **Quyền sở hữu:** cả 14 route có bản ghi trong URL đều có `->can()`; route danh sách lọc `ownedBy`; id gửi trong body (`examVersionId`, `sectionId`, `questionId`) được kiểm phạm vi trong Action (đã có test). Thêm `tests/App/Security/RouteAuthorizationTest`: mọi route `/api` (trừ health / login / register) phải yêu cầu đăng nhập, mọi tham số bản ghi trong URL phải có `->can()` — route mới quên là test đỏ (đã thử).
+  - **Rate limit AI (SPEC §8):** `App\Http\RateLimits\AiRateLimits` — theo người học / ngày, tính cả lần thử lại: import 10 (`POST /imports`, `…/retry`), chấm bài 20 (`POST /writing-submissions`, `…/retry`); giá trị trong `config/ai.php` (`AI_IMPORTS_PER_DAY`, `AI_GRADINGS_PER_DAY` thêm vào `.env.example`). Quá hạn → 429 dạng lỗi nghiệp vụ `ai_rate_limited` (kèm `limit`, `kind`, header `Retry-After`); SPA báo "đã dùng hết N lượt … hôm nay". 3 HTTP test + 2 test FE.
+  - **Upload:** kiểm MIME thật (`mimetypes:application/pdf`) + kích thước ở request, kiểm lại ở `StartImport`, qpdf phải đọc được file; lưu tên UUID trên disk private theo learner, không bao giờ public; ghi DB lỗi → xoá file; qpdf gọi qua `Process` bằng mảng tham số (không qua shell). **Phát hiện:** giới hạn mặc định của PHP (2 MB / 8 MB) chặn PDF lớn trước khi tới Laravel → thêm `backend/php/uploads.ini` (51M / 55M), nạp bằng `PHP_INI_SCAN_DIR=":$(pwd)/php" php artisan serve` (đã kiểm: `artisan serve` truyền biến này xuống server con); README ghi cách đặt cho production.
+  - Khác: CSRF + cookie Sanctum, đăng nhập có throttle (Fortify), đáp án không lộ trước khi nộp (có test), lý do lỗi kỹ thuật không trả ra API.
+- **Cần người dùng quyết:** SPEC §8 ghi truy cập dữ liệu người khác → **404** (không tiết lộ bản ghi tồn tại), còn CONVENTIONS + code trả **403**. Đổi sang 404 là việc nhỏ (policy trả `Response::denyAsNotFound()` + sửa test 403) nhưng lệch tài liệu đã chốt nên chưa tự làm.
+- Chưa làm (ngoài phạm vi): throttle cho đăng ký tài khoản (Fortify chỉ throttle login).
+- **MVP M0–M6 xong.** Còn: M2-05 / M5-04 chạy thật (cần API key), M2-06 eval, ảnh chụp README.
 - Xong M6-03 (trừ ảnh chụp): `README.md` ở gốc repo, tiếng Anh cho người xem portfolio — tính năng, bảng các màn hình, sơ đồ kiến trúc + luồng AI (Mermaid), stack, chất lượng (611 test BE, 198 test FE, các cổng kiểm tra), cách chạy (mock khi không có API key), bảng ADR chính, sơ đồ repo. **Còn thiếu ảnh chụp màn hình:** chưa chụp được từ trình duyệt thật — chỗ để ảnh đánh dấu bằng comment `docs/screenshots/`.
 - Xong M6-02: (1) phiên hết hạn giữa chừng: 401 ở bất kỳ query / mutation nào → `queryClient` đặt learner = null → về login và quay lại đúng trang (trước đó chỉ hiện lỗi chung). (2) Autosave tự thử lại khi mất mạng / 5xx / 429 sau 2 s, 5 s, rồi mỗi 10 s, báo nhẹ "Mất kết nối — đang thử lưu lại…"; câu trả lời mới hơn thay giá trị đang chờ, `flush()` khi nộp gửi ngay; rời màn thì gửi nốt một lần, không thử lại mãi (SPEC §8). (3) `Skeleton` / `ListSkeleton` thay spinner ở import, thư viện đề, lịch sử Writing, các bảng thống kê. Rà lại: mọi màn đã có loading / rỗng / lỗi; lỗi khi render có `RouteErrorPage`. 3 test mới; thử bỏ thử lại / bỏ xử lý 401 → đúng test đỏ.
 - Xong M6-01: `GET /api/attempts/in-progress` (`Practice\Readers\AttemptsInProgressReader`: attempt dở dang của mình, mới nhất trước, bỏ Test đã hết giờ; tên đề, passage, số câu đã làm / tổng). Trang chủ S-00: "Bài đang làm dở" + Tiếp tục, "Import gần đây" (đang chạy hoặc trong 24 giờ, link Review bản nháp / Xem lỗi), "Nên luyện thêm" (tối đa 3 điểm yếu: Reading trước, rồi tiêu chí Writing), người mới (chưa có đề, chưa import) thấy "Bắt đầu trong 3 bước" (US-60 AC1–AC2). 1 HTTP test + 10 test FE.

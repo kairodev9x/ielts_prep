@@ -135,7 +135,7 @@ cd backend
 composer install
 cp .env.example .env && php artisan key:generate
 php artisan migrate
-php artisan serve                                   # http://localhost:8000
+PHP_INI_SCAN_DIR=":$(pwd)/php" php artisan serve  # http://localhost:8000; php/uploads.ini allows 50 MB PDFs
 php artisan queue:work --queue=ai,default           # PDF extraction, essay grading, statistics
 php artisan schedule:work                           # submits mock tests whose time is up
 
@@ -145,7 +145,9 @@ nvm use && npm install
 npm run dev                                          # http://localhost:5173
 ```
 
-Set `ANTHROPIC_API_KEY` in `backend/.env` to use Claude. Without it the app uses mock adapters: imports always produce the same 40-question sample test, and essays get a fixed sample grading. Other settings (models, effort, limits) are in `.env.example`, `config/ai.php` and `config/import.php`.
+PHP's default upload limit is 2 MB; `backend/php/uploads.ini` raises it for the 50 MB import limit. In production, set `upload_max_filesize` and `post_max_size` the same way in the PHP-FPM configuration.
+
+Set `ANTHROPIC_API_KEY` in `backend/.env` to use Claude. Without it the app uses mock adapters: imports always produce the same 40-question sample test, and essays get a fixed sample grading. Other settings (models, effort, daily AI limits per learner) are in `.env.example`, `config/ai.php` and `config/import.php`.
 
 Run every check:
 

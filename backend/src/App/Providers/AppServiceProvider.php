@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Providers;
 
+use App\Http\RateLimits\AiRateLimits;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\ServiceProvider;
@@ -29,5 +30,7 @@ class AppServiceProvider extends ServiceProvider
     {
         // Dates never change in place: $date->addDay() returns a new instance (CONVENTIONS).
         Date::use(CarbonImmutable::class);
+
+        AiRateLimits::register();
     }
 }

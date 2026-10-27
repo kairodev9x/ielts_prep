@@ -30,6 +30,12 @@ return [
         'timeout_seconds' => (int) env('AI_GRADE_TIMEOUT_SECONDS', 240),
     ],
 
+    // Per learner and day, retries included (SPEC §8: AI calls cost money).
+    'rate_limits' => [
+        'imports_per_day' => (int) env('AI_IMPORTS_PER_DAY', 10),
+        'gradings_per_day' => (int) env('AI_GRADINGS_PER_DAY', 20),
+    ],
+
     // Anthropic's request limit for PDF input (32 MB, base64 included).
     'max_request_bytes' => 32 * 1024 * 1024,
 ];

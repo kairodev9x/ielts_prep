@@ -1,6 +1,12 @@
 import { describe, expect, it } from 'vitest'
 import { apiRequest, unwrapData } from '@/shared/api/client'
-import { ApiError, NetworkError, readDomainError, ValidationError } from '@/shared/api/errors'
+import {
+  ApiError,
+  describeError,
+  NetworkError,
+  readDomainError,
+  ValidationError,
+} from '@/shared/api/errors'
 import { csrfCookieRoute, mockFetch } from '@/test/fetchMock'
 
 describe('apiRequest', () => {
@@ -134,6 +140,28 @@ describe('readDomainError', () => {
   it('returns undefined for other errors', () => {
     expect(readDomainError(new ApiError(500, 'Server Error', { message: 'x' }))).toBeUndefined()
     expect(readDomainError(new NetworkError())).toBeUndefined()
+  })
+})
+
+describe('describeError', () => {
+  it('explains a daily AI limit with its number', () => {
+    const limited = (kind: string) =>
+      new ApiError(429, 'x', {
+        error: { code: 'ai_rate_limited', message: 'x', details: { limit: 10, kind } },
+      })
+
+    expect(describeError(limited('ai-import'))).toBe(
+      'Bạn đã dùng hết 10 lượt import của hôm nay. Vui lòng quay lại vào ngày mai.',
+    )
+    expect(describeError(limited('ai-grading'))).toBe(
+      'Bạn đã dùng hết 10 lượt chấm bài của hôm nay. Vui lòng quay lại vào ngày mai.',
+    )
+  })
+
+  it('keeps the generic message for other 429s', () => {
+    expect(describeError(new ApiError(429, 'Too Many Attempts.', {}))).toBe(
+      'Bạn thao tác quá nhanh. Vui lòng thử lại sau ít phút.',
+    )
   })
 })
 

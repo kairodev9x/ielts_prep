@@ -44,6 +44,14 @@ export function describeError(error: unknown): string {
     return 'Không kết nối được máy chủ. Kiểm tra mạng và thử lại.'
   }
   if (error instanceof ApiError) {
+    const limited = readDomainError(error)
+    if (limited?.code === 'ai_rate_limited') {
+      const limit = limited.details['limit']
+      const what = limited.details['kind'] === 'ai-import' ? 'lượt import' : 'lượt chấm bài'
+      return typeof limit === 'number'
+        ? `Bạn đã dùng hết ${String(limit)} ${what} của hôm nay. Vui lòng quay lại vào ngày mai.`
+        : `Bạn đã dùng hết ${what} của hôm nay. Vui lòng quay lại vào ngày mai.`
+    }
     if (error.status === 429) {
       return 'Bạn thao tác quá nhanh. Vui lòng thử lại sau ít phút.'
     }

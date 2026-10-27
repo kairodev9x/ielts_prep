@@ -68,7 +68,7 @@ Cập nhật mục này khi scaffold xong (task M0).
 
 ```bash
 docker compose up -d                 # MySQL 8.0 tại 127.0.0.1:3307
-cd backend && php artisan serve      # API
+cd backend && PHP_INI_SCAN_DIR=":$(pwd)/php" php artisan serve  # API; php/uploads.ini nâng giới hạn upload lên 50 MB
 cd backend && php artisan queue:work --queue=ai,default  # worker cho import PDF và chấm Writing
 cd backend && php artisan schedule:work                  # tự nộp attempt hết giờ
 cd frontend && nvm use && npm run dev  # SPA tại :5173 (proxy /api, /sanctum sang :8000); Node 24 theo .nvmrc

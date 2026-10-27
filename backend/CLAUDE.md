@@ -16,7 +16,7 @@ php artisan migrate
 ## Lệnh
 
 ```bash
-php artisan serve                              # API tại http://localhost:8000
+PHP_INI_SCAN_DIR=":$(pwd)/php" php artisan serve   # API tại http://localhost:8000; php/uploads.ini: upload PDF tới 50 MB (mặc định PHP 2 MB)
 php artisan queue:work --queue=ai,default      # worker
 php artisan schedule:work                      # scheduler (tự nộp attempt hết giờ)
 php artisan test                               # PHPUnit
