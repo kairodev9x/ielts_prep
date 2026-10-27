@@ -4,14 +4,17 @@ Cập nhật cuối mỗi phiên. Mới nhất ở trên.
 
 ## Trạng thái hiện tại
 
-- **Milestone:** M5 — Writing Task 2
-- **Task tiếp theo:** M5-06 API + frontend Writing
+- **Milestone:** M6 — Hoàn thiện MVP
+- **Task tiếp theo:** M6-01 Trang chủ
 - **Hoãn (người dùng quyết 2026-10-22):** chạy tay PDF thật của M2-05, chạy thử chấm Writing thật của M5-04, và M2-06 eval — chưa có API key (gói Claude không dùng được cho API); làm sau khi có key. Mock là extractor mặc định.
 - **Đang vướng:** —
 
 ## Nhật ký
 
 ### 2026-10-27 (phiên 10 — M5)
+- Xong M5-06. API: `POST /api/writing-submissions` (201), `GET /api/writing-submissions` (mới nhất trước), `GET /api/writing-submissions/{id}` (bài, đề, band tổng, 4 tiêu chí với nhận xét + lỗi trích dẫn, `failureCode`; không trả lý do kỹ thuật), `POST …/{id}/retry` (409 `grading_not_retryable`), `GET /api/stats/writing-criteria` (`LearnerProfile\Readers\CriterionOverviewReader`: trung bình từng tiêu chí, điểm yếu, kèm số của luật), `GET /api/stats/writing-bands`. `InvalidEssay` → 422. Policy cho `WritingSubmission`. 9 HTTP test.
+- Frontend (feature `writing`, menu "Writing"): S-40 `/writing/new` (đếm từ trực tiếp, < 250 từ cảnh báo nhưng vẫn nộp được — AC1; đồng hồ 40 phút tuỳ chọn chỉ hiển thị — AC2; bản nháp lưu localStorage qua `useLocalDraft`, nộp xong thì xoá — AC3), S-41 `/writing/:id` ("Đang chấm" + polling 3 s; lỗi → lý do + Chấm lại — AC4; band ước lượng, 4 tiêu chí: band, nhận xét, câu gốc → gợi ý + giải thích; ghi chú điểm do AI ước lượng — US-41), S-42 `/writing` (lịch sử: ngày, đề rút gọn, band / trạng thái; biểu đồ band — US-42). Màn thống kê thêm bảng tiêu chí Writing (US-50 AC5) và biểu đồ band Writing (AC4). Biểu đồ band tổng quát thành `shared/ui/BandLineChart`; `useCountdown`, `CountdownClock`, `bandChart` chuyển sang `shared`. 11 test FE mới; thử tắt polling khi đang chấm → đúng test đỏ.
+- Sửa trong lúc làm: đồng hồ 40 phút mất 1 giây mới hiện số (`useCountdown` chỉ tính lúc mount) → tách `RunningTimer` mount khi bật. **M5 xong** (trừ chạy chấm thật chờ API key).
 - Xong M5-05: bảng `criterion_outcomes` (band từng tiêu chí của mỗi bài đã chấm; unique `(submission_id, criterion)`) và `criterion_masteries` (`average_band`, `sample_size`). Interface `CriterionMasteryCalculator` + `RecentAverageCalculator` (trung bình 5 bài gần nhất); `CriterionWeaknesses::among()` (≥ 3 bài và thấp hơn trung bình 3 tiêu chí kia ≥ 0.5 band, yếu nhất trước). Listener `UpdateMasteryOnEssayGraded` (queue) → `RecordEssayOutcome` (idempotent theo bài; phát `CriterionMasteryUpdated` cho 4 tiêu chí, `CriterionWeaknessIdentified` chỉ khi tiêu chí vừa trở thành điểm yếu). 9 test (gồm end-to-end: nộp bài → chấm Mock → hồ sơ cập nhật); thử bỏ điều kiện "vừa trở thành" → đúng test đỏ.
 - Xong M5-04 (code + test; chạy thật chờ API key như M2-05): `Support\Ai\ClaudeEssayGrader` — prompt `resources/prompts/assessment/grade-task2.v1.md` (giám khảo IELTS, chấm 4 tiêu chí theo band descriptors công khai, không tự nâng điểm, < 250 từ bị trừ ở Task Response; đề bài / bài viết bọc thẻ XML và coi là dữ liệu, không phải chỉ dẫn), structured output JSON schema, kiểm `stop_reason` (refusal / max_tokens → `InvalidGradingResponse`), validate lại qua `GradedEssay`, log chỉ model / token / thời gian / band (không log bài). `config/ai.php` nhánh `grade` (model `claude-opus-5-5`, effort `medium`, `max_tokens` 16000, timeout 240 s < job 300 s); `.env.example` thêm `AI_GRADE_MODEL`, `AI_GRADE_EFFORT`. Binding: `testing` hoặc không có key → Mock. `GradeEssay` bắt `AiRequestRejected` → `grading_error`. 9 test mới (`Http::fake`, không gọi API thật).
 - **Cần người dùng xem (quyết định sản phẩm nhỏ):** nhận xét và giải thích lỗi viết **tiếng Việt**, câu trích và gợi ý sửa giữ tiếng Anh — vì người học là người Việt. Đổi được bằng prompt v2.

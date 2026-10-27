@@ -1,4 +1,4 @@
-import { percent } from '@/features/profile/bandChart'
+import { percent } from '@/shared/lib/bandChart'
 import { QUESTION_TYPE_LABELS } from '@/shared/ielts/questionTypes'
 import { cx } from '@/shared/lib/cx'
 import { type MasteryOverview } from '@/types/api/stats'

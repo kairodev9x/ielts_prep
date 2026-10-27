@@ -14,6 +14,9 @@ import { ImportsPage } from '@/features/imports/pages/ImportsPage'
 import { ImportUploadPage } from '@/features/imports/pages/ImportUploadPage'
 import { AttemptPage } from '@/features/practice/pages/AttemptPage'
 import { StatsPage } from '@/features/profile/pages/StatsPage'
+import { WritingHistoryPage } from '@/features/writing/pages/WritingHistoryPage'
+import { WritingNewPage } from '@/features/writing/pages/WritingNewPage'
+import { WritingResultPage } from '@/features/writing/pages/WritingResultPage'
 import { AttemptResultPage } from '@/features/practice/pages/AttemptResultPage'
 
 export const routes: RouteObject[] = [
@@ -45,6 +48,9 @@ export const routes: RouteObject[] = [
               { path: 'exam-versions/:examVersionId/review', element: <ExamReviewPage /> },
               { path: 'attempts/:attemptId', element: <AttemptPage /> },
               { path: 'attempts/:attemptId/result', element: <AttemptResultPage /> },
+              { path: 'writing', element: <WritingHistoryPage /> },
+              { path: 'writing/new', element: <WritingNewPage /> },
+              { path: 'writing/:submissionId', element: <WritingResultPage /> },
               { path: 'stats', element: <StatsPage /> },
             ],
           },

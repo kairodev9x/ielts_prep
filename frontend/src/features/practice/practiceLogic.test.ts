@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { answerInputFor, gatheredLetters, spreadLetters } from '@/features/practice/answerInputs'
-import { formatClock, reminderCrossed, secondsLeft } from '@/features/practice/countdown'
+import { formatClock, reminderCrossed, secondsLeft } from '@/shared/lib/countdown'
 import { type AttemptGroup, type AttemptQuestion } from '@/types/api/practice'
 
 function group(overrides: Partial<AttemptGroup> = {}): AttemptGroup {

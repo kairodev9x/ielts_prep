@@ -1,6 +1,6 @@
 import { useReadingBands } from '@/features/profile/api/queries'
-import { ReadingBandChart } from '@/features/profile/components/ReadingBandChart'
 import { describeError } from '@/shared/api/errors'
+import { BandLineChart } from '@/shared/ui/BandLineChart'
 import { ButtonLink } from '@/shared/ui/ButtonLink'
 import { EmptyState } from '@/shared/ui/EmptyState'
 import { ErrorState } from '@/shared/ui/ErrorState'
@@ -34,7 +34,18 @@ export function ReadingBandPanel() {
 
   return (
     <section className="rounded-2xl border border-slate-200 bg-white p-5">
-      <ReadingBandChart points={bands.data} />
+      <BandLineChart
+        title="Band Reading theo thời gian"
+        description="Các bài thi thử đã chấm, cũ đến mới."
+        label="Biểu đồ band Reading"
+        detailLabel="Câu đúng"
+        points={bands.data.map((point) => ({
+          id: point.attemptId,
+          band: point.band,
+          at: point.scoredAt,
+          detail: `${String(point.rawScore)}/40 câu`,
+        }))}
+      />
     </section>
   )
 }

@@ -41,11 +41,27 @@ const bands: BandPoint[] = [
   { attemptId: 2, examVersionId: 12, band: 7, rawScore: 30, scoredAt: '2026-10-21T10:00:00+00:00' },
 ]
 
+const writingCriteria = {
+  criteria: [
+    { criterion: 'task_response', averageBand: 7, sampleSize: 4, isWeakness: false },
+    { criterion: 'coherence_cohesion', averageBand: 7, sampleSize: 4, isWeakness: false },
+    { criterion: 'lexical_resource', averageBand: 7, sampleSize: 4, isWeakness: false },
+    { criterion: 'grammatical_range', averageBand: 6, sampleSize: 4, isWeakness: true },
+  ],
+  window: 5,
+  minEssays: 3,
+  gap: 0.5,
+}
+
 function setup(routes: Record<string, MockResponse> = {}) {
   mockFetch({
     'GET /api/me': loggedIn,
     'GET /api/stats/mastery': { body: { data: overview } },
     'GET /api/stats/reading-bands': { body: { data: bands } },
+    'GET /api/stats/writing-criteria': { body: { data: writingCriteria } },
+    'GET /api/stats/writing-bands': {
+      body: { data: [{ submissionId: 4, band: 6.5, gradedAt: '2026-10-25T10:00:00+00:00' }] },
+    },
     ...routes,
   })
   return renderApp('/stats')
@@ -95,7 +111,7 @@ describe('statistics', () => {
     fireEvent.focus(points[1] as Element)
     expect(screen.getByText('Band 7.0')).toBeInTheDocument()
 
-    const table = screen.getByRole('table', { name: 'Band Reading từng bài thi thử' })
+    const table = screen.getByRole('table', { name: 'Band Reading theo thời gian' })
     expect(within(table).getAllByRole('row')).toHaveLength(3)
   })
 
@@ -107,5 +123,18 @@ describe('statistics', () => {
       'href',
       '/exams',
     )
+  })
+
+  it('shows the mean band per Writing criterion, weak ones marked, and the Writing band chart (AC4, AC5)', async () => {
+    setup()
+
+    const table = await screen.findByRole('table', { name: /Tiêu chí Writing/ })
+    expect(
+      within(table).getByRole('row', {
+        name: /Grammatical Range & Accuracy\s*Điểm yếu\s*6\.0\s*4/,
+      }),
+    ).toBeInTheDocument()
+    expect(within(table).getByRole('row', { name: /^Task Response 7\.0 4$/ })).toBeInTheDocument()
+    expect(await screen.findByRole('group', { name: 'Biểu đồ band Writing' })).toBeInTheDocument()
   })
 })

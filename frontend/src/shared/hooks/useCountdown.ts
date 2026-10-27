@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { reminderCrossed, secondsLeft } from '@/features/practice/countdown'
+import { reminderCrossed, secondsLeft } from '@/shared/lib/countdown'
 
 /**
  * Seconds left until the server's deadline, recomputed from the deadline every second

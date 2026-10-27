@@ -1,12 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import {
-  BAND_CHART_BOX,
-  bandDomain,
-  bandTicks,
-  percent,
-  xFor,
-  yFor,
-} from '@/features/profile/bandChart'
+import { BAND_CHART_BOX, bandDomain, bandTicks, percent, xFor, yFor } from '@/shared/lib/bandChart'
 
 describe('band chart geometry', () => {
   it('starts a band under the lowest score and ends at 9', () => {

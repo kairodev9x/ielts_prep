@@ -1,4 +1,4 @@
-import { formatClock } from '@/features/practice/countdown'
+import { formatClock } from '@/shared/lib/countdown'
 import { cx } from '@/shared/lib/cx'
 
 /**

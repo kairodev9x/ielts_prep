@@ -1,4 +1,4 @@
-/** SPEC US-31 AC2: reminders at 10 and 1 minutes left, without blocking. */
+/** Reminders at 10 and 1 minutes left, without blocking (SPEC US-31 AC2). */
 export const REMINDER_SECONDS = [600, 60] as const
 
 /** Whole seconds left before the deadline, never below zero. */

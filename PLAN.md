@@ -90,7 +90,7 @@ Mục tiêu: một domain mẫu hoàn chỉnh. **Người dùng review từng d�
 - [x] **M5-03 `SubmitEssay` + `GradeEssayJob`**, retry khi `Failed`.
 - [x] **M5-04 `ClaudeEssayGrader`** + prompt `prompts/assessment/grade-task2.v1.md` (band + nhận xét + lỗi cụ thể theo 4 tiêu chí).
 - [x] **M5-05 Listener `UpdateMasteryOnEssayGraded`** → `CriterionMastery`.
-- [ ] **M5-06 API + frontend:** viết bài (đếm từ, timer tuỳ chọn), xem kết quả chấm, lịch sử.
+- [x] **M5-06 API + frontend:** viết bài (đếm từ, timer tuỳ chọn), xem kết quả chấm, lịch sử.
 
 ## M6 — Hoàn thiện MVP
 

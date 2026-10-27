@@ -1,19 +1,37 @@
 import { useState } from 'react'
-import {
-  BAND_CHART_BOX as box,
-  bandDomain,
-  bandTicks,
-  xFor,
-  yFor,
-} from '@/features/profile/bandChart'
+import { BAND_CHART_BOX as box, bandDomain, bandTicks, xFor, yFor } from '@/shared/lib/bandChart'
 import { formatDateTime } from '@/shared/lib/format'
-import { type BandPoint } from '@/types/api/stats'
+
+export interface BandChartPoint {
+  id: number
+  band: number
+  /** ISO 8601 time of the point. */
+  at: string
+  /** Extra line in the tooltip and the table, e.g. "30/40 câu". */
+  detail?: string
+}
+
+interface BandLineChartProps {
+  title: string
+  description: string
+  /** Accessible name of the plot, e.g. "Biểu đồ band Reading". */
+  label: string
+  /** Header of the detail column in the table view, when points have details. */
+  detailLabel?: string
+  points: BandChartPoint[]
+}
 
 /**
- * SPEC US-50 AC4: Reading band of each test over time. One series, so no legend; the
- * latest value is labelled at the end, the rest show on hover / focus and in the table.
+ * A band over time (SPEC US-50 AC4, US-42). One series, so no legend; the latest value is
+ * labelled at the end, the rest show on hover / focus and in the table view.
  */
-export function ReadingBandChart({ points }: { points: BandPoint[] }) {
+export function BandLineChart({
+  title,
+  description,
+  label,
+  detailLabel,
+  points,
+}: BandLineChartProps) {
   const [active, setActive] = useState<number | null>(null)
   const domain = bandDomain(points.map((point) => point.band))
   const ticks = bandTicks(domain)
@@ -31,10 +49,8 @@ export function ReadingBandChart({ points }: { points: BandPoint[] }) {
   return (
     <figure className="flex flex-col gap-3">
       <figcaption>
-        <span className="block text-base font-semibold text-slate-900">
-          Band Reading theo thời gian
-        </span>
-        <span className="block text-sm text-slate-600">Các bài thi thử đã chấm, cũ đến mới.</span>
+        <span className="block text-base font-semibold text-slate-900">{title}</span>
+        <span className="block text-sm text-slate-600">{description}</span>
       </figcaption>
 
       <div className="relative">
@@ -42,7 +58,7 @@ export function ReadingBandChart({ points }: { points: BandPoint[] }) {
           viewBox={`0 0 ${String(box.width)} ${String(box.height)}`}
           className="h-auto w-full overflow-visible"
           role="group"
-          aria-label="Biểu đồ band Reading"
+          aria-label={label}
         >
           {ticks.map((tick) => (
             <g key={tick} aria-hidden="true">
@@ -79,7 +95,7 @@ export function ReadingBandChart({ points }: { points: BandPoint[] }) {
           )}
 
           {coords.map(({ point, x, y }, index) => (
-            <g key={point.attemptId}>
+            <g key={point.id}>
               <circle
                 cx={x}
                 cy={y}
@@ -96,7 +112,12 @@ export function ReadingBandChart({ points }: { points: BandPoint[] }) {
                 fill="transparent"
                 tabIndex={0}
                 role="img"
-                aria-label={`${formatDateTime(point.scoredAt)}: band ${point.band.toFixed(1)}, ${String(point.rawScore)}/40 câu đúng`}
+                aria-label={[
+                  `${formatDateTime(point.at)}: band ${point.band.toFixed(1)}`,
+                  point.detail,
+                ]
+                  .filter(Boolean)
+                  .join(', ')}
                 className="cursor-pointer outline-none focus-visible:stroke-brand-600"
                 strokeWidth={2}
                 onMouseEnter={() => {
@@ -139,7 +160,7 @@ export function ReadingBandChart({ points }: { points: BandPoint[] }) {
           >
             <p className="font-semibold text-slate-900">Band {shown.point.band.toFixed(1)}</p>
             <p className="text-slate-600">
-              {shown.point.rawScore}/40 câu · {formatDateTime(shown.point.scoredAt)}
+              {[shown.point.detail, formatDateTime(shown.point.at)].filter(Boolean).join(' · ')}
             </p>
           </div>
         )}
@@ -148,15 +169,17 @@ export function ReadingBandChart({ points }: { points: BandPoint[] }) {
       <details className="text-sm">
         <summary className="cursor-pointer text-brand-700">Xem dạng bảng</summary>
         <table className="mt-2 w-full text-left">
-          <caption className="sr-only">Band Reading từng bài thi thử</caption>
+          <caption className="sr-only">{title}</caption>
           <thead className="text-slate-600">
             <tr>
               <th scope="col" className="py-1 font-medium">
                 Ngày
               </th>
-              <th scope="col" className="py-1 text-right font-medium">
-                Câu đúng
-              </th>
+              {detailLabel !== undefined && (
+                <th scope="col" className="py-1 text-right font-medium">
+                  {detailLabel}
+                </th>
+              )}
               <th scope="col" className="py-1 text-right font-medium">
                 Band
               </th>
@@ -164,9 +187,11 @@ export function ReadingBandChart({ points }: { points: BandPoint[] }) {
           </thead>
           <tbody className="divide-y divide-slate-100">
             {points.map((point) => (
-              <tr key={point.attemptId}>
-                <td className="py-1">{formatDateTime(point.scoredAt)}</td>
-                <td className="py-1 text-right tabular-nums">{point.rawScore}/40</td>
+              <tr key={point.id}>
+                <td className="py-1">{formatDateTime(point.at)}</td>
+                {detailLabel !== undefined && (
+                  <td className="py-1 text-right tabular-nums">{point.detail}</td>
+                )}
                 <td className="py-1 text-right tabular-nums">{point.band.toFixed(1)}</td>
               </tr>
             ))}

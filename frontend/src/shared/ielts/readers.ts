@@ -8,11 +8,14 @@ import {
   readString,
 } from '@/shared/api/parse'
 import { QUESTION_TYPES } from '@/shared/ielts/questionTypes'
+import { WRITING_CRITERIA } from '@/shared/ielts/writingCriteria'
 import { type Module, type OptionResource, type WordLimitResource } from '@/types/api/generated'
 
 /* Readers for the IELTS pieces several API payloads share. */
 
 export const readQuestionType = readOneOf(QUESTION_TYPES)
+
+export const readWritingCriterion = readOneOf(WRITING_CRITERIA)
 
 export const readModule = readOneOf<Module>(['academic', 'general_training'])
 

@@ -1,7 +1,9 @@
 import { MasteryOverviewPanel } from '@/features/profile/components/MasteryOverviewPanel'
 import { ReadingBandPanel } from '@/features/profile/components/ReadingBandPanel'
+import { WritingBandPanel } from '@/features/profile/components/WritingBandPanel'
+import { WritingCriteriaPanel } from '@/features/profile/components/WritingCriteriaPanel'
 
-/** S-50 Thống kê. Writing bands and criteria join with M5. */
+/** S-50 Thống kê: Reading mastery and bands, Writing criteria and bands. */
 export function StatsPage() {
   return (
     <div className="flex flex-col gap-8">
@@ -14,6 +16,8 @@ export function StatsPage() {
       </header>
       <MasteryOverviewPanel />
       <ReadingBandPanel />
+      <WritingCriteriaPanel />
+      <WritingBandPanel />
     </div>
   )
 }
