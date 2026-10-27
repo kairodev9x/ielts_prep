@@ -3,13 +3,13 @@ import { MasteryTable } from '@/features/profile/components/MasteryTable'
 import { WeaknessList } from '@/features/profile/components/WeaknessList'
 import { describeError } from '@/shared/api/errors'
 import { ErrorState } from '@/shared/ui/ErrorState'
-import { Spinner } from '@/shared/ui/Spinner'
+import { ListSkeleton } from '@/shared/ui/Skeleton'
 
 export function MasteryOverviewPanel() {
   const mastery = useMastery()
 
   if (mastery.isPending) {
-    return <Spinner size="lg" label="Đang tải mức thành thạo…" className="mx-auto text-brand-600" />
+    return <ListSkeleton label="Đang tải mức thành thạo…" rows={2} />
   }
   if (mastery.isError) {
     return (

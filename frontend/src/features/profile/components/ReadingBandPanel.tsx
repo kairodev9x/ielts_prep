@@ -4,13 +4,13 @@ import { BandLineChart } from '@/shared/ui/BandLineChart'
 import { ButtonLink } from '@/shared/ui/ButtonLink'
 import { EmptyState } from '@/shared/ui/EmptyState'
 import { ErrorState } from '@/shared/ui/ErrorState'
-import { Spinner } from '@/shared/ui/Spinner'
+import { ListSkeleton } from '@/shared/ui/Skeleton'
 
 export function ReadingBandPanel() {
   const bands = useReadingBands()
 
   if (bands.isPending) {
-    return <Spinner size="lg" label="Đang tải lịch sử band…" className="mx-auto text-brand-600" />
+    return <ListSkeleton label="Đang tải lịch sử band…" rows={2} />
   }
   if (bands.isError) {
     return (

@@ -41,7 +41,7 @@ src/
 │   └── *.ts              logic thuần (validation, redirect…) + *.test.ts cạnh nó
 ├── shared/
 │   ├── api/              client.ts, errors.ts (ApiError/ValidationError/NetworkError, describeError, readDomainError), parse.ts (readString/readList… kiểm payload), cookies.ts, queryKeys.ts
-│   ├── ui/               Button (+ buttonStyles), ButtonLink, Field (label/hint/lỗi) → TextField, TextAreaField, SelectField; RadioGroup, Tabs, ConfirmDialog (`<dialog>` gốc), BandLineChart, CountdownClock, Badge, Alert, Card, Spinner, PageLoader, ErrorState, EmptyState, TextLink
+│   ├── ui/               Button (+ buttonStyles), ButtonLink, Skeleton / ListSkeleton, Field (label/hint/lỗi) → TextField, TextAreaField, SelectField; RadioGroup, Tabs, ConfirmDialog (`<dialog>` gốc), BandLineChart, CountdownClock, Badge, Alert, Card, Spinner, PageLoader, ErrorState, EmptyState, TextLink
 │   ├── hooks/            useFormState, useBeforeUnload, useCountdown, useLocalDraft (localStorage có try/catch)
 │   ├── ielts/            questionTypes (nhãn, FIXED_CHOICES), writingCriteria, readers (option, word limit…), wordLimit
 │   └── lib/              cx, guards (isRecord…), format (formatDateTime), countdown, bandChart
@@ -81,7 +81,8 @@ Cookie session của Sanctum, không token. `shared/api/client.ts` lo hết:
 - Server state chỉ qua TanStack Query; key ở `shared/api/queryKeys.ts`. Không `useEffect` để tải dữ liệu.
 - Mọi gọi API qua `apiRequest`; response được parse/kiểm tra runtime trước khi dùng (`isRecord`…), không `as` mù.
 - Form: `useFormState` + hàm validate thuần (có test) + thông báo tiếng Việt; `noValidate` trên `<form>`; lỗi → focus field lỗi đầu tiên; lỗi chung hiển thị bằng `<Alert variant="error">`.
-- Mọi màn có trạng thái loading (`PageLoader`/`Spinner`), rỗng (`EmptyState`), lỗi (`ErrorState`/`Alert` + thử lại).
+- Mọi màn có trạng thái loading (`ListSkeleton` cho danh sách / thống kê, `Spinner` cho màn chi tiết), rỗng (`EmptyState`), lỗi (`ErrorState`/`Alert` + thử lại).
+- 401 ở bất kỳ query / mutation nào → `queryClient` đặt learner = null → `RequireAuth` đưa về login rồi quay lại trang cũ.
 - A11y: mọi input có label; lỗi gắn `aria-invalid` + `aria-describedby`; nút loading có `aria-busy`; landmark `header/nav/main`; skip link; không `autoFocus` (jsx-a11y strict).
 - Màu chỉ dùng token ngữ nghĩa (`brand`, `danger`, `success`, `warning`) hoặc `slate` cho trung tính; không mã màu cứng.
 - Text giao diện tiếng Việt; nội dung đề giữ nguyên tiếng Anh.

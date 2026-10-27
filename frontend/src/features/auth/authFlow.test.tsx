@@ -176,3 +176,19 @@ describe('authentication flow', () => {
     expect(await screen.findByRole('heading', { name: 'Xin chào, Do Nguyen' })).toBeInTheDocument()
   })
 })
+
+describe('an expired session', () => {
+  it('sends the learner to log in, then back to the page, when any request answers 401', async () => {
+    const { requests } = mockFetch({
+      'GET /api/me': loggedIn,
+      'GET /api/imports': { status: 401, body: { message: 'Unauthenticated.' } },
+    })
+    const { router } = renderApp('/imports')
+
+    await waitFor(() => {
+      expect(router.state.location.pathname).toBe('/login')
+    })
+    expect(router.state.location.search).toBe('?redirect=%2Fimports')
+    expect(requests.filter((request) => request.path === '/api/me')).toHaveLength(1)
+  })
+})

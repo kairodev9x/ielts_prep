@@ -5,13 +5,14 @@ Cập nhật cuối mỗi phiên. Mới nhất ở trên.
 ## Trạng thái hiện tại
 
 - **Milestone:** M6 — Hoàn thiện MVP
-- **Task tiếp theo:** M6-02 Xử lý lỗi và trạng thái rỗng toàn app; loading skeleton
+- **Task tiếp theo:** M6-03 README portfolio
 - **Hoãn (người dùng quyết 2026-10-22):** chạy tay PDF thật của M2-05, chạy thử chấm Writing thật của M5-04, và M2-06 eval — chưa có API key (gói Claude không dùng được cho API); làm sau khi có key. Mock là extractor mặc định.
 - **Đang vướng:** —
 
 ## Nhật ký
 
 ### 2026-10-27 (phiên 10 — M6)
+- Xong M6-02: (1) phiên hết hạn giữa chừng: 401 ở bất kỳ query / mutation nào → `queryClient` đặt learner = null → về login và quay lại đúng trang (trước đó chỉ hiện lỗi chung). (2) Autosave tự thử lại khi mất mạng / 5xx / 429 sau 2 s, 5 s, rồi mỗi 10 s, báo nhẹ "Mất kết nối — đang thử lưu lại…"; câu trả lời mới hơn thay giá trị đang chờ, `flush()` khi nộp gửi ngay; rời màn thì gửi nốt một lần, không thử lại mãi (SPEC §8). (3) `Skeleton` / `ListSkeleton` thay spinner ở import, thư viện đề, lịch sử Writing, các bảng thống kê. Rà lại: mọi màn đã có loading / rỗng / lỗi; lỗi khi render có `RouteErrorPage`. 3 test mới; thử bỏ thử lại / bỏ xử lý 401 → đúng test đỏ.
 - Xong M6-01: `GET /api/attempts/in-progress` (`Practice\Readers\AttemptsInProgressReader`: attempt dở dang của mình, mới nhất trước, bỏ Test đã hết giờ; tên đề, passage, số câu đã làm / tổng). Trang chủ S-00: "Bài đang làm dở" + Tiếp tục, "Import gần đây" (đang chạy hoặc trong 24 giờ, link Review bản nháp / Xem lỗi), "Nên luyện thêm" (tối đa 3 điểm yếu: Reading trước, rồi tiêu chí Writing), người mới (chưa có đề, chưa import) thấy "Bắt đầu trong 3 bước" (US-60 AC1–AC2). 1 HTTP test + 10 test FE.
 - **Tài liệu mâu thuẫn — cần người dùng quyết:** (1) SPEC §8 ghi truy cập dữ liệu của người khác → **404**, còn CONVENTIONS + code đang trả **403** (policy `->can()`); đề xuất xử lý ở M6-04. (2) SPEC §8 "lỗi mạng khi autosave hiện báo nhẹ và **tự thử lại**" — hiện chỉ thử lại khi người học sửa câu trả lời; sẽ làm ở M6-02.
 - Vẫn còn từ M3-09: thư viện S-20 chưa có số lần làm / band gần nhất (US-20 AC1); "Tiếp tục" giờ có ở trang chủ.

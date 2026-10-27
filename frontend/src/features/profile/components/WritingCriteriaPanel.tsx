@@ -3,16 +3,14 @@ import { formatBand } from '@/features/writing/essay'
 import { describeError } from '@/shared/api/errors'
 import { WRITING_CRITERION_LABELS } from '@/shared/ielts/writingCriteria'
 import { ErrorState } from '@/shared/ui/ErrorState'
-import { Spinner } from '@/shared/ui/Spinner'
+import { ListSkeleton } from '@/shared/ui/Skeleton'
 
 /** SPEC US-50 AC5: mean band per Writing criterion over the latest essays, weak ones marked. */
 export function WritingCriteriaPanel() {
   const criteria = useWritingCriteria()
 
   if (criteria.isPending) {
-    return (
-      <Spinner size="lg" label="Đang tải tiêu chí Writing…" className="mx-auto text-brand-600" />
-    )
+    return <ListSkeleton label="Đang tải tiêu chí Writing…" rows={2} />
   }
   if (criteria.isError) {
     return (

@@ -8,7 +8,7 @@ import { BandLineChart } from '@/shared/ui/BandLineChart'
 import { ButtonLink } from '@/shared/ui/ButtonLink'
 import { EmptyState } from '@/shared/ui/EmptyState'
 import { ErrorState } from '@/shared/ui/ErrorState'
-import { Spinner } from '@/shared/ui/Spinner'
+import { ListSkeleton } from '@/shared/ui/Skeleton'
 
 /** S-42: every essay with its date, question and band, and the band trend. */
 export function WritingHistory() {
@@ -16,9 +16,7 @@ export function WritingHistory() {
   const bands = useWritingBands()
 
   if (submissions.isPending) {
-    return (
-      <Spinner size="lg" label="Đang tải lịch sử Writing…" className="mx-auto text-brand-600" />
-    )
+    return <ListSkeleton label="Đang tải lịch sử Writing…" rows={3} />
   }
   if (submissions.isError) {
     return (

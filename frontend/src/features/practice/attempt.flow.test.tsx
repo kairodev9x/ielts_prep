@@ -1,6 +1,6 @@
 import { act, screen, waitFor, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { AUTOSAVE_DELAY_MS } from '@/features/practice/hooks/useAnswerAutosave'
+import { AUTOSAVE_DELAY_MS, RETRY_DELAYS_MS } from '@/features/practice/hooks/useAnswerAutosave'
 import { csrfCookieRoute, learnerFixture, mockFetch, type MockResponse } from '@/test/fetchMock'
 import { attemptFixture } from '@/test/practiceFixtures'
 import { renderApp } from '@/test/renderApp'
@@ -80,6 +80,27 @@ describe('taking an attempt', () => {
       expect(puts(requests)).toEqual([['/api/attempts/7/answers/3', { answer: 'roofs' }]])
     })
     expect(await screen.findByText('Đã lưu')).toBeInTheDocument()
+  })
+
+  it('tries a save again on its own after a network or server failure (SPEC §8)', async () => {
+    const { requests, user } = setup(attemptFixture(), {
+      'PUT /api/attempts/7/answers/3': [
+        { status: 503, body: { message: 'Service Unavailable' } },
+        savedAnswer(3, 'roofs'),
+      ],
+    })
+
+    await user.type(await screen.findByRole('textbox', { name: 'Câu 3' }), 'roofs')
+    await act(() => vi.advanceTimersByTimeAsync(AUTOSAVE_DELAY_MS))
+    expect(await screen.findByText('Mất kết nối — đang thử lưu lại…')).toBeInTheDocument()
+
+    await act(() => vi.advanceTimersByTimeAsync(RETRY_DELAYS_MS[0]))
+
+    expect(await screen.findByText('Đã lưu')).toBeInTheDocument()
+    expect(puts(requests)).toEqual([
+      ['/api/attempts/7/answers/3', { answer: 'roofs' }],
+      ['/api/attempts/7/answers/3', { answer: 'roofs' }],
+    ])
   })
 
   it('stores the two ticked letters one per question, in order (AC2)', async () => {

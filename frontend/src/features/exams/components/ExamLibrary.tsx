@@ -4,18 +4,14 @@ import { describeError } from '@/shared/api/errors'
 import { ButtonLink } from '@/shared/ui/ButtonLink'
 import { EmptyState } from '@/shared/ui/EmptyState'
 import { ErrorState } from '@/shared/ui/ErrorState'
-import { Spinner } from '@/shared/ui/Spinner'
+import { ListSkeleton } from '@/shared/ui/Skeleton'
 
 /** S-20: only the learner's own exams (SPEC US-20 AC1). */
 export function ExamLibrary() {
   const exams = useExams()
 
   if (exams.isPending) {
-    return (
-      <div className="flex justify-center py-12 text-brand-600">
-        <Spinner size="lg" label="Đang tải danh sách đề…" />
-      </div>
-    )
+    return <ListSkeleton label="Đang tải danh sách đề…" />
   }
 
   if (exams.isError) {

@@ -1,12 +1,22 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { saveAnswer } from '@/features/practice/api/practiceApi'
-import { readDomainError } from '@/shared/api/errors'
+import { ApiError, NetworkError, readDomainError } from '@/shared/api/errors'
 import { type SavedAnswer } from '@/types/api/practice'
 
 /** SPEC US-30 AC3: an answer is saved this long after the learner stops changing it. */
 export const AUTOSAVE_DELAY_MS = 1000
 
-export type SaveStatus = 'idle' | 'saving' | 'saved' | 'error'
+export type SaveStatus = 'idle' | 'saving' | 'saved' | 'retrying' | 'error'
+
+/** SPEC §8: a save lost to the network or the server is tried again, more slowly each time. */
+export const RETRY_DELAYS_MS = [2000, 5000, 10000] as const
+
+function isTemporary(error: unknown): boolean {
+  return (
+    error instanceof NetworkError ||
+    (error instanceof ApiError && (error.status >= 500 || error.status === 429))
+  )
+}
 
 /** The server will not take more answers: submitted, or past the deadline. */
 const CLOSED_CODES = new Set(['attempt_not_in_progress', 'attempt_deadline_passed'])
@@ -33,6 +43,8 @@ export function useAnswerAutosave(
   const pendingValues = useRef(new Map<number, string>())
   const chains = useRef(new Map<number, Promise<void>>())
   const inFlight = useRef(0)
+  // Set when the screen closes: what is pending is sent once, but not retried forever.
+  const disposed = useRef(false)
   const onClosedRef = useRef(onClosed)
 
   useEffect(() => {
@@ -41,25 +53,45 @@ export function useAnswerAutosave(
 
   const send = useCallback(
     (questionId: number, value: string): Promise<void> => {
-      const previous = chains.current.get(questionId) ?? Promise.resolve()
-      const next = previous.then(async () => {
-        inFlight.current++
-        setStatus('saving')
-        try {
-          await saveAnswer(attemptId, questionId, value.trim() === '' ? null : value)
-          setStatus(inFlight.current > 1 ? 'saving' : 'saved')
-        } catch (error) {
-          const code = readDomainError(error)?.code
-          if (code !== undefined && CLOSED_CODES.has(code)) {
-            onClosedRef.current()
+      const run = (attempt: number): Promise<void> => {
+        const previous = chains.current.get(questionId) ?? Promise.resolve()
+        const next = previous.then(async () => {
+          inFlight.current++
+          setStatus('saving')
+          try {
+            await saveAnswer(attemptId, questionId, value.trim() === '' ? null : value)
+            setStatus(inFlight.current > 1 ? 'saving' : 'saved')
+          } catch (error) {
+            const code = readDomainError(error)?.code
+            if (code !== undefined && CLOSED_CODES.has(code)) {
+              onClosedRef.current()
+              setStatus('error')
+            } else if (isTemporary(error) && !disposed.current) {
+              // Kept as pending, so a newer answer replaces it and flush() sends it at once.
+              setStatus('retrying')
+              pendingValues.current.set(questionId, value)
+              timers.current.set(
+                questionId,
+                setTimeout(
+                  () => {
+                    timers.current.delete(questionId)
+                    pendingValues.current.delete(questionId)
+                    void run(attempt + 1)
+                  },
+                  RETRY_DELAYS_MS[Math.min(attempt, RETRY_DELAYS_MS.length - 1)],
+                ),
+              )
+            } else {
+              setStatus('error')
+            }
+          } finally {
+            inFlight.current--
           }
-          setStatus('error')
-        } finally {
-          inFlight.current--
-        }
-      })
-      chains.current.set(questionId, next)
-      return next
+        })
+        chains.current.set(questionId, next)
+        return next
+      }
+      return run(0)
     },
     [attemptId],
   )
@@ -93,12 +125,13 @@ export function useAnswerAutosave(
   }, [send])
 
   // Leaving the screen still saves what was typed in the last second.
-  useEffect(
-    () => () => {
+  useEffect(() => {
+    disposed.current = false
+    return () => {
       void flush()
-    },
-    [flush],
-  )
+      disposed.current = true
+    }
+  }, [flush])
 
   return { answers, setAnswer, status, flush }
 }

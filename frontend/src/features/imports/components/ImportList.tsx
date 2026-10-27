@@ -5,7 +5,7 @@ import { describeError, readDomainError } from '@/shared/api/errors'
 import { ButtonLink } from '@/shared/ui/ButtonLink'
 import { EmptyState } from '@/shared/ui/EmptyState'
 import { ErrorState } from '@/shared/ui/ErrorState'
-import { Spinner } from '@/shared/ui/Spinner'
+import { ListSkeleton } from '@/shared/ui/Skeleton'
 
 function retryErrorMessage(error: unknown): string {
   return readDomainError(error)?.code === 'import_not_retryable'
@@ -19,11 +19,7 @@ export function ImportList() {
   const retry = useRetryImport()
 
   if (imports.isPending) {
-    return (
-      <div className="flex justify-center py-12 text-brand-600">
-        <Spinner size="lg" label="Đang tải danh sách import…" />
-      </div>
-    )
+    return <ListSkeleton label="Đang tải danh sách import…" />
   }
 
   if (imports.isError) {
