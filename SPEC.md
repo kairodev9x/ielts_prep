@@ -119,6 +119,14 @@ Màn hình: **S-40 Viết bài**, **S-41 Kết quả chấm**, **S-42 Lịch s�
 - AC4: Biểu đồ band Reading (chế độ Thi thử) và band Writing theo thời gian.
 - AC5: Band trung bình theo tiêu chí Writing trên 5 bài gần nhất, đánh dấu tiêu chí yếu.
 
+**US-51** Với mỗi điểm yếu Reading, tôi được gợi ý passage cụ thể để luyện và bắt đầu ngay. *(Sau MVP — M7)*
+
+- AC1: Mỗi dạng câu yếu (theo US-50 AC3, tối đa 3 dạng yếu nhất) có tối đa 3 passage gợi ý, lấy từ phiên bản đã publish mới nhất của các đề của tôi; passage phải có ít nhất 1 câu thuộc dạng đó.
+- AC2: Thứ tự gợi ý: passage chưa làm trong 7 ngày gần đây đứng trước; cùng nhóm thì passage có nhiều câu dạng đó hơn đứng trước; rồi passage làm lâu hơn (chưa làm lần nào) đứng trước.
+- AC3: Mỗi gợi ý hiện tên đề, "Passage N" (kèm tiêu đề nếu có), số câu thuộc dạng đó và lần làm gần nhất ("Chưa làm" hoặc ngày). Nút **Luyện passage này** bắt đầu attempt Luyện tập trên passage đó và mở trang làm bài; đề đang có attempt dở dang thì mở tiếp attempt đó (như US-20 AC3).
+- AC4: Dạng câu yếu không có passage phù hợp → báo chưa có đề nào có dạng câu này, kèm link import đề.
+- AC5: S-50 hiện đủ gợi ý; S-00 Trang chủ hiện gợi ý đầu tiên của mỗi dạng yếu. Chưa có điểm yếu Reading → không hiện phần này.
+
 Màn hình: **S-50 Thống kê**.
 
 ---

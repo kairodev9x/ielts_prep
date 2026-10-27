@@ -19,7 +19,8 @@ Nguồn gốc: doc "IELTS Prep — Ý tưởng & Kiến trúc" (2026-10-21). Fil
 | Chấm tự động, quy đổi band | MVP | Bảng band riêng Academic / General Training |
 | Chấm Writing Task 2 bằng AI | MVP | Xây mới trong domain Assessment |
 | Thống kê điểm yếu theo dạng câu | MVP | Dựa trên lịch sử làm bài |
-| Listening, Writing Task 1, gợi ý luyện theo điểm yếu, tự soạn đề, Speaking | Sau MVP | |
+| Gợi ý luyện theo điểm yếu | Sau MVP (M7) | SPEC US-51, ADR-0018 |
+| Listening, Writing Task 1, tự soạn đề, Speaking | Sau MVP | |
 
 **Cố ý không làm:** fine-tune model, chia sẻ đề / chợ đề, flashcard và từ vựng kiểu app phổ thông, app mobile, thanh toán.
 
@@ -86,7 +87,7 @@ Import và LearnerProfile là phần lõi — hai lý do app tồn tại.
 - **Trách nhiệm:** ngân hàng đề — phiên bản, section, nhóm câu, câu hỏi, đáp án; vòng đời `Draft → Published`; sửa bản nháp trong màn review.
 - **Model:** `Exam`, `ExamVersion`, `Section`, `QuestionGroup`, `Question`.
 - **Value object:** dùng `AnswerKey`, `WordLimit` của Shared (ADR-0017) — cùng luật so khớp với Practice.
-- **Contracts:** `CreatesExamDraft` (Import dùng), `PublishedExamReader` (Practice dùng — trả DTO snapshot của một version đã publish, kèm đáp án).
+- **Contracts:** `CreatesExamDraft` (Import dùng), `PublishedExamReader` (Practice dùng — trả DTO snapshot của một version đã publish, kèm đáp án), `PublishedPassageCatalog` (LearnerProfile dùng — passage của version publish mới nhất mỗi đề, kèm dạng từng câu, không có đáp án; ADR-0018).
 - **Event:** `ExamDraftCreated`, `QuestionRevised`, `ListeningAudioAttached`, `ExamPublished`.
 - **Invariant:** version đã publish không sửa được; sửa đề đã publish = clone sang version Draft mới.
 
@@ -109,6 +110,7 @@ Import và LearnerProfile là phần lõi — hai lý do app tồn tại.
 - **Trách nhiệm:** mức thành thạo theo dạng câu và tiêu chí Writing, xác định điểm yếu.
 - **Model:** `LearnerProfile`, `QuestionTypeMastery`, `CriterionMastery`.
 - **Nghe:** `Practice\Events\AttemptScored`, `Assessment\Events\EssayGraded`. Không ai gọi trực tiếp vào domain này để ghi.
+- **Dùng:** `Exam\Contracts\PublishedPassageCatalog` để gợi ý passage theo điểm yếu (SPEC US-51, ADR-0018).
 - **Event:** `QuestionTypeMasteryUpdated`, `WeaknessIdentified`.
 - **Cách tính (ADR-0011):** tỉ lệ đúng trên 20 câu gần nhất của mỗi dạng; điểm yếu khi ≥ 8 mẫu và < 60%. Writing: trung bình band 5 bài gần nhất theo tiêu chí. Đặt sau interface `MasteryCalculator` để thay mô hình sau này.
 
@@ -235,7 +237,7 @@ Nguồn sự thật: [`backend/deptrac.php`](../backend/deptrac.php) (config PHP
 | `Import` | `Shared`, `ImportPublic`, `ExamPublic` |
 | `Practice` | `Shared`, `PracticePublic`, `ExamPublic` |
 | `Assessment` | `Shared`, `AssessmentPublic` |
-| `LearnerProfile` | `Shared`, `LearnerProfilePublic`, `PracticePublic`, `AssessmentPublic` |
+| `LearnerProfile` | `Shared`, `LearnerProfilePublic`, `PracticePublic`, `AssessmentPublic`, `ExamPublic` (ADR-0018) |
 | `Support` | `Shared`, `Import`, `ImportPublic`, `Assessment`, `AssessmentPublic` |
 | `App` | tất cả |
 
@@ -245,7 +247,7 @@ Phụ thuộc vào Laravel/vendor không bị chặn (Deptrac báo "Uncovered").
 
 Danh sách đầy đủ và nội dung: [`docs/adr/README.md`](adr/README.md). Tóm tắt:
 
-0001 modular monolith · 0002 bản nháp trong Exam · 0003 version đã publish bất biến · 0004 Module Academic/GT · 0005 AnswerKey + ScoringPolicy · 0006 `learner_id` mọi nơi · 0007 Practice/Test · 0008 AI sau interface · 0009 queue database · 0010 Sanctum + Fortify · 0011 cách tính mastery · 0012 giới hạn import + chọn trang · 0013 stack frontend · 0014 tham chiếu chéo domain bằng ID · 0015 tự viết State machine · 0016 response API là Data + type TS sinh tự động · 0017 AnswerKey trong Shared.
+0001 modular monolith · 0002 bản nháp trong Exam · 0003 version đã publish bất biến · 0004 Module Academic/GT · 0005 AnswerKey + ScoringPolicy · 0006 `learner_id` mọi nơi · 0007 Practice/Test · 0008 AI sau interface · 0009 queue database · 0010 Sanctum + Fortify · 0011 cách tính mastery · 0012 giới hạn import + chọn trang · 0013 stack frontend · 0014 tham chiếu chéo domain bằng ID · 0015 tự viết State machine · 0016 response API là Data + type TS sinh tự động · 0017 AnswerKey trong Shared · 0018 gợi ý luyện tập trong LearnerProfile.
 
 ## 12. Rủi ro
 

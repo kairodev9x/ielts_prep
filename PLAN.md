@@ -99,6 +99,13 @@ Mục tiêu: một domain mẫu hoàn chỉnh. **Người dùng review từng d�
 - [x] **M6-03** README portfolio: ảnh chụp, sơ đồ kiến trúc, cách chạy, quyết định chính (link ADR).
 - [x] **M6-04** Review bảo mật: quyền sở hữu mọi endpoint, upload file, rate limit endpoint gọi AI.
 
+## M7 — Sau MVP: gợi ý luyện tập theo điểm yếu
+
+- [ ] **M7-01** Exam: contract `PublishedPassageCatalog` — passage của phiên bản publish mới nhất mỗi đề Reading, kèm id và dạng của từng câu; ADR-0018 cho LearnerProfile dùng `ExamPublic`.
+- [ ] **M7-02** LearnerProfile: `PracticeRecommendationReader` — dạng yếu × passage, xếp theo SPEC US-51 AC1–AC2, lần làm gần nhất từ `question_outcomes`.
+- [ ] **M7-03** API `GET /recommendations` (Resource + HTTP test + type TS sinh tự động).
+- [ ] **M7-04** Frontend: gợi ý trên S-50 và S-00, nút **Luyện passage này** (US-51 AC3–AC5).
+
 ## Sau MVP (chưa chia task)
 
-Listening (upload audio từng Part), Writing Task 1 (crop ảnh biểu đồ từ PDF), gợi ý bài luyện theo điểm yếu, tự soạn đề bằng tay (dùng chung `CreateExamDraft`), Speaking.
+Tự soạn đề bằng tay (dùng chung `CreateExamDraft`), Writing Task 1 (crop ảnh biểu đồ từ PDF), Listening (upload audio từng Part), Speaking.

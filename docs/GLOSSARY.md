@@ -36,6 +36,7 @@ Ngôn ngữ nghiệp vụ chung. Tên trong code phải dùng đúng cột **Cod
 | `Question` | Câu hỏi | Một câu có số thứ tự 1–40, thuộc một nhóm. |
 | `AnswerKey` | Đáp án | Value object: danh sách đáp án chấp nhận, giới hạn số từ, không phân biệt hoa thường. |
 | `WordLimit` | Giới hạn từ | Value object: số từ và/hoặc số tối đa ("ONE WORD AND/OR A NUMBER"). |
+| `PublishedPassage` | Passage đã publish | Một passage của phiên bản publish mới nhất của một đề, kèm id và dạng từng câu — dữ liệu `PublishedPassageCatalog` trả cho domain khác (ADR-0018). |
 
 ## Practice
 
@@ -65,6 +66,8 @@ Ngôn ngữ nghiệp vụ chung. Tên trong code phải dùng đúng cột **Cod
 | `QuestionTypeMastery` | Mức thành thạo dạng câu | Chỉ số 0–1 của một người học với một `QuestionType`, kèm số mẫu. |
 | `CriterionMastery` | Mức thành thạo tiêu chí | Như trên nhưng cho `WritingCriterion`. |
 | `Weakness` | Điểm yếu | Dạng câu / tiêu chí có mastery dưới ngưỡng và đủ số mẫu. |
+| `PracticeRecommendation` | Gợi ý luyện tập | Một dạng câu yếu kèm các passage nên luyện cho dạng đó (SPEC US-51). |
+| `RecommendedPassage` | Passage gợi ý | Một passage trong gợi ý: số câu thuộc dạng yếu và lần làm gần nhất. |
 
 ## QuestionType (Reading, MVP)
 

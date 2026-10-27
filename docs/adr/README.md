@@ -42,3 +42,4 @@ Làm gì, cụ thể.
 | [0015](0015-hand-written-state-machine.md) | Tự viết State machine trong Shared (spatie/laravel-model-states cần PHP 8.4) | Chấp nhận |
 | [0016](0016-api-responses-as-data-with-generated-types.md) | Response API là Data object; type TypeScript sinh tự động | Chấp nhận |
 | [0017](0017-answer-key-in-shared.md) | AnswerKey và WordLimit nằm trong Shared (thay một phần 0005) | Chấp nhận |
+| [0018](0018-practice-recommendations-in-learner-profile.md) | Gợi ý luyện tập nằm trong LearnerProfile, đọc passage qua contract `PublishedPassageCatalog` của Exam | Chấp nhận |
