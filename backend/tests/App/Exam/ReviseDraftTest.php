@@ -58,13 +58,13 @@ final class ReviseDraftTest extends TestCase
      * @param  array<string, mixed>  $body
      */
     #[DataProvider('endpoints')]
-    public function test_another_learner_gets_403(string $target, array $body): void
+    public function test_another_learner_gets_404(string $target, array $body): void
     {
         $version = ExamVersion::factory()->withReadingTest()->create();
 
         $this->actingAs(User::factory()->create(), 'sanctum')
             ->putJson($this->urlFor($target, $version), $body)
-            ->assertForbidden();
+            ->assertNotFound();
     }
 
     /**

@@ -112,13 +112,13 @@ final class WritingApiTest extends TestCase
             ->assertJsonPath('error.code', 'grading_not_retryable');
     }
 
-    public function test_another_learner_gets_403(): void
+    public function test_another_learner_gets_404(): void
     {
         $submission = WritingSubmission::factory()->failed()->create();
         $stranger = User::factory()->create();
 
-        $this->actingAs($stranger, 'sanctum')->getJson("/api/writing-submissions/{$submission->id}")->assertForbidden();
-        $this->actingAs($stranger, 'sanctum')->postJson("/api/writing-submissions/{$submission->id}/retry")->assertForbidden();
+        $this->actingAs($stranger, 'sanctum')->getJson("/api/writing-submissions/{$submission->id}")->assertNotFound();
+        $this->actingAs($stranger, 'sanctum')->postJson("/api/writing-submissions/{$submission->id}/retry")->assertNotFound();
     }
 
     public function test_writing_statistics(): void

@@ -41,7 +41,7 @@ Ví dụ "người học publish một phiên bản đề":
 5. Event: `src/Domain/Exam/Events/ExamPublished.php` (`ShouldDispatchAfterCommit`, chỉ ID).
 6. Exception domain nếu có luật bị vi phạm: `src/Domain/Exam/Exceptions/…`.
 7. Test Action: `tests/Domain/Exam/Actions/PublishExamVersionTest.php`.
-8. HTTP (nếu task yêu cầu): FormRequest có `toData()`, controller invokable, Resource (Data kế thừa `ApiResource`), route trong `src/App/Learner/routes.php` với `->can()`, Policy, HTTP test (200 / 401 / 403 người khác / 409 / 422), rồi `php artisan typescript:transform` và commit `frontend/src/types/api/generated.ts`.
+8. HTTP (nếu task yêu cầu): FormRequest có `toData()`, controller invokable, Resource (Data kế thừa `ApiResource`), route trong `src/App/Learner/routes.php` với `->can()`, Policy, HTTP test (200 / 401 / 404 người khác / 409 / 422), rồi `php artisan typescript:transform` và commit `frontend/src/types/api/generated.ts`.
 9. Domain khác cần gọi → thêm interface vào `Contracts/`, binding trong provider.
 10. Chạy `../scripts/check.sh`.
 

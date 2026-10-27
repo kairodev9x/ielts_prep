@@ -17,7 +17,7 @@ function ExamReview({ versionId }: { versionId: number }) {
   }
 
   if (version.isError) {
-    const missing = version.error instanceof ApiError && [403, 404].includes(version.error.status)
+    const missing = version.error instanceof ApiError && version.error.status === 404
     return missing ? (
       <ErrorState
         title="Không tìm thấy đề"

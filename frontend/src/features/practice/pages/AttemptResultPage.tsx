@@ -21,7 +21,7 @@ function AttemptResultView({ attemptId }: { attemptId: number }) {
 
   if (result.isError) {
     const status = result.error instanceof ApiError ? result.error.status : null
-    if (status === 403 || status === 404) {
+    if (status === 404) {
       return (
         <ErrorState
           title="Không tìm thấy kết quả"

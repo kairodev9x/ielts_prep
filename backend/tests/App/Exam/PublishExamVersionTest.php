@@ -77,13 +77,13 @@ final class PublishExamVersionTest extends TestCase
             ]]);
     }
 
-    public function test_another_learner_gets_403(): void
+    public function test_another_learner_gets_404(): void
     {
         $version = ExamVersion::factory()->withReadingTest()->create();
 
         $this->actingAs(User::factory()->create(), 'sanctum')
             ->postJson("/api/exam-versions/{$version->id}/publish")
-            ->assertForbidden();
+            ->assertNotFound();
 
         $this->assertInstanceOf(Draft::class, ExamVersion::query()->findOrFail($version->id)->state);
     }

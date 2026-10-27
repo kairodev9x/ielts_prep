@@ -284,8 +284,8 @@ describe('draft review', () => {
     mockFetch({
       'GET /api/me': loggedIn,
       'GET /api/exam-versions/99': {
-        status: 403,
-        body: { message: 'This action is unauthorized.' },
+        status: 404,
+        body: { error: { code: 'not_found', message: 'Not found.', details: {} } },
       },
     })
     renderApp('/exam-versions/99/review')

@@ -17,7 +17,7 @@ function AttemptLoader({ attemptId }: { attemptId: number }) {
   }
 
   if (attempt.isError) {
-    const missing = attempt.error instanceof ApiError && [403, 404].includes(attempt.error.status)
+    const missing = attempt.error instanceof ApiError && attempt.error.status === 404
     return missing ? (
       <ErrorState
         title="Không tìm thấy bài làm"

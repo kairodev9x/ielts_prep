@@ -13,5 +13,5 @@ Ban đầu chỉ tác giả dùng, nhưng thư viện đề là riêng từng ng
 - Trong domain dùng tên `learner_id`, không `user_id`.
 
 ## Hệ quả
-- Có test 403/404 cho mọi endpoint.
+- Có test 404 (người khác) cho mọi endpoint.
 - Không có tính năng chia sẻ đề; nếu sau này cần thì viết ADR mới.

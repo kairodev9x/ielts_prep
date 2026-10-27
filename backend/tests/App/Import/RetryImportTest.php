@@ -59,13 +59,13 @@ final class RetryImportTest extends TestCase
         Queue::assertNothingPushed();
     }
 
-    public function test_another_learner_gets_403(): void
+    public function test_another_learner_gets_404(): void
     {
         $importJob = ImportJob::factory()->failed()->create();
 
         $this->actingAs(User::factory()->create(), 'sanctum')
             ->postJson("/api/imports/{$importJob->id}/retry")
-            ->assertForbidden();
+            ->assertNotFound();
 
         $this->assertInstanceOf(Failed::class, ImportJob::query()->findOrFail($importJob->id)->state);
         Queue::assertNothingPushed();

@@ -37,13 +37,13 @@ final class ShowImportTest extends TestCase
             ->assertJsonPath('data.createdAt', $importJob->created_at?->toAtomString());
     }
 
-    public function test_another_learner_gets_403(): void
+    public function test_another_learner_gets_404(): void
     {
         $importJob = ImportJob::factory()->create();
 
         $this->actingAs(User::factory()->create(), 'sanctum')
             ->getJson("/api/imports/{$importJob->id}")
-            ->assertForbidden();
+            ->assertNotFound();
     }
 
     public function test_an_unknown_import_gets_404(): void

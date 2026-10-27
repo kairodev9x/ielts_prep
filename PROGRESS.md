@@ -5,11 +5,15 @@ Cập nhật cuối mỗi phiên. Mới nhất ở trên.
 ## Trạng thái hiện tại
 
 - **Milestone:** MVP xong (M0–M6)
-- **Task tiếp theo:** chờ người dùng — quyết 403 / 404 (xem phiên 10), chạy thật với API key (M2-05, M5-04), M2-06 eval, ảnh chụp README
+- **Task tiếp theo:** các việc người dùng duyệt 2026-10-27 (phiên 11): chấm "Choose TWO" theo nhóm, throttle đăng ký, thư viện S-20 có số lần làm / band gần nhất; sau đó chạy thật với API key (M2-05, M5-04), M2-06 eval, ảnh chụp README
 - **Hoãn (người dùng quyết 2026-10-22):** chạy tay PDF thật của M2-05, chạy thử chấm Writing thật của M5-04, và M2-06 eval — chưa có API key (gói Claude không dùng được cho API); làm sau khi có key. Mock là extractor mặc định.
 - **Đang vướng:** —
 
 ## Nhật ký
+
+### 2026-10-27 (phiên 11 — việc sau MVP người dùng duyệt)
+- **Người dùng quyết:** bản ghi người khác → 404; nhận xét Writing giữ tiếng Việt; ADR-0005 giữ một policy chung + thêm chấm theo nhóm cho "Choose TWO"; chấp nhận bảng band hiện tại (mốc ielts.org + bảng sách Cambridge); làm thư viện S-20 và throttle đăng ký; "trường AI không chắc" quyết cùng lúc chạy M2-05 thật.
+- Xong **404 cho bản ghi người khác** (SPEC §8, ADR-0006): `LearnerOwnsRecord` trả `Response::denyAsNotFound()`; mọi 404 của `/api` render cùng một body `{"error":{"code":"not_found",…}}` (`App\Http\Errors\NotFoundResponse`) — trước đó 404 của route model binding lộ tên class model (`No query results for model [Domain\…]`). `tests/App/Security/ForeignRecordTest`: bản ghi người khác và id không tồn tại trả y hệt nhau (4 loại bản ghi). Test 403 cũ đổi thành 404; frontend chỉ coi 404 là "không tìm thấy"; CONVENTIONS, ADR-0006, backend/CLAUDE.md, README cập nhật. Thử đổi về `deny()` → 14 test đỏ.
 
 ### 2026-10-27 (phiên 10 — M6)
 - Xong M6-04 (rà soát bảo mật):
@@ -196,4 +200,5 @@ Cập nhật cuối mỗi phiên. Mới nhất ở trên.
 - `RunExtraction` đọc PDF bằng `Storage::path()` — chỉ chạy với disk local; đổi sang S3 phải tải file về trước.
 - MySQL không giữ thứ tự key trong cột JSON (`options` đọc ra `{text, label}`). API Resource (M1-08) phải map key tường minh, không trả thẳng mảng.
 - Đánh dấu "trường AI không chắc" (SPEC US-12 AC3, M2-09) cần chỗ lưu — chưa có cột; quyết định khi làm `ExtractedExam` (M2-03).
+- Test FE `authFlow` "logs out…" từng đỏ một lần khi chạy cả `check.sh` (findBy hết 1 s lúc máy tải nặng), chạy lại thì xanh — theo dõi, nếu lặp lại thì xem trang chủ gọi những route chưa mock.
 - `REQUIRED_QUESTION_COUNT = 40` đúng cho Reading và Listening; Writing (M5) không có 40 câu — luật publish phải phân theo `Skill` khi tới đó.

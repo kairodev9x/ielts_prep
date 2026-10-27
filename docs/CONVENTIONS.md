@@ -38,7 +38,7 @@ final class PublishExamVersion
 
 - Chỉ: authorize (Policy, gắn ở route bằng `->can()`) → validate (FormRequest) → tạo DTO → gọi Action → trả API Resource.
 - Không query, không if/else nghiệp vụ. Một controller làm một resource; dùng invokable controller khi chỉ có một action. Đọc danh sách: gọi một method có tên của QueryBuilder (`Exam::query()->libraryOf($id)`), không tự ghép điều kiện.
-- Route model binding + `->can('update', 'section')`: người học khác nhận 403. Action vẫn lọc `ownedBy()` (lớp bảo vệ thứ hai).
+- Route model binding + `->can('update', 'section')`: bản ghi của người học khác trả **404**, giống hệt bản ghi không tồn tại (policy `Response::denyAsNotFound()`, mọi 404 của API cùng một body `not_found` — SPEC §8, ADR-0006). Action vẫn lọc `ownedBy()` (lớp bảo vệ thứ hai).
 - FormRequest dựng DTO domain bằng `toData()` (`XData::from([...$this->validated(), 'learnerId' => ...])`) — DTO domain không biết HTTP.
 
 ```php
@@ -172,7 +172,7 @@ final class ReviseQuestionController
 
 - PHPUnit. Mỗi Action có feature test (database thật, `RefreshDatabase`) trong `tests/Domain/<X>/Actions/`.
 - Unit test cho value object, `ScoringPolicy`, `BandConverter`, State transition.
-- HTTP test cho mỗi endpoint: happy path + 403 (người học khác) + 422.
+- HTTP test cho mỗi endpoint: happy path + 404 (người học khác) + 422.
 - Tên test mô tả hành vi: `test_publishing_an_already_published_version_throws()`.
 - Factory cho mọi model, có state factory cho trạng thái (`ExamVersion::factory()->published()`). Factory ở `database/factories/<Domain>/`; model khai báo `newFactory()` (Larastan không đọc `#[UseFactory]`). Factory của bảng con lấy `learner_id` từ cha để cả cây thuộc một người học. `ExamVersion::factory()->published()` publish sau khi tạo, nên gọi sau `withReadingTest()` (nội dung không thêm được vào version đã publish).
 - Dùng `MockExamExtractor` / `MockEssayGrader` thay vì mock tay interface khi có thể.

@@ -186,16 +186,16 @@ final class AttemptApiTest extends TestCase
         $this->saveAnswer($attempt, 3, 'TRUE')->assertConflict()->assertJsonPath('error.code', 'attempt_not_in_progress');
     }
 
-    public function test_another_learner_gets_403_everywhere(): void
+    public function test_another_learner_gets_404_everywhere(): void
     {
         $attempt = Attempt::factory()->forVersion($this->version)->create();
         $stranger = User::factory()->create();
         $question = $this->question(1)->id;
 
-        $this->actingAs($stranger, 'sanctum')->getJson("/api/attempts/{$attempt->id}")->assertForbidden();
-        $this->actingAs($stranger, 'sanctum')->putJson("/api/attempts/{$attempt->id}/answers/{$question}", ['answer' => 'x'])->assertForbidden();
-        $this->actingAs($stranger, 'sanctum')->postJson("/api/attempts/{$attempt->id}/submit")->assertForbidden();
-        $this->actingAs($stranger, 'sanctum')->getJson("/api/attempts/{$attempt->id}/result")->assertForbidden();
+        $this->actingAs($stranger, 'sanctum')->getJson("/api/attempts/{$attempt->id}")->assertNotFound();
+        $this->actingAs($stranger, 'sanctum')->putJson("/api/attempts/{$attempt->id}/answers/{$question}", ['answer' => 'x'])->assertNotFound();
+        $this->actingAs($stranger, 'sanctum')->postJson("/api/attempts/{$attempt->id}/submit")->assertNotFound();
+        $this->actingAs($stranger, 'sanctum')->getJson("/api/attempts/{$attempt->id}/result")->assertNotFound();
     }
 
     /**

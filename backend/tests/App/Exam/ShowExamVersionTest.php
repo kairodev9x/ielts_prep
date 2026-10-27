@@ -26,13 +26,13 @@ final class ShowExamVersionTest extends TestCase
         $this->getJson("/api/exam-versions/{$version->id}")->assertUnauthorized();
     }
 
-    public function test_another_learner_gets_403(): void
+    public function test_another_learner_gets_404(): void
     {
         $version = ExamVersion::factory()->withReadingTest()->create();
 
         $this->actingAs(User::factory()->create(), 'sanctum')
             ->getJson("/api/exam-versions/{$version->id}")
-            ->assertForbidden();
+            ->assertNotFound();
     }
 
     public function test_an_unknown_version_is_404(): void

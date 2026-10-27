@@ -64,7 +64,7 @@ Route::middleware('auth:sanctum')->group(function (): void {
     Route::get('/stats/writing-criteria', ShowWritingCriteriaController::class);
     Route::get('/stats/writing-bands', ListWritingBandsController::class);
 
-    // Exam library and draft review (SPEC US-12, US-20). Another learner's record answers 403.
+    // Exam library and draft review (SPEC US-12, US-20). Another learner's record answers 404.
     Route::get('/exams', ListExamsController::class);
     Route::get('/exam-versions/{examVersion}', ShowExamVersionController::class)->can('view', 'examVersion');
     Route::post('/exam-versions/{examVersion}/publish', PublishExamVersionController::class)->can('update', 'examVersion');

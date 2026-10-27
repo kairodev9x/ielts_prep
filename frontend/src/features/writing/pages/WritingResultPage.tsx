@@ -13,8 +13,7 @@ function WritingResult({ submissionId }: { submissionId: number }) {
     return <Spinner size="lg" label="Đang tải bài viết…" className="mx-auto text-brand-600" />
   }
   if (submission.isError) {
-    const missing =
-      submission.error instanceof ApiError && [403, 404].includes(submission.error.status)
+    const missing = submission.error instanceof ApiError && submission.error.status === 404
     return missing ? (
       <ErrorState
         title="Không tìm thấy bài viết"
