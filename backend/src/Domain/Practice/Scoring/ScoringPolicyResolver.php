@@ -9,7 +9,8 @@ use Domain\Shared\Enums\QuestionType;
 /**
  * Picks the policy for a question type. The match is exhaustive, so a new QuestionType
  * cannot be added without deciding how it is marked. Every Reading type of the MVP is
- * marked against its accepted answers; a type with its own rule gets its own policy.
+ * marked question by question against its accepted answers, except "Choose TWO" whose
+ * letters count in either order.
  */
 final class ScoringPolicyResolver
 {
@@ -19,7 +20,6 @@ final class ScoringPolicyResolver
             QuestionType::TrueFalseNotGiven,
             QuestionType::YesNoNotGiven,
             QuestionType::MultipleChoice,
-            QuestionType::MultipleChoiceMulti,
             QuestionType::MatchingHeadings,
             QuestionType::MatchingInformation,
             QuestionType::MatchingFeatures,
@@ -29,6 +29,7 @@ final class ScoringPolicyResolver
             QuestionType::SummaryCompletion,
             QuestionType::DiagramLabelCompletion,
             QuestionType::ShortAnswer => new AcceptedAnswerPolicy,
+            QuestionType::MultipleChoiceMulti => new AnyOrderLettersPolicy,
         };
     }
 }

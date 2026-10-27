@@ -47,8 +47,8 @@ final class QuestionFactory extends Factory
             'question_group_id' => $group->id,
             'learner_id' => $group->learner_id,
             'options' => $options,
-            'answer_key' => new AnswerKey(
-                [self::answerFor($group->question_type, $options ?? $group->options)],
+            'answer_key' => fn (array $attributes): AnswerKey => new AnswerKey(
+                [self::answerFor($group->question_type, $options ?? $group->options, $attributes['number'])],
                 WordLimit::fromInstruction($group->instruction),
             ),
         ]);
@@ -57,8 +57,15 @@ final class QuestionFactory extends Factory
     /**
      * @param  list<array{label: string, text: string}>|null  $options
      */
-    private static function answerFor(QuestionType $type, ?array $options): string
+    private static function answerFor(QuestionType $type, ?array $options, mixed $number): string
     {
+        // "Choose TWO" needs a different letter per question: consecutive numbers never share one.
+        if ($type === QuestionType::MultipleChoiceMulti && $options !== null && $options !== [] && is_int($number)) {
+            $labels = array_column($options, 'label');
+
+            return $labels[$number % count($labels)];
+        }
+
         if ($options !== null && $options !== []) {
             return collect(array_column($options, 'label'))->random();
         }

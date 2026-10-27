@@ -150,4 +150,10 @@ final class AnswerKeyTest extends TestCase
         $this->assertFalse($key->equals(new AnswerKey(['car', 'automobile'])));
         $this->assertFalse((new AnswerKey(['car', 'automobile']))->equals($key));
     }
+
+    public function test_two_answers_are_the_same_ignoring_case_and_spaces_only(): void
+    {
+        $this->assertTrue(AnswerKey::same(' Ozone  layer', 'ozone LAYER '));
+        $this->assertFalse(AnswerKey::same('well-known', 'well known'));
+    }
 }

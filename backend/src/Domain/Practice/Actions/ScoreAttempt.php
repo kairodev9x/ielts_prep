@@ -39,25 +39,33 @@ final class ScoreAttempt
             }
 
             $exam = $this->exams->read($attempt->learner_id, $attempt->exam_version_id);
-            $answers = $attempt->answers()->get()->keyBy('question_id');
+            $saved = $attempt->answers()->get()->keyBy('question_id');
+            $answers = [];
+            foreach ($saved as $row) {
+                if ($row->answer !== null) {
+                    $answers[$row->question_id] = $row->answer;
+                }
+            }
 
             $results = [];
-            foreach ($attempt->questionsIn($exam) as $question) {
-                $saved = $answers->get($question->id);
-                $answered = $saved !== null && $saved->answer !== null;
-                $isCorrect = $answered && $this->policies->for($question->questionType)->score($question, $saved->answer);
+            foreach ($attempt->groupsIn($exam) as $group) {
+                $marks = $this->policies->for($group->questionType)->score($group, $answers);
 
-                AttemptAnswer::query()->updateOrCreate(
-                    ['attempt_id' => $attempt->id, 'question_id' => $question->id],
-                    ['learner_id' => $attempt->learner_id, 'is_correct' => $isCorrect],
-                );
+                foreach ($group->questions as $question) {
+                    $isCorrect = $marks[$question->id] ?? false;
 
-                $results[] = new QuestionResult(
-                    questionId: $question->id,
-                    questionType: $question->questionType,
-                    isCorrect: $isCorrect,
-                    answeredAt: $answered ? $saved->updated_at : null,
-                );
+                    AttemptAnswer::query()->updateOrCreate(
+                        ['attempt_id' => $attempt->id, 'question_id' => $question->id],
+                        ['learner_id' => $attempt->learner_id, 'is_correct' => $isCorrect],
+                    );
+
+                    $results[] = new QuestionResult(
+                        questionId: $question->id,
+                        questionType: $question->questionType,
+                        isCorrect: $isCorrect,
+                        answeredAt: isset($answers[$question->id]) ? $saved->get($question->id)?->updated_at : null,
+                    );
+                }
             }
 
             $rawScore = count(array_filter($results, fn (QuestionResult $result): bool => $result->isCorrect));

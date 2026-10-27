@@ -45,7 +45,7 @@ Ngôn ngữ nghiệp vụ chung. Tên trong code phải dùng đúng cột **Cod
 | `AttemptMode` | Chế độ | `Practice` (một section, không giới hạn giờ) hoặc `Test` (full đề, giờ cứng, hết giờ tự nộp). |
 | `AttemptAnswer` | Câu trả lời | Đáp án người học nhập cho một câu, kèm `is_correct` sau khi chấm. |
 | `Deadline` | Hạn nộp | Thời điểm hết giờ của Attempt ở chế độ Test, do server tính. |
-| `ScoringPolicy` | Quy tắc chấm | Strategy chấm một câu theo `QuestionType`. |
+| `ScoringPolicy` | Quy tắc chấm | Strategy chấm một nhóm câu theo `QuestionType` (ADR-0005); "Choose TWO" tính chữ không theo thứ tự. |
 | `BandConverter` | Bảng quy đổi | Quy đổi `RawScore` → `Band` theo `Module` và `Skill`. |
 
 ## Assessment

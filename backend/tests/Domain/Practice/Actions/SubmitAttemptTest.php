@@ -113,6 +113,19 @@ final class SubmitAttemptTest extends TestCase
         $this->assertTrue(AttemptAnswer::query()->where('attempt_id', $attempt->id)->where('question_id', $this->question(8)->id)->sole()->is_correct);
     }
 
+    public function test_choose_two_letters_count_in_either_order(): void
+    {
+        // Questions 20–21 are the "Choose TWO" pair of passage 2.
+        $attempt = Attempt::factory()->forVersion($this->version)->create();
+        $this->answer($attempt, 20, $this->correctAnswer(21));
+        $this->answer($attempt, 21, $this->correctAnswer(20));
+
+        $scored = $this->submit($attempt);
+
+        $this->assertSame(2, $scored->raw_score);
+        $this->assertSame(2, AttemptAnswer::query()->where('attempt_id', $attempt->id)->where('is_correct', true)->count());
+    }
+
     public function test_general_training_uses_its_own_table(): void
     {
         $this->version->exam->update(['module' => Module::GeneralTraining]);

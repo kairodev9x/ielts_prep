@@ -98,6 +98,14 @@ final readonly class AnswerKey implements JsonSerializable
         return false;
     }
 
+    /**
+     * Whether two answers count as the same under the matching rule above.
+     */
+    public static function same(string $first, string $second): bool
+    {
+        return self::normalise($first) === self::normalise($second);
+    }
+
     public function equals(self $other): bool
     {
         $sameLimit = $this->wordLimit === null || $other->wordLimit === null

@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 namespace Tests\Domain\Practice\Scoring;
 
+use Domain\Exam\Contracts\Data\QuestionGroupSnapshot;
 use Domain\Exam\Contracts\Data\QuestionSnapshot;
 use Domain\Practice\Scoring\AcceptedAnswerPolicy;
+use Domain\Practice\Scoring\AnyOrderLettersPolicy;
 use Domain\Practice\Scoring\ScoringPolicyResolver;
 use Domain\Shared\Enums\QuestionType;
 use Domain\Shared\ValueObjects\AnswerKey;
@@ -13,7 +15,7 @@ use Domain\Shared\ValueObjects\WordLimit;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
-// ADR-0005: one policy per kind of question, matching ignores only case and extra spaces.
+// ADR-0005: matching ignores only case and extra spaces; "Choose TWO" letters count in either order.
 final class ScoringPolicyTest extends TestCase
 {
     /**
@@ -34,8 +36,8 @@ final class ScoringPolicyTest extends TestCase
         // Option labels
         yield 'MC right' => [QuestionType::MultipleChoice, ['C'], null, 'c', true];
         yield 'MC wrong' => [QuestionType::MultipleChoice, ['C'], null, 'B', false];
-        yield 'MC multi, either of two letters' => [QuestionType::MultipleChoiceMulti, ['B', 'D'], null, 'D', true];
-        yield 'MC multi, two letters in one answer' => [QuestionType::MultipleChoiceMulti, ['B', 'D'], null, 'B D', false];
+        yield 'MC multi, one letter' => [QuestionType::MultipleChoiceMulti, ['B'], null, 'b', true];
+        yield 'MC multi, two letters in one answer' => [QuestionType::MultipleChoiceMulti, ['B'], null, 'B D', false];
         yield 'headings right' => [QuestionType::MatchingHeadings, ['iv'], null, 'IV', true];
         yield 'headings close numeral' => [QuestionType::MatchingHeadings, ['iv'], null, 'vi', false];
         yield 'matching information' => [QuestionType::MatchingInformation, ['E'], null, 'E', true];
@@ -62,16 +64,52 @@ final class ScoringPolicyTest extends TestCase
     #[DataProvider('answers')]
     public function test_marks_each_question_type(QuestionType $type, array $accepted, ?WordLimit $wordLimit, string $answer, bool $correct): void
     {
-        $question = new QuestionSnapshot(
-            id: 1,
-            number: 1,
-            questionType: $type,
-            prompt: null,
-            options: null,
-            answerKey: new AnswerKey($accepted, $wordLimit),
-        );
+        $group = $this->group($type, [1 => new AnswerKey($accepted, $wordLimit)]);
 
-        $this->assertSame($correct, (new ScoringPolicyResolver)->for($type)->score($question, $answer));
+        $this->assertSame([1 => $correct], (new ScoringPolicyResolver)->for($type)->score($group, [1 => $answer]));
+    }
+
+    public function test_an_unanswered_question_is_wrong(): void
+    {
+        $group = $this->group(QuestionType::TrueFalseNotGiven, [1 => new AnswerKey(['TRUE']), 2 => new AnswerKey(['FALSE'])]);
+
+        $this->assertSame([1 => false, 2 => true], (new AcceptedAnswerPolicy)->score($group, [2 => 'FALSE']));
+    }
+
+    /**
+     * Key printed as "14–15 IN EITHER ORDER B, D", stored as B on 14 and D on 15.
+     *
+     * @return iterable<string, array{array<int, string>, array<int, bool>}>
+     */
+    public static function chooseTwoAnswers(): iterable
+    {
+        yield 'same order as the key' => [[14 => 'B', 15 => 'D'], [14 => true, 15 => true]];
+        yield 'other order' => [[14 => 'D', 15 => 'b'], [14 => true, 15 => true]];
+        yield 'one right letter' => [[14 => 'A', 15 => 'B'], [14 => false, 15 => true]];
+        yield 'the same right letter twice' => [[14 => 'B', 15 => ' b '], [14 => true, 15 => false]];
+        yield 'one left blank' => [[15 => 'B'], [14 => false, 15 => true]];
+        yield 'no right letter' => [[14 => 'A', 15 => 'C'], [14 => false, 15 => false]];
+    }
+
+    /**
+     * @param  array<int, string>  $answers
+     * @param  array<int, bool>  $marks
+     */
+    #[DataProvider('chooseTwoAnswers')]
+    public function test_choose_two_letters_count_in_either_order(array $answers, array $marks): void
+    {
+        $group = $this->group(QuestionType::MultipleChoiceMulti, [14 => new AnswerKey(['B']), 15 => new AnswerKey(['D'])]);
+
+        $this->assertSame($marks, (new ScoringPolicyResolver)->for(QuestionType::MultipleChoiceMulti)->score($group, $answers));
+    }
+
+    public function test_choose_two_stored_with_both_letters_on_each_question_still_counts_a_letter_once(): void
+    {
+        $either = new AnswerKey(['B', 'D']);
+        $group = $this->group(QuestionType::MultipleChoiceMulti, [14 => $either, 15 => $either]);
+
+        $this->assertSame([14 => true, 15 => false], (new AnyOrderLettersPolicy)->score($group, [14 => 'B', 15 => 'B']));
+        $this->assertSame([14 => true, 15 => true], (new AnyOrderLettersPolicy)->score($group, [14 => 'D', 15 => 'B']));
     }
 
     public function test_every_question_type_has_a_policy(): void
@@ -79,7 +117,23 @@ final class ScoringPolicyTest extends TestCase
         $resolver = new ScoringPolicyResolver;
 
         foreach (QuestionType::cases() as $type) {
-            $this->assertInstanceOf(AcceptedAnswerPolicy::class, $resolver->for($type));
+            $this->assertInstanceOf(
+                $type === QuestionType::MultipleChoiceMulti ? AnyOrderLettersPolicy::class : AcceptedAnswerPolicy::class,
+                $resolver->for($type),
+            );
         }
+    }
+
+    /**
+     * @param  array<int, AnswerKey>  $keys  by question id, which is also the question number
+     */
+    private function group(QuestionType $type, array $keys): QuestionGroupSnapshot
+    {
+        $questions = [];
+        foreach ($keys as $id => $answerKey) {
+            $questions[] = new QuestionSnapshot(id: $id, number: $id, questionType: $type, prompt: null, options: null, answerKey: $answerKey);
+        }
+
+        return new QuestionGroupSnapshot(id: 1, position: 1, questionType: $type, instruction: 'Instruction.', options: null, questions: $questions);
     }
 }

@@ -186,6 +186,22 @@ final class AttemptApiTest extends TestCase
         $this->saveAnswer($attempt, 3, 'TRUE')->assertConflict()->assertJsonPath('error.code', 'attempt_not_in_progress');
     }
 
+    public function test_a_choose_two_result_shows_every_letter_of_the_pair(): void
+    {
+        // Questions 20–21 are the "Choose TWO" pair; their letters count in either order.
+        $attempt = Attempt::factory()->forVersion($this->version)->create();
+        $this->saveAnswer($attempt, 20, $this->correctAnswer(21));
+        $this->actingAs($this->learner, 'sanctum')->postJson("/api/attempts/{$attempt->id}/submit")->assertOk();
+
+        $pair = [$this->correctAnswer(20), $this->correctAnswer(21)];
+        $this->actingAs($this->learner, 'sanctum')
+            ->getJson("/api/attempts/{$attempt->id}/result")
+            ->assertOk()
+            ->assertJsonPath('data.questions.19.isCorrect', true)
+            ->assertJsonPath('data.questions.19.acceptedAnswers', $pair)
+            ->assertJsonPath('data.questions.20.acceptedAnswers', $pair);
+    }
+
     public function test_another_learner_gets_404_everywhere(): void
     {
         $attempt = Attempt::factory()->forVersion($this->version)->create();

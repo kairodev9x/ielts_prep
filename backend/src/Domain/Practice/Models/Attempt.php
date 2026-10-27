@@ -7,6 +7,7 @@ namespace Domain\Practice\Models;
 use Carbon\CarbonImmutable;
 use Database\Factories\Practice\AttemptFactory;
 use Domain\Exam\Contracts\Data\ExamVersionSnapshot;
+use Domain\Exam\Contracts\Data\QuestionGroupSnapshot;
 use Domain\Exam\Contracts\Data\QuestionSnapshot;
 use Domain\Practice\Enums\AttemptMode;
 use Domain\Practice\Exceptions\AttemptDeadlinePassed;
@@ -121,21 +122,36 @@ final class Attempt extends Model
     }
 
     /**
-     * The questions this attempt covers: its section in Practice mode, every section in Test mode.
+     * The question groups this attempt covers: its section in Practice mode, every section in Test mode.
+     *
+     * @return list<QuestionGroupSnapshot>
+     */
+    public function groupsIn(ExamVersionSnapshot $exam): array
+    {
+        $groups = [];
+        foreach ($exam->sections as $section) {
+            if ($this->section_id !== null && $section->id !== $this->section_id) {
+                continue;
+            }
+            foreach ($section->groups as $group) {
+                $groups[] = $group;
+            }
+        }
+
+        return $groups;
+    }
+
+    /**
+     * The questions this attempt covers, in the order of groupsIn().
      *
      * @return list<QuestionSnapshot>
      */
     public function questionsIn(ExamVersionSnapshot $exam): array
     {
         $questions = [];
-        foreach ($exam->sections as $section) {
-            if ($this->section_id !== null && $section->id !== $this->section_id) {
-                continue;
-            }
-            foreach ($section->groups as $group) {
-                foreach ($group->questions as $question) {
-                    $questions[] = $question;
-                }
+        foreach ($this->groupsIn($exam) as $group) {
+            foreach ($group->questions as $question) {
+                $questions[] = $question;
             }
         }
 

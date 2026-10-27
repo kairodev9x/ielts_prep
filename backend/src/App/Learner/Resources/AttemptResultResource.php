@@ -6,6 +6,8 @@ namespace App\Learner\Resources;
 
 use App\Http\Resources\ApiResource;
 use Carbon\CarbonImmutable;
+use Domain\Exam\Contracts\Data\QuestionGroupSnapshot;
+use Domain\Exam\Contracts\Data\QuestionSnapshot;
 use Domain\Practice\Data\AttemptSheet;
 use Domain\Practice\Enums\AttemptMode;
 use Domain\Shared\Enums\Module;
@@ -58,7 +60,7 @@ final class AttemptResultResource extends ApiResource
                         prompt: $question->prompt,
                         answer: $saved?->answer,
                         isCorrect: $isCorrect,
-                        acceptedAnswers: $question->answerKey->accepted,
+                        acceptedAnswers: self::acceptedAnswers($group, $question),
                     );
 
                     $type = $question->questionType->value;
@@ -88,5 +90,25 @@ final class AttemptResultResource extends ApiResource
             questions: $questions,
             byQuestionType: $byQuestionType,
         );
+    }
+
+    /**
+     * "Choose TWO" letters count in either order (ADR-0005), so each question of the
+     * group shows all of them rather than the one stored on its number.
+     *
+     * @return list<string>
+     */
+    private static function acceptedAnswers(QuestionGroupSnapshot $group, QuestionSnapshot $question): array
+    {
+        if ($group->questionType !== QuestionType::MultipleChoiceMulti) {
+            return $question->answerKey->accepted;
+        }
+
+        $letters = [];
+        foreach ($group->questions as $member) {
+            array_push($letters, ...$member->answerKey->accepted);
+        }
+
+        return array_values(array_unique($letters));
     }
 }
