@@ -134,6 +134,23 @@ describe('authentication flow', () => {
     expect(screen.getByLabelText(/Email/)).toHaveFocus()
   })
 
+  it('tells the learner to wait when registration is throttled', async () => {
+    mockFetch({
+      'GET /api/me': guest,
+      'GET /sanctum/csrf-cookie': csrfCookieRoute,
+      'POST /api/register': { status: 429, body: { message: 'Too Many Attempts.' } },
+    })
+    const { user } = renderApp('/register')
+
+    await user.type(await screen.findByLabelText(/Họ tên/), 'Do Nguyen')
+    await user.type(screen.getByLabelText(/Email/), 'do@example.com')
+    await user.type(screen.getByLabelText(/^Mật khẩu/), 'secret-pass')
+    await user.type(screen.getByLabelText(/Nhập lại mật khẩu/), 'secret-pass')
+    await user.click(screen.getByRole('button', { name: 'Tạo tài khoản' }))
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('thử lại sau ít phút')
+  })
+
   it('logs out, clears the session and returns to login (AC4)', async () => {
     mockFetch({
       'GET /api/me': loggedIn,

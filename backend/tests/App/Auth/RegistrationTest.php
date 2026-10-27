@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\App\Auth;
 
+use App\Actions\Fortify\CreateNewUser;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -64,5 +65,27 @@ final class RegistrationTest extends TestCase
         ])->assertUnprocessable()->assertJsonValidationErrors(['password']);
 
         $this->assertGuest();
+    }
+
+    public function test_registration_is_throttled_per_ip_address(): void
+    {
+        for ($attempt = 0; $attempt < CreateNewUser::ATTEMPTS_PER_HOUR; $attempt++) {
+            $this->postJson('/api/register', [])->assertUnprocessable();
+        }
+
+        $this->postJson('/api/register', [
+            'name' => 'Do Nguyen',
+            'email' => 'learner@example.com',
+            'password' => 'secret-pass',
+            'password_confirmation' => 'secret-pass',
+        ])->assertTooManyRequests()->assertHeader('Retry-After');
+        $this->assertDatabaseMissing('users', ['email' => 'learner@example.com']);
+
+        $this->withServerVariables(['REMOTE_ADDR' => '10.0.0.2'])
+            ->postJson('/api/register', [])
+            ->assertUnprocessable();
+
+        $this->travel(61)->minutes();
+        $this->postJson('/api/register', [])->assertUnprocessable();
     }
 }
