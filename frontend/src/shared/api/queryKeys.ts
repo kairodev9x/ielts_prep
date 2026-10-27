@@ -4,6 +4,7 @@ export const queryKeys = {
   imports: ['imports'] as const,
   examVersion: (id: number) => ['exam-versions', id] as const,
   exams: ['exams'] as const,
+  attemptsInProgress: ['attempts', 'in-progress'] as const,
   attempt: (id: number) => ['attempts', id] as const,
   mastery: ['stats', 'mastery'] as const,
   readingBands: ['stats', 'reading-bands'] as const,

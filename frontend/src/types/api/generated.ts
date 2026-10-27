@@ -6,6 +6,16 @@ readonly options: OptionResource[] | null,
 readonly wordLimit: WordLimitResource | null,
 readonly questions: AttemptQuestionResource[],
 };
+export type AttemptInProgressResource = {
+readonly id: number,
+readonly examTitle: string,
+readonly mode: AttemptMode,
+readonly sectionPosition: number | null,
+readonly answeredCount: number,
+readonly questionCount: number,
+readonly startedAt: string,
+readonly deadline: string | null,
+};
 export type AttemptMode = 'practice' | 'test';
 export type AttemptQuestionResource = {
 readonly id: number,

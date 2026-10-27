@@ -2,6 +2,7 @@ import { queryOptions, useMutation, useQuery, useQueryClient } from '@tanstack/r
 import {
   fetchAttempt,
   fetchAttemptResult,
+  fetchAttemptsInProgress,
   startAttempt,
   type StartAttemptInput,
   submitAttempt,
@@ -15,6 +16,10 @@ export function attemptQuery(id: number) {
     // The sheet is local state once open; refetching would not add anything.
     staleTime: Infinity,
   })
+}
+
+export function useAttemptsInProgress() {
+  return useQuery({ queryKey: queryKeys.attemptsInProgress, queryFn: fetchAttemptsInProgress })
 }
 
 export function useAttempt(id: number) {
@@ -39,6 +44,7 @@ export function useSubmitAttempt(id: number) {
     mutationFn: () => submitAttempt(id),
     onSuccess: () => {
       queryClient.removeQueries({ queryKey: queryKeys.attempt(id) })
+      void queryClient.invalidateQueries({ queryKey: queryKeys.attemptsInProgress })
     },
   })
 }

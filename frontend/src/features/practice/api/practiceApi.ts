@@ -11,6 +11,7 @@ import {
 import { readModule, readOptions, readQuestionType, readWordLimit } from '@/shared/ielts/readers'
 import {
   type Attempt,
+  type AttemptInProgress,
   type AttemptGroup,
   type AttemptMode,
   type AttemptQuestion,
@@ -35,6 +36,10 @@ export async function startAttempt(input: StartAttemptInput): Promise<SubmittedA
     unwrapData(await apiRequest('/api/attempts', { method: 'POST', body: input })),
     'data',
   )
+}
+
+export async function fetchAttemptsInProgress(): Promise<AttemptInProgress[]> {
+  return readList(readInProgress)(unwrapData(await apiRequest('/api/attempts/in-progress')), 'data')
 }
 
 export async function fetchAttempt(id: number): Promise<Attempt> {
@@ -76,6 +81,23 @@ function readSubmitted(value: unknown, path: string): SubmittedAttempt {
     rawScore: readNullable(readNumber)(attempt['rawScore'], `${path}.rawScore`),
     questionCount: readNullable(readNumber)(attempt['questionCount'], `${path}.questionCount`),
     band: readNullable(readNumber)(attempt['band'], `${path}.band`),
+  }
+}
+
+function readInProgress(value: unknown, path: string): AttemptInProgress {
+  const attempt = readRecord(value, path)
+  return {
+    id: readNumber(attempt['id'], `${path}.id`),
+    examTitle: readString(attempt['examTitle'], `${path}.examTitle`),
+    mode: readMode(attempt['mode'], `${path}.mode`),
+    sectionPosition: readNullable(readNumber)(
+      attempt['sectionPosition'],
+      `${path}.sectionPosition`,
+    ),
+    answeredCount: readNumber(attempt['answeredCount'], `${path}.answeredCount`),
+    questionCount: readNumber(attempt['questionCount'], `${path}.questionCount`),
+    startedAt: readString(attempt['startedAt'], `${path}.startedAt`),
+    deadline: readNullable(readString)(attempt['deadline'], `${path}.deadline`),
   }
 }
 

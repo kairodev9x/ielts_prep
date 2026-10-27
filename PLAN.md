@@ -94,7 +94,7 @@ Mục tiêu: một domain mẫu hoàn chỉnh. **Người dùng review từng d�
 
 ## M6 — Hoàn thiện MVP
 
-- [ ] **M6-01** Trang chủ: đề gần đây, attempt dở dang, điểm yếu nổi bật.
+- [x] **M6-01** Trang chủ: đề gần đây, attempt dở dang, điểm yếu nổi bật.
 - [ ] **M6-02** Xử lý lỗi và trạng thái rỗng toàn app; loading skeleton.
 - [ ] **M6-03** README portfolio: ảnh chụp, sơ đồ kiến trúc, cách chạy, quyết định chính (link ADR).
 - [ ] **M6-04** Review bảo mật: quyền sở hữu mọi endpoint, upload file, rate limit endpoint gọi AI.

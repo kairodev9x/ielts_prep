@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use App\Learner\Controllers\CreateNewVersionController;
 use App\Learner\Controllers\CurrentLearnerController;
+use App\Learner\Controllers\ListAttemptsInProgressController;
 use App\Learner\Controllers\ListExamsController;
 use App\Learner\Controllers\ListImportsController;
 use App\Learner\Controllers\ListReadingBandsController;
@@ -43,6 +44,8 @@ Route::middleware('auth:sanctum')->group(function (): void {
 
     // Taking a Reading test (SPEC US-30–US-32).
     Route::post('/attempts', StartAttemptController::class);
+    // Before /attempts/{attempt}, so "in-progress" is not read as an attempt id.
+    Route::get('/attempts/in-progress', ListAttemptsInProgressController::class);
     Route::get('/attempts/{attempt}', ShowAttemptController::class)->can('view', 'attempt');
     Route::put('/attempts/{attempt}/answers/{questionId}', SaveAnswerController::class)->whereNumber('questionId')->can('update', 'attempt');
     Route::post('/attempts/{attempt}/submit', SubmitAttemptController::class)->can('update', 'attempt');
