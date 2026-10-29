@@ -3,6 +3,7 @@ export type {
 	ExamSummaryResource as ExamSummary,
 	ExamVersionResource as ExamVersion,
 	ExamVersionStatus,
+	Module,
 	OptionResource as Option,
 	QuestionGroupResource as QuestionGroup,
 	QuestionResource as Question,

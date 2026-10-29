@@ -29,8 +29,15 @@ export function ExamLibrary() {
 		return (
 			<EmptyState
 				title="Chưa có đề nào"
-				description="Tải một đề Reading dạng PDF lên, review bản nháp rồi publish để bắt đầu làm bài."
-				action={<ButtonLink to="/imports/new">Tải đề lên</ButtonLink>}
+				description="Tải một đề Reading dạng PDF lên hoặc tự soạn đề, review bản nháp rồi publish để bắt đầu làm bài."
+				action={
+					<div className="flex flex-wrap justify-center gap-2">
+						<ButtonLink to="/imports/new">Tải đề lên</ButtonLink>
+						<ButtonLink variant="secondary" to="/exams/new">
+							Soạn đề mới
+						</ButtonLink>
+					</div>
+				}
 			/>
 		)
 	}

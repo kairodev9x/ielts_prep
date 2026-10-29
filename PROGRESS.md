@@ -5,7 +5,7 @@ Cập nhật cuối mỗi phiên. Mới nhất ở trên.
 ## Trạng thái hiện tại
 
 - **Milestone:** M8 — tự soạn đề bằng tay (M7 xong; MVP M0–M6 xong)
-- **Task tiếp theo:** M8-07 frontend S-13 Soạn đề mới. Vẫn chờ API key: chạy thật M2-05, M5-04 (quyết "trường AI không chắc" US-12 AC3 cùng lúc), M2-06 eval, ảnh chụp README
+- **Task tiếp theo:** M8-08 frontend S-12 thêm / xoá nhóm và câu. Vẫn chờ API key: chạy thật M2-05, M5-04 (quyết "trường AI không chắc" US-12 AC3 cùng lúc), M2-06 eval, ảnh chụp README
 - **Hoãn (người dùng quyết 2026-10-22):** chạy tay PDF thật của M2-05, chạy thử chấm Writing thật của M5-04, và M2-06 eval — chưa có API key (gói Claude không dùng được cho API); làm sau khi có key. Mock là extractor mặc định.
 - **Đang vướng:** —
 
@@ -57,6 +57,11 @@ Cập nhật cuối mỗi phiên. Mới nhất ở trên.
     - `DELETE /api/questions/{question}` → 200.
   - Cả 4 route có `->can('update')` và trả cả `ExamVersionResource`, vì số câu phía sau đổi theo. Không có Resource mới nên type TS không đổi.
   - 16 HTTP test: 401, 201 / 200 kèm số đã đánh lại, 6 case 422 validation, 422 `too_many_questions`, 404 người khác, 409 version đã publish. `RouteAuthorizationTest` tự kiểm cả 4 route mới.
+- Xong M8-07:
+  - S-13 `/exams/new` (`NewExamPage` → `BlankExamForm`): tên đề (validate trống / quá 255 ký tự ở `blankExam.ts`, focus vào ô lỗi) và module dạng radio, mặc định Academic.
+  - Mutation `useStartBlankExam` ghi bản nháp vào cache rồi mở S-12. Lỗi 422 từ server hiện ngay trên ô; lỗi khác hiện `Alert`.
+  - Thư viện có nút **Tải đề PDF** / **Soạn đề mới** ở header, và cả trong trạng thái rỗng.
+  - 6 test luồng + 3 unit. 4 mutation (bỏ trim, bỏ focus, bỏ map lỗi server, lệch giới hạn) → đỏ.
 
 ### 2026-10-27 (phiên 12 — M7)
 - **Người dùng quyết:** thụt lề bằng tab cho frontend; PHP giữ 4 space (Pint 1.32 không có tuỳ chọn tab, thay Pint thì phải thêm package). Gợi ý luyện tập = passage có nhiều câu thuộc dạng yếu, bắt đầu Practice trên passage đó (không làm kiểu attempt "drill" mới).

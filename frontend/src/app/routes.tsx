@@ -9,6 +9,7 @@ import { LoginPage } from '@/features/auth/pages/LoginPage'
 import { RegisterPage } from '@/features/auth/pages/RegisterPage'
 import { ExamReviewPage } from '@/features/exams/pages/ExamReviewPage'
 import { LibraryPage } from '@/features/exams/pages/LibraryPage'
+import { NewExamPage } from '@/features/exams/pages/NewExamPage'
 import { HomePage } from '@/features/home/pages/HomePage'
 import { ImportsPage } from '@/features/imports/pages/ImportsPage'
 import { ImportUploadPage } from '@/features/imports/pages/ImportUploadPage'
@@ -43,6 +44,7 @@ export const routes: RouteObject[] = [
 						children: [
 							{ index: true, element: <HomePage /> },
 							{ path: 'exams', element: <LibraryPage /> },
+							{ path: 'exams/new', element: <NewExamPage /> },
 							{ path: 'imports', element: <ImportsPage /> },
 							{ path: 'imports/new', element: <ImportUploadPage /> },
 							{ path: 'exam-versions/:examVersionId/review', element: <ExamReviewPage /> },

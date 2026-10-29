@@ -1,5 +1,6 @@
 import { queryOptions, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import {
+	type BlankExamInput,
 	createNewVersion,
 	fetchExams,
 	fetchExamVersion,
@@ -10,6 +11,7 @@ import {
 	reviseQuestion,
 	reviseQuestionGroup,
 	revisePassage,
+	startBlankExam,
 } from '@/features/exams/api/examsApi'
 import { withGroup, withQuestion, withSection } from '@/features/exams/draftReview'
 import { queryKeys } from '@/shared/api/queryKeys'
@@ -88,6 +90,17 @@ export function useCreateNewVersion(versionId: number) {
 	const queryClient = useQueryClient()
 	return useMutation({
 		mutationFn: () => createNewVersion(versionId),
+		onSuccess: (draft) => {
+			queryClient.setQueryData(queryKeys.examVersion(draft.id), draft)
+			void queryClient.invalidateQueries({ queryKey: queryKeys.exams })
+		},
+	})
+}
+
+export function useStartBlankExam() {
+	const queryClient = useQueryClient()
+	return useMutation({
+		mutationFn: (input: BlankExamInput) => startBlankExam(input),
 		onSuccess: (draft) => {
 			queryClient.setQueryData(queryKeys.examVersion(draft.id), draft)
 			void queryClient.invalidateQueries({ queryKey: queryKeys.exams })

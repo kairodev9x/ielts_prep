@@ -11,6 +11,7 @@ import { readModule, readOptions, readQuestionType, readWordLimit } from '@/shar
 import {
 	type ExamSummary,
 	type ExamVersion,
+	type Module,
 	type Option,
 	type Question,
 	type QuestionGroup,
@@ -34,6 +35,11 @@ export interface QuestionInput {
 	options: Option[] | null
 	/** Empty clears the answer. */
 	acceptedAnswers: string[]
+}
+
+export interface BlankExamInput {
+	title: string
+	module: Module
 }
 
 export async function fetchExams(): Promise<ExamSummary[]> {
@@ -79,6 +85,12 @@ export async function publishExamVersion(id: number): Promise<ExamVersion> {
 /** The new draft, or the draft the exam already has (SPEC US-12 AC6). */
 export async function createNewVersion(id: number): Promise<ExamVersion> {
 	const body = await apiRequest(`/api/exam-versions/${String(id)}/new-version`, { method: 'POST' })
+	return readExamVersion(unwrapData(body), 'data')
+}
+
+/** SPEC US-13: a Reading draft with three empty passages, to write by hand. */
+export async function startBlankExam(input: BlankExamInput): Promise<ExamVersion> {
+	const body = await apiRequest('/api/exams', { method: 'POST', body: input })
 	return readExamVersion(unwrapData(body), 'data')
 }
 
