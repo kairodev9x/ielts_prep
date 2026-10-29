@@ -5,7 +5,7 @@ Cập nhật cuối mỗi phiên. Mới nhất ở trên.
 ## Trạng thái hiện tại
 
 - **Milestone:** M8 xong (tự soạn đề bằng tay); M7 xong; MVP M0–M6 xong
-- **Task tiếp theo:** chờ người dùng quyết các phát hiện của M8-09 (mục Ghi chú: facade trong Domain, thư mục `Readers/`, `ListExamsController`, Larastan cho `tests/`); rồi chọn phần sau MVP tiếp theo (Writing Task 1, Listening, Speaking). Vẫn chờ API key: chạy thật M2-05, M5-04 (quyết "trường AI không chắc" US-12 AC3 cùng lúc), M2-06 eval, ảnh chụp README
+- **Task tiếp theo:** M8-10 inject hạ tầng thay facade trong Domain; M8-12 Larastan quét `tests/`.
 - **Hoãn (người dùng quyết 2026-10-22):** chạy tay PDF thật của M2-05, chạy thử chấm Writing thật của M5-04, và M2-06 eval — chưa có API key (gói Claude không dùng được cho API); làm sau khi có key. Mock là extractor mặc định.
 - **Đang vướng:** —
 
@@ -91,6 +91,13 @@ Cập nhật cuối mỗi phiên. Mới nhất ở trên.
     - Câu báo "đã publish" lặp trong `saveErrors.ts`. Đã thành một hằng.
   - **Cần người dùng quyết:** xem Ghi chú.
 - Cập nhật README (đề tự soạn, sửa cấu trúc, ADR-0019, số test 708 / 243) và `frontend/CLAUDE.md`.
+- **Người dùng quyết các phát hiện của M8-09:**
+  - Viết lại luật facade theo ý nghĩa "phụ thuộc hạ tầng phải hiện rõ": cấm facade cho I/O hạ tầng, cho phép `DB`, `Event`, `Validator`, Carbon.
+  - Sửa tài liệu `Readers/`.
+  - `ListExamsController` giữ nguyên, ghi thành quy ước.
+  - Bật Larastan cho `tests/`.
+  - Chia thành M8-10 đến M8-12.
+- Xong M8-11: CONVENTIONS có mục "Readers — dịch vụ đọc" và quy tắc controller danh sách ghép hai domain theo id; ARCHITECTURE sửa mô tả `Readers/`. Luật facade mới cũng đã vào CONVENTIONS; code theo ở M8-10.
 
 ### 2026-10-27 (phiên 12 — M7)
 - **Người dùng quyết:** thụt lề bằng tab cho frontend; PHP giữ 4 space (Pint 1.32 không có tuỳ chọn tab, thay Pint thì phải thêm package). Gợi ý luyện tập = passage có nhiều câu thuộc dạng yếu, bắt đầu Practice trên passage đó (không làm kiểu attempt "drill" mới).
@@ -287,19 +294,6 @@ Cập nhật cuối mỗi phiên. Mới nhất ở trên.
 
 ## Ghi chú (việc thấy cần làm nhưng ngoài phạm vi task)
 
-- **[M8-09] Facade trong Domain lệch CONVENTIONS.** CONVENTIONS ghi: "Không facade trong Domain ngoại trừ DB và Event; ưu tiên inject". Code đang dùng:
-  - `Cache::lock` trong `Practice\Actions\StartAttempt`.
-  - `Validator` trong `Import\Data\ExtractedExam` và `Assessment\Grading\GradedEssay` (factory tĩnh validate output AI).
-  - `Storage` trong `Import\Actions\StartImport` và `RunExtraction`.
-  - `Config` trong `StartImport`.
-
-  Có hai hướng:
-  - (a) Inject contract của Laravel: `Illuminate\Contracts\Cache\Factory`, `Filesystem\Factory`, `Config\Repository`. `Validator` trong DTO tĩnh thì phải chuyển việc validate sang class được inject.
-  - (b) Sửa CONVENTIONS để cho phép các facade hạ tầng này, kèm lý do.
-
-  Tài liệu mâu thuẫn với code nên chưa tự chọn.
-- **[M8-09] `Readers/` dùng rộng hơn tài liệu.** ARCHITECTURE / CONVENTIONS mô tả `Readers/` là nơi implement contract đọc. Thực tế còn chứa các query service nội bộ mà App gọi thẳng: `MasteryOverviewReader`, `CriterionOverviewReader`, `PracticeRecommendationReader`, `ExamAttemptSummaryReader`, `AttemptsInProgressReader`. Đề xuất sửa tài liệu thành "`Readers/`: dịch vụ đọc (query nhiều bảng, trả DTO), gồm cả bản implement contract đọc".
-- **[M8-09] `ListExamsController` ghép dữ liệu hai domain trong controller.** Nó gom id version theo đề rồi gọi `ExamAttemptSummaryReader` (Practice) và map vào Resource. Không có điều kiện nghiệp vụ, nhưng đây là việc ghép dữ liệu nằm trong controller. Có thể chuyển sang một query service ở tầng App, nhưng tài liệu chưa có chỗ cho loại class này. Cần quyết có tạo không.
 - **[M8-09] Nhỏ:**
   - ARCHITECTURE liệt kê event `ListeningAudioAttached` (thuộc Listening, chưa làm).
   - `ImportUploadForm` dài 297 dòng. Vùng UI đã tách component, phần còn lại là điều phối form. Hai hàm tạo thông báo lỗi có thể chuyển sang `uploadForm.ts` để unit test.

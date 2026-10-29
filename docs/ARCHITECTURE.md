@@ -202,7 +202,7 @@ project/
 │   │   │   │   ├── Enums/
 │   │   │   │   ├── Events/          công khai
 │   │   │   │   ├── Contracts/       công khai (kèm Data/, Exceptions/)
-│   │   │   │   ├── Readers/         implement contract đọc (`EloquentPublishedExamReader`)
+│   │   │   │   ├── Readers/         dịch vụ chỉ đọc, trả DTO: implement contract đọc (`EloquentPublishedExamReader`) hoặc phục vụ một màn hình (`MasteryOverviewReader`)
 │   │   │   │   ├── Listeners/
 │   │   │   │   ├── Jobs/
 │   │   │   │   └── Exceptions/

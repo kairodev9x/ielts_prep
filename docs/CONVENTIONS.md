@@ -38,6 +38,7 @@ final class PublishExamVersion
 
 - Chỉ: authorize (Policy, gắn ở route bằng `->can()`) → validate (FormRequest) → tạo DTO → gọi Action → trả API Resource.
 - Không query, không if/else nghiệp vụ. Một controller làm một resource; dùng invokable controller khi chỉ có một action. Đọc danh sách: gọi một method có tên của QueryBuilder (`Exam::query()->libraryOf($id)`), không tự ghép điều kiện.
+- Màn danh sách cần dữ liệu của hai domain (ví dụ S-20: đề của Exam + số lần làm của Practice): controller được lấy danh sách từ QueryBuilder rồi gọi một Reader của domain kia với các id, và ghép vào Resource. Chỉ ghép theo id, không lọc, không tính toán (`ListExamsController`).
 - Route model binding + `->can('update', 'section')`: bản ghi của người học khác trả **404**, giống hệt bản ghi không tồn tại (policy `Response::denyAsNotFound()`, mọi 404 của API cùng một body `not_found` — SPEC §8, ADR-0006). Action vẫn lọc `ownedBy()` (lớp bảo vệ thứ hai).
 - FormRequest dựng DTO domain bằng `toData()` (`XData::from([...$this->validated(), 'learnerId' => ...])`) — DTO domain không biết HTTP.
 
@@ -125,6 +126,12 @@ final class ReviseQuestionController
 - Contract cho use case ghi dữ liệu: method `execute()`, Action implement trực tiếp (`CreateExamDraft implements CreatesExamDraft`). Contract đọc dữ liệu (`…Reader`): method nói việc đọc (`read()`), implement ở `Readers/` (`EloquentPublishedExamReader`), trả DTO `…Snapshot` trong `Contracts/Data/`. Binding trong `App\Providers\<Domain>ServiceProvider` (`$bindings`).
 - DTO công khai chỉ chứa VO của Shared (ví dụ `AnswerKey` trong `QuestionSnapshot`), không chứa VO nội bộ của domain.
 
+### Readers — dịch vụ đọc
+
+- `Domain/<X>/Readers/` chứa class chỉ đọc: query một hoặc nhiều bảng của domain, trả DTO, không ghi gì. Method `read(...)`.
+- Hai loại: implement contract đọc cho domain khác (`EloquentPublishedExamReader`, `EloquentPublishedPassageReader`), và dịch vụ đọc nội bộ mà App gọi cho một màn hình (`MasteryOverviewReader`, `PracticeRecommendationReader`, `ExamAttemptSummaryReader`).
+- Query đơn giản trên một bảng vẫn là method có tên của QueryBuilder; Reader dùng khi phải ghép nhiều query hoặc tính toán ra DTO.
+
 ---
 
 ## 2. Ranh giới domain (Deptrac kiểm tra)
@@ -186,7 +193,10 @@ final class ReviseQuestionController
 - Class `final` mặc định; `readonly` cho DTO, VO, event.
 - Type đầy đủ cho param, return, property. Không `mixed` trừ khi bắt buộc.
 - Pint (preset `laravel`, thụt lề 4 space — Pint không hỗ trợ tab) + Larastan level max, không baseline.
-- Không helper toàn cục mới. Không facade trong Domain ngoại trừ `DB` (transaction) và `Event`/`event()`; ưu tiên inject.
+- Không helper toàn cục mới.
+- Domain không dùng facade cho **I/O hạ tầng** (file, cache / lock, queue, HTTP, config): inject contract của Laravel (`Illuminate\Contracts\Filesystem\Factory`, `Illuminate\Contracts\Cache\Factory`…) hoặc đặt sau interface của domain (`PdfPages`). Giá trị cấu hình đi vào qua constructor, được bind trong service provider của App — Domain không biết tên key config.
+  - Được dùng: `DB` (transaction), `Event` / `event()`, `Validator` (kiểm dữ liệu, không đụng hạ tầng), Carbon.
+  - Lý do: ADR-0001 đã chấp nhận Domain phụ thuộc Laravel, nên luật này không nhằm tách framework mà để **phụ thuộc hạ tầng hiện rõ trên constructor**: đọc là biết Action đụng ổ đĩa hay cache, đổi hạ tầng (local → S3) không phải sửa nghiệp vụ.
 - Comment giải thích *vì sao*, không lặp lại *cái gì*.
 
 ---
