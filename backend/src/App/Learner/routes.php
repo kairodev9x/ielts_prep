@@ -27,6 +27,7 @@ use App\Learner\Controllers\ShowMasteryController;
 use App\Learner\Controllers\ShowWritingCriteriaController;
 use App\Learner\Controllers\ShowWritingSubmissionController;
 use App\Learner\Controllers\StartAttemptController;
+use App\Learner\Controllers\StartBlankExamController;
 use App\Learner\Controllers\StartImportController;
 use App\Learner\Controllers\SubmitAttemptController;
 use App\Learner\Controllers\SubmitEssayController;
@@ -70,6 +71,7 @@ Route::middleware('auth:sanctum')->group(function (): void {
 
     // Exam library and draft review (SPEC US-12, US-20). Another learner's record answers 404.
     Route::get('/exams', ListExamsController::class);
+    Route::post('/exams', StartBlankExamController::class);
     Route::get('/exam-versions/{examVersion}', ShowExamVersionController::class)->can('view', 'examVersion');
     Route::post('/exam-versions/{examVersion}/publish', PublishExamVersionController::class)->can('update', 'examVersion');
     Route::post('/exam-versions/{examVersion}/new-version', CreateNewVersionController::class)->can('update', 'examVersion');

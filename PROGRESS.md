@@ -5,7 +5,7 @@ Cập nhật cuối mỗi phiên. Mới nhất ở trên.
 ## Trạng thái hiện tại
 
 - **Milestone:** M8 — tự soạn đề bằng tay (M7 xong; MVP M0–M6 xong)
-- **Task tiếp theo:** M8-02 `StartBlankExamDraft` + `POST /api/exams`. Vẫn chờ API key: chạy thật M2-05, M5-04 (quyết "trường AI không chắc" US-12 AC3 cùng lúc), M2-06 eval, ảnh chụp README
+- **Task tiếp theo:** M8-03 đánh lại số câu, `AddQuestionGroup`, `AddQuestion`. Vẫn chờ API key: chạy thật M2-05, M5-04 (quyết "trường AI không chắc" US-12 AC3 cùng lúc), M2-06 eval, ảnh chụp README
 - **Hoãn (người dùng quyết 2026-10-22):** chạy tay PDF thật của M2-05, chạy thử chấm Writing thật của M5-04, và M2-06 eval — chưa có API key (gói Claude không dùng được cho API); làm sau khi có key. Mock là extractor mặc định.
 - **Đang vướng:** —
 
@@ -24,6 +24,10 @@ Cập nhật cuối mỗi phiên. Mới nhất ở trên.
   - ADR-0019: số câu suy từ vị trí, đánh lại hai bước để không đụng unique, tối đa 40 câu.
   - GLOSSARY, ARCHITECTURE cập nhật theo.
   - Ngoài phần người dùng đã duyệt, mình thêm luật publish "nhóm không có câu" cùng loại với luật passage trống.
+- Xong M8-02:
+  - `Exam\Actions\StartBlankExamDraft` (`StartBlankExamDraftData`) dựng `ExamDraftData` Reading với `READING_PASSAGES` = 3 section trống, rồi gọi `CreateExamDraft`. Nhờ vậy dùng chung luật kiểm (tên trống → `InvalidExamDraft`) và event `ExamDraftCreated`.
+  - `POST /api/exams` (`StartBlankExamRequest`: `title` bắt buộc, tối đa 255 ký tự; `module` theo enum) → 201 `ExamVersionResource`.
+  - Test: 3 test Action và 7 HTTP test (401, 201 rồi đề hiện trong thư viện, 5 case 422). Mutation 3 → 2 passage hoặc đổi skill → đỏ. Riêng bỏ `ownedBy` khi đọc lại version vừa tạo thì test không bắt được, vì id đến từ chính Action. Vẫn giữ `ownedBy` theo quy ước.
 
 ### 2026-10-27 (phiên 12 — M7)
 - **Người dùng quyết:** thụt lề bằng tab cho frontend; PHP giữ 4 space (Pint 1.32 không có tuỳ chọn tab, thay Pint thì phải thêm package). Gợi ý luyện tập = passage có nhiều câu thuộc dạng yếu, bắt đầu Practice trên passage đó (không làm kiểu attempt "drill" mới).
