@@ -161,8 +161,8 @@ final class ExamVersion extends Model
     }
 
     /**
-     * Freezes a complete draft (SPEC US-12 AC5): it must have exactly 40 questions and
-     * every question needs an answer.
+     * Freezes a complete draft (SPEC US-12 AC5, AC8): exactly 40 questions, every one with
+     * an answer, and no passage or group left without questions.
      *
      * @throws ExamVersionAlreadyPublished
      * @throws ExamVersionNotPublishable listing every problem found
@@ -171,16 +171,39 @@ final class ExamVersion extends Model
     {
         $this->ensureIsDraft();
 
-        $questions = Question::query()->inVersion($this->id)->orderBy('number')->get(['number', 'answer_key']);
+        $questionCount = 0;
         $questionsWithoutAnswer = [];
-        foreach ($questions as $question) {
-            if ($question->answer_key === null) {
-                $questionsWithoutAnswer[] = $question->number;
-            }
-        }
+        $emptyPassages = [];
+        $emptyGroups = [];
 
-        if ($questions->count() !== self::REQUIRED_QUESTION_COUNT || $questionsWithoutAnswer !== []) {
-            throw ExamVersionNotPublishable::because($questions->count(), self::REQUIRED_QUESTION_COUNT, $questionsWithoutAnswer);
+        foreach ($this->sections()->with('groups.questions')->get() as $section) {
+            $inSection = 0;
+            foreach ($section->groups as $group) {
+                if ($group->questions->isEmpty()) {
+                    $emptyGroups[] = ['passage' => $section->position, 'group' => $group->position];
+                }
+                foreach ($group->questions as $question) {
+                    $inSection++;
+                    if ($question->answer_key === null) {
+                        $questionsWithoutAnswer[] = $question->number;
+                    }
+                }
+            }
+            if ($inSection === 0) {
+                $emptyPassages[] = $section->position;
+            }
+            $questionCount += $inSection;
+        }
+        sort($questionsWithoutAnswer);
+
+        if ($questionCount !== self::REQUIRED_QUESTION_COUNT || $questionsWithoutAnswer !== [] || $emptyPassages !== [] || $emptyGroups !== []) {
+            throw ExamVersionNotPublishable::because(
+                questionCount: $questionCount,
+                requiredQuestionCount: self::REQUIRED_QUESTION_COUNT,
+                questionsWithoutAnswer: $questionsWithoutAnswer,
+                emptyPassages: $emptyPassages,
+                emptyGroups: $emptyGroups,
+            );
         }
 
         $this->state = $this->state->transitionTo(Published::class);

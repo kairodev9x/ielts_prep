@@ -112,7 +112,7 @@ Mục tiêu: một domain mẫu hoàn chỉnh. **Người dùng review từng d�
 - [x] **M8-02** Exam: `StartBlankExamDraft` (3 passage trống, dùng chung `CreateExamDraft`) + `POST /api/exams` + test.
 - [x] **M8-03** Exam: đánh lại số câu theo vị trí, `AddQuestionGroup`, `AddQuestion`, luật tối đa 40 câu + test.
 - [x] **M8-04** Exam: `RemoveQuestion`, `RemoveQuestionGroup` (đánh lại số câu, dồn vị trí nhóm) + test.
-- [ ] **M8-05** Exam: luật publish mới — passage / nhóm không có câu nào thì chặn (US-12 AC8) + test.
+- [x] **M8-05** Exam: luật publish mới — passage / nhóm không có câu nào thì chặn (US-12 AC8) + test.
 - [ ] **M8-06** API: thêm / xoá nhóm và câu (trả lại cả version), policy, HTTP test, type TS sinh tự động.
 - [ ] **M8-07** Frontend: S-13 Soạn đề mới + nút ở thư viện (US-13 AC1–AC2).
 - [ ] **M8-08** Frontend: S-12 thêm / xoá nhóm và câu, xác nhận trước khi xoá, vấn đề publish mới (US-12 AC7–AC8).

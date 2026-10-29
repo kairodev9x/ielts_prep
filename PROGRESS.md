@@ -5,7 +5,7 @@ Cập nhật cuối mỗi phiên. Mới nhất ở trên.
 ## Trạng thái hiện tại
 
 - **Milestone:** M8 — tự soạn đề bằng tay (M7 xong; MVP M0–M6 xong)
-- **Task tiếp theo:** M8-05 luật publish: passage / nhóm không có câu. Vẫn chờ API key: chạy thật M2-05, M5-04 (quyết "trường AI không chắc" US-12 AC3 cùng lúc), M2-06 eval, ảnh chụp README
+- **Task tiếp theo:** M8-06 API thêm / xoá nhóm và câu. Vẫn chờ API key: chạy thật M2-05, M5-04 (quyết "trường AI không chắc" US-12 AC3 cùng lúc), M2-06 eval, ảnh chụp README
 - **Hoãn (người dùng quyết 2026-10-22):** chạy tay PDF thật của M2-05, chạy thử chấm Writing thật của M5-04, và M2-06 eval — chưa có API key (gói Claude không dùng được cho API); làm sau khi có key. Mock là extractor mặc định.
 - **Đang vướng:** —
 
@@ -43,6 +43,12 @@ Cập nhật cuối mỗi phiên. Mới nhất ở trên.
   - Gom helper test vào trait `tests/Domain/Exam/Concerns/WritesBlankDrafts`, theo mẫu `CreatesUploadedImports`.
   - Chạy Larastan riêng trên các test viết ở M7–M8 và sửa lỗi kiểu (truy cập phần tử collection có thể null, `pluck` ra `list<mixed>`).
   - 8 test. Mutation: bỏ dồn vị trí / bỏ đánh lại số / đảo điều kiện → đỏ. Bỏ `ensureIsDraft()` trong `RemoveQuestion` thì không đỏ (guard vẫn chặn khi xoá), giống M8-03.
+- Xong M8-05:
+  - `ExamVersion::publish()` duyệt passage → nhóm → câu.
+  - `ExamVersionNotPublishable` thêm `emptyPassages` (vị trí passage) và `emptyGroups` (`{passage, group}`), có trong details và message.
+  - 3 test domain; JSON 422 của HTTP test cập nhật.
+  - Mutation bỏ từng luật / đảo điều kiện → đỏ. `sort()` số câu thiếu đáp án không có test bắt, vì sau khi đánh lại số thì thứ tự duyệt đã tăng dần. Giữ lại cho đề import chưa đánh lại số.
+  - **Lưu ý cho M8-08:** `PublishPanel` hiện chỉ đọc `questionCount` / `questionsWithoutAnswer`. Phải đọc thêm hai field mới và kiểm tra trước ở client.
 
 ### 2026-10-27 (phiên 12 — M7)
 - **Người dùng quyết:** thụt lề bằng tab cho frontend; PHP giữ 4 space (Pint 1.32 không có tuỳ chọn tab, thay Pint thì phải thêm package). Gợi ý luyện tập = passage có nhiều câu thuộc dạng yếu, bắt đầu Practice trên passage đó (không làm kiểu attempt "drill" mới).

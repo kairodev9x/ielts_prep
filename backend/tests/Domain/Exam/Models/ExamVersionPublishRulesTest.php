@@ -9,12 +9,15 @@ use Domain\Exam\Exceptions\ExamVersionAlreadyPublished;
 use Domain\Exam\Exceptions\ExamVersionNotPublishable;
 use Domain\Exam\Models\ExamVersion;
 use Domain\Exam\Models\Question;
+use Domain\Exam\Models\QuestionGroup;
+use Domain\Exam\Models\Section;
 use Domain\Exam\States\Draft;
 use Domain\Exam\States\Published;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
-// SPEC US-12 AC5: publishing is blocked until all 40 questions have an answer.
+// SPEC US-12 AC5, AC8: publishing is blocked until all 40 questions have an answer and
+// no passage or group is left without questions.
 final class ExamVersionPublishRulesTest extends TestCase
 {
     use RefreshDatabase;
@@ -91,6 +94,46 @@ final class ExamVersionPublishRulesTest extends TestCase
             $problem->getMessage(),
         );
         $this->assertSame([5], $problem->questionsWithoutAnswer);
+    }
+
+    public function test_refuses_a_passage_without_questions(): void
+    {
+        $version = ExamVersion::factory()->withReadingTest()->create();
+        Section::factory()->create(['exam_version_id' => $version->id, 'position' => 4]);
+
+        $problem = $this->publishFailure($version);
+
+        $this->assertSame(40, $problem->questionCount);
+        $this->assertSame([4], $problem->emptyPassages);
+        $this->assertSame([], $problem->emptyGroups);
+        $this->assertSame('Exam version cannot be published: passages 4 have no questions.', $problem->getMessage());
+        $this->assertStillDraft($version);
+    }
+
+    public function test_refuses_a_group_without_questions(): void
+    {
+        $version = ExamVersion::factory()->withReadingTest()->create();
+        $second = Section::query()->where('exam_version_id', $version->id)->where('position', 2)->firstOrFail();
+        QuestionGroup::factory()->create(['section_id' => $second->id, 'position' => 4]);
+
+        $problem = $this->publishFailure($version);
+
+        $this->assertSame([], $problem->emptyPassages);
+        $this->assertSame([['passage' => 2, 'group' => 4]], $problem->emptyGroups);
+        $this->assertSame('Exam version cannot be published: groups 2.4 have no questions.', $problem->getMessage());
+        $this->assertStillDraft($version);
+    }
+
+    public function test_a_passage_with_only_empty_groups_counts_as_empty(): void
+    {
+        $version = ExamVersion::factory()->withReadingTest()->create();
+        $empty = Section::factory()->create(['exam_version_id' => $version->id, 'position' => 4]);
+        QuestionGroup::factory()->create(['section_id' => $empty->id, 'position' => 1]);
+
+        $problem = $this->publishFailure($version);
+
+        $this->assertSame([4], $problem->emptyPassages);
+        $this->assertSame([['passage' => 4, 'group' => 1]], $problem->emptyGroups);
     }
 
     public function test_ignores_problems_in_other_versions(): void

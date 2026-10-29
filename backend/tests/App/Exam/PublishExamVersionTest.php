@@ -57,6 +57,8 @@ final class PublishExamVersionTest extends TestCase
                     'questionCount' => 39,
                     'requiredQuestionCount' => 40,
                     'questionsWithoutAnswer' => [2, 7],
+                    'emptyPassages' => [],
+                    'emptyGroups' => [],
                 ],
             ]]);
 
