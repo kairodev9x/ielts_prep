@@ -14,8 +14,8 @@ use Tests\TestCase;
  */
 final class RouteAuthorizationTest extends TestCase
 {
-    /** Public by design: health check and Fortify's login / registration. */
-    private const array PUBLIC_URIS = ['api/health', 'api/login', 'api/register'];
+    /** Public by design: health check and Fortify's login, registration and password reset. */
+    private const array PUBLIC_URIS = ['api/health', 'api/login', 'api/register', 'api/forgot-password', 'api/reset-password'];
 
     /** URL parameters that are not records: checked inside the action instead. */
     private const array NON_MODEL_PARAMETERS = ['questionId'];

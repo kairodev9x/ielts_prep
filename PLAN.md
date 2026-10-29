@@ -127,7 +127,7 @@ Ba milestone dưới đây làm theo thứ tự người dùng chọn (2026-10-2
 
 - [x] **M10-01** Tài liệu cho M9–M11: SPEC US-02–US-04, US-11 AC5, US-21–US-23, US-33–US-34; ADR-0020 (xoá tài khoản), ADR-0021 (ẩn đề thay vì xoá); cập nhật ADR-0010, GLOSSARY.
 - [x] **M10-02** Sửa thông tin và đổi mật khẩu: Fortify `updateProfileInformation`, `updatePasswords` + HTTP test (US-02).
-- [ ] **M10-03** Quên / đặt lại mật khẩu: Fortify `resetPasswords`, link về SPA, email tiếng Việt, cùng một phản hồi dù email có tài khoản hay không + HTTP test (US-03).
+- [x] **M10-03** Quên / đặt lại mật khẩu: Fortify `resetPasswords`, link về SPA, email tiếng Việt, cùng một phản hồi dù email có tài khoản hay không + HTTP test (US-03).
 - [ ] **M10-04** Frontend: S-03 Tài khoản (thông tin, đổi mật khẩu), link ở header (US-02).
 - [ ] **M10-05** Frontend: link ở S-01, S-04 Quên mật khẩu, S-05 Đặt lại mật khẩu (US-03).
 - [ ] **M10-06** Xoá tài khoản: mỗi domain một Action xoá dữ liệu của người học; `DeleteAccount` ở App gọi lần lượt trong một transaction rồi xoá user; file PDF xoá sau commit (ADR-0020) + test.

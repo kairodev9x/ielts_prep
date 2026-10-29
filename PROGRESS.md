@@ -5,7 +5,7 @@ Cập nhật cuối mỗi phiên. Mới nhất ở trên.
 ## Trạng thái hiện tại
 
 - **Milestone:** M10 (tài khoản) đang làm, rồi M11, M9; M8, M7, MVP M0–M6 xong
-- **Task tiếp theo:** M10-03. Vẫn chờ API key: chạy thật M2-05, M5-04 (quyết "trường AI không chắc" US-12 AC3 cùng lúc), M2-06 eval, ảnh chụp README
+- **Task tiếp theo:** M10-04. Vẫn chờ API key: chạy thật M2-05, M5-04 (quyết "trường AI không chắc" US-12 AC3 cùng lúc), M2-06 eval, ảnh chụp README
 - **Hoãn (người dùng quyết 2026-10-22):** chạy tay PDF thật của M2-05, chạy thử chấm Writing thật của M5-04, và M2-06 eval — chưa có API key (gói Claude không dùng được cho API); làm sau khi có key. Mock là extractor mặc định.
 - **Đang vướng:** —
 
@@ -24,6 +24,12 @@ Cập nhật cuối mỗi phiên. Mới nhất ở trên.
   - Bật Fortify `updateProfileInformation` (`PUT /api/user/profile-information`) và `updatePasswords` (`PUT /api/user/password`); cả hai chạy với guard `web` (session SPA), trả 200 rỗng.
   - `App\Actions\Fortify\UpdateUserProfileInformation`: tên bắt buộc, email duy nhất trừ chính mình (Fortify đã chuyển email về chữ thường). `UpdateUserPassword`: `current_password` phải khớp, mật khẩu mới theo luật đăng ký, phiên hiện tại giữ nguyên.
   - 8 HTTP test. Mutation bỏ `ignore()` của luật unique / bỏ kiểm mật khẩu hiện tại → đỏ.
+- Xong M10-03:
+  - Bật Fortify `resetPasswords`: `POST /api/forgot-password`, `POST /api/reset-password` (không cần đăng nhập; `RouteAuthorizationTest` thêm hai URI này vào danh sách công khai).
+  - `App\Notifications\ResetPasswordLink` (gửi qua `User::sendPasswordResetNotification`): email tiếng Việt, link về SPA `FRONTEND_URL/reset-password?token=…&email=…`. **Biến môi trường mới `FRONTEND_URL`** (mặc định `http://localhost:5173`), đã thêm vào `.env.example` và `config/app.php`.
+  - `App\Http\Responses\ResetLinkRequestedResponse` được bind cho cả phản hồi thành công lẫn thất bại: email không có tài khoản hoặc xin lại quá sớm (broker chặn 60 giây) trả đúng cùng một JSON 200.
+  - `ResetUserPassword`: mật khẩu mới theo luật đăng ký. Đặt lại xong không tự đăng nhập; link dùng một lần, hết hạn sau 60 phút.
+  - 7 HTTP test. Mutation bỏ binding phản hồi thất bại / bỏ luật 8 ký tự → đỏ.
 
 ### 2026-10-29 (phiên 13 — M8)
 - **Người dùng quyết:**
