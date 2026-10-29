@@ -44,3 +44,5 @@ Làm gì, cụ thể.
 | [0017](0017-answer-key-in-shared.md) | AnswerKey và WordLimit nằm trong Shared (thay một phần 0005) | Chấp nhận |
 | [0018](0018-practice-recommendations-in-learner-profile.md) | Gợi ý luyện tập nằm trong LearnerProfile, đọc passage qua contract `PublishedPassageReader` của Exam | Chấp nhận |
 | [0019](0019-question-numbers-follow-position.md) | Trong bản nháp, số câu suy từ vị trí và tự đánh lại khi thêm / xoá câu hoặc nhóm | Chấp nhận |
+| [0020](0020-account-deletion.md) | Xoá tài khoản: App điều phối, mỗi domain tự xoá dữ liệu của mình trong một transaction | Chấp nhận |
+| [0021](0021-archive-exams-instead-of-deleting.md) | Ẩn đề thay vì xoá đề | Chấp nhận |

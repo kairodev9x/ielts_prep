@@ -24,3 +24,11 @@ Frontend là SPA React riêng trong `frontend/`, gọi API JSON. Đăng nhập k
 ## Hệ quả
 - Production phải phục vụ SPA và API cùng domain (hoặc subdomain + cấu hình `SANCTUM_STATEFUL_DOMAINS`).
 - Fortify và Sanctum phải hỗ trợ Laravel 13 — kiểm tra ở M0-03 cùng các package khác.
+
+## Cập nhật 2026-10-29 (M10)
+Bật thêm tính năng Fortify cho SPEC US-02, US-03; quyết định cũ không đổi.
+- `Features::updateProfileInformation()` (`PUT /api/user/profile-information`), `Features::updatePasswords()` (`PUT /api/user/password`), `Features::resetPasswords()` (`POST /api/forgot-password`, `POST /api/reset-password`). Action ở `src/App/Actions/Fortify/`.
+- Link đặt lại mật khẩu trỏ về SPA (`FRONTEND_URL` + `/reset-password?token=…&email=…`), vì Fortify headless không có trang `password.reset`.
+- `POST /api/forgot-password` luôn trả cùng một phản hồi, dù email có tài khoản hay không.
+- Chưa bật xác thực email: đổi email không cần xác nhận lại.
+- Xoá tài khoản không phải tính năng Fortify: ADR-0020.

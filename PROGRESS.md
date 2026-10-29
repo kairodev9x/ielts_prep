@@ -4,12 +4,22 @@ Cập nhật cuối mỗi phiên. Mới nhất ở trên.
 
 ## Trạng thái hiện tại
 
-- **Milestone:** M8 xong (tự soạn đề bằng tay); M7 xong; MVP M0–M6 xong
-- **Task tiếp theo:** chờ người dùng chọn phần sau MVP tiếp theo (Writing Task 1, Listening, Speaking). Vẫn chờ API key: chạy thật M2-05, M5-04 (quyết "trường AI không chắc" US-12 AC3 cùng lúc), M2-06 eval, ảnh chụp README
+- **Milestone:** M10 (tài khoản) đang làm, rồi M11, M9; M8, M7, MVP M0–M6 xong
+- **Task tiếp theo:** M10-02. Vẫn chờ API key: chạy thật M2-05, M5-04 (quyết "trường AI không chắc" US-12 AC3 cùng lúc), M2-06 eval, ảnh chụp README
 - **Hoãn (người dùng quyết 2026-10-22):** chạy tay PDF thật của M2-05, chạy thử chấm Writing thật của M5-04, và M2-06 eval — chưa có API key (gói Claude không dùng được cho API); làm sau khi có key. Mock là extractor mặc định.
 - **Đang vướng:** —
 
 ## Nhật ký
+
+### 2026-10-29 (phiên 14 — M10, M11, M9)
+- Rà soát tính năng: thiếu lịch sử làm bài Reading, quản lý tài khoản, quên mật khẩu, xem đề đã publish từ thư viện (nút "Tạo phiên bản mới" chỉ thấy ngay sau khi publish), đổi tên / ẩn đề, xoá import lỗi, tạm dừng bài Luyện tập.
+- **Người dùng quyết:** làm M10 (tài khoản) → M11 (quản lý dữ liệu) → M9 (xem lại bài cũ). Bài Luyện tập có **Tạm dừng** để làm tiếp sau, thay cho "bỏ bài".
+- **Mình quyết theo đề xuất đã gửi, người dùng không phản đối:** xoá đề = ẩn khỏi thư viện, giữ lịch sử (ADR-0021). Có làm xoá tài khoản (ADR-0020), vì nằm trong M10 người dùng đã chọn.
+- Xong M10-01:
+  - SPEC: US-02 (Tài khoản), US-03 (quên mật khẩu), US-04 (xoá tài khoản), US-11 AC5 (xoá import lỗi), US-21 (đổi tên đề), US-22 (ẩn đề), US-23 (xem đề, xem các lần làm), US-33 (tạm dừng), US-34 (lịch sử làm bài). Màn mới S-03, S-04, S-05, S-32.
+  - PLAN: chia task M10, M11, M9.
+  - ADR-0020: xoá tài khoản do App điều phối, mỗi domain có Action `Erase…Of`, một transaction, file xoá sau commit. ADR-0021: ẩn đề bằng `archived_at`, không xoá vĩnh viễn từng đề. ADR-0010 thêm mục cập nhật cho các tính năng Fortify mới.
+  - GLOSSARY: `Account`, `Erase…Of`, `Archive` / `Restore`, `AttemptHistory`. ARCHITECTURE cập nhật theo.
 
 ### 2026-10-29 (phiên 13 — M8)
 - **Người dùng quyết:**

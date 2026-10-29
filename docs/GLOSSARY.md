@@ -12,6 +12,8 @@ Ngôn ngữ nghiệp vụ chung. Tên trong code phải dùng đúng cột **Cod
 | `Band` | Band điểm | Điểm IELTS 0–9, bước 0.5. Value object `Band`. |
 | `RawScore` | Điểm thô | Số câu đúng (Reading/Listening, tối đa 40). |
 | `QuestionType` | Dạng câu hỏi | Enum dùng chung (Shared), xem bảng dưới. Đơn vị để thống kê điểm yếu. |
+| `Account` | Tài khoản | Thông tin đăng nhập của người học (tên, email, mật khẩu) — model `User` ở App. Xoá tài khoản = xoá hẳn mọi dữ liệu của người học (ADR-0020). |
+| `Erase…Of` | Xoá dữ liệu người học | Action mỗi domain xoá mọi bản ghi của một người học trong domain đó; chỉ `DeleteAccount` gọi. |
 
 ## Import
 
@@ -27,7 +29,8 @@ Ngôn ngữ nghiệp vụ chung. Tên trong code phải dùng đúng cột **Cod
 
 | Code | Tiếng Việt | Định nghĩa |
 | --- | --- | --- |
-| `Exam` | Đề thi | Một đề trong thư viện riêng của người học (ví dụ "Cambridge 18 – Test 2 – Reading"). Có `Module`. |
+| `Exam` | Đề thi | Một đề trong thư viện riêng của người học (ví dụ "Cambridge 18 – Test 2 – Reading"). Có `Module`. Tên là của đề, không thuộc nội dung phiên bản. |
+| `Archive` / `Restore` | Ẩn đề / Hiện lại | Đưa đề ra khỏi thư viện và gợi ý luyện tập mà không xoá gì (`archived_at`, ADR-0021). |
 | `ExamVersion` | Phiên bản đề | Nội dung cụ thể của đề. State: `Draft → Published`. Bản đã publish bất biến; sửa = tạo version mới. |
 | `Section` | Phần thi | Reading: Passage 1–3. Listening: Part 1–4. Writing: Task 1/2. Chứa nội dung (đoạn văn, audio) và các nhóm câu. |
 | `Passage` | Bài đọc | Văn bản của một Section Reading. |
@@ -45,6 +48,7 @@ Ngôn ngữ nghiệp vụ chung. Tên trong code phải dùng đúng cột **Cod
 | --- | --- | --- |
 | `Attempt` | Lượt làm bài | Một lần người học làm một `ExamVersion` (hoặc một Section). Trỏ tới `exam_version_id`. State: `InProgress → Submitted → Scored`. |
 | `AttemptMode` | Chế độ | `Practice` (một section, không giới hạn giờ) hoặc `Test` (full đề, giờ cứng, hết giờ tự nộp). |
+| `AttemptHistory` | Lịch sử làm bài | Danh sách attempt đã chấm của người học, mới nhất trước (S-32, SPEC US-34). Attempt dở dang không thuộc lịch sử. |
 | `AttemptAnswer` | Câu trả lời | Đáp án người học nhập cho một câu, kèm `is_correct` sau khi chấm. |
 | `Deadline` | Hạn nộp | Thời điểm hết giờ của Attempt ở chế độ Test, do server tính. |
 | `ScoringPolicy` | Quy tắc chấm | Strategy chấm một nhóm câu theo `QuestionType` (ADR-0005); "Choose TWO" tính chữ không theo thứ tự. |

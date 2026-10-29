@@ -15,7 +15,28 @@ Quy ước: **US** = user story, **AC** = tiêu chí chấp nhận. Mã màn hì
 - AC3: Chưa đăng nhập vào trang bất kỳ (trừ login/register) → chuyển tới login, đăng nhập xong quay lại trang cũ.
 - AC4: Đăng xuất xoá phiên; nút back của trình duyệt không xem lại được dữ liệu.
 
-Màn hình: **S-01 Đăng nhập**, **S-02 Đăng ký**.
+**US-02** Tôi sửa thông tin cá nhân và đổi mật khẩu. *(Sau MVP — M10)*
+
+- AC1: Header có link **Tài khoản** mở S-03. S-03 có hai form riêng, mỗi form một nút Lưu:
+  - Thông tin: tên (bắt buộc), email (bắt buộc, duy nhất).
+  - Đổi mật khẩu: mật khẩu hiện tại, mật khẩu mới ≥ 8 ký tự, nhập lại mật khẩu mới.
+- AC2: Lưu thành công → thông báo ngay trong form; tên mới hiện ngay ở header. Form đổi mật khẩu được xoá trắng.
+- AC3: Mật khẩu hiện tại sai → báo lỗi ở đúng trường đó, không đổi gì. Đổi mật khẩu xong vẫn ở trong phiên hiện tại.
+
+**US-03** Tôi quên mật khẩu và đặt lại qua email. *(Sau MVP — M10)*
+
+- AC1: S-01 có link **Quên mật khẩu?** mở S-04: nhập email. Gửi xong luôn hiện cùng một thông báo "Nếu email này có tài khoản, link đặt lại đã được gửi", để không lộ email nào có tài khoản.
+- AC2: Link trong email mở S-05 (`/reset-password?token=…&email=…`): nhập mật khẩu mới ≥ 8 ký tự và nhập lại. Thành công → về S-01 kèm thông báo đăng nhập bằng mật khẩu mới.
+- AC3: Link sai, đã dùng hoặc quá 60 phút → báo link không còn hiệu lực, kèm link về S-04 để xin link mới.
+- AC4: Email viết bằng tiếng Việt. Môi trường dev không gửi mail thật: email được ghi vào log (`MAIL_MAILER=log`).
+
+**US-04** Tôi xoá tài khoản và toàn bộ dữ liệu của mình. *(Sau MVP — M10)*
+
+- AC1: S-03 có vùng **Xoá tài khoản**: nhập mật khẩu hiện tại rồi xác nhận trong hộp thoại nêu rõ những gì sẽ mất (đề, import và file PDF, bài làm, bài viết, thống kê). Không khôi phục được.
+- AC2: Mật khẩu sai → báo lỗi, không xoá gì.
+- AC3: Xoá xong → phiên kết thúc, về S-01 kèm thông báo. Mọi dữ liệu của người học bị xoá hẳn, kể cả file PDF đã tải lên (ADR-0020); email đó đăng ký lại được.
+
+Màn hình: **S-01 Đăng nhập**, **S-02 Đăng ký**, **S-03 Tài khoản**, **S-04 Quên mật khẩu**, **S-05 Đặt lại mật khẩu**.
 
 ---
 
@@ -35,6 +56,7 @@ Màn hình: **S-01 Đăng nhập**, **S-02 Đăng ký**.
 - AC2: Trạng thái tự cập nhật (polling ~3 giây) khi còn import đang chạy; dừng polling khi hết.
 - AC3: Import lỗi hiện lý do dễ hiểu và nút **Thử lại**. Retry không bắt upload lại file.
 - AC4: Import xong có nút **Review bản nháp** dẫn tới S-12.
+- AC5 *(M11)*: Import **Lỗi** có nút **Xoá** (có hộp xác nhận). Xoá cả file PDF đã lưu. Import đang chạy hoặc đã xong thì không xoá được: nút không hiện, API trả 409.
 
 **US-12** Tôi review và sửa bản nháp trước khi publish.
 
@@ -71,6 +93,22 @@ Màn hình: **S-10 Upload**, **S-11 Danh sách import**, **S-12 Review bản nh�
 - AC2: Đề bản nháp chỉ có nút Review; đề đã publish có **Luyện tập** (chọn passage) và **Thi thử**.
 - AC3: Có attempt dở dang của đề → hiện **Tiếp tục**.
 
+**US-21** Tôi đổi tên đề. *(Sau MVP — M11)*
+
+- AC1: Mỗi đề trong S-20 có **Đổi tên**: tên bắt buộc, tối đa 255 ký tự.
+- AC2: Tên là của đề, không phải nội dung phiên bản: đổi tên được cả đề đã publish, và tên mới hiện ở mọi nơi (thư viện, lịch sử làm bài, gợi ý luyện tập).
+
+**US-22** Tôi ẩn đề không dùng nữa và hiện lại khi cần. *(Sau MVP — M11)*
+
+- AC1: **Ẩn đề** (có hộp xác nhận) → đề rời danh sách chính của S-20 và không còn trong gợi ý luyện tập (US-51). Lịch sử làm bài, band và thống kê giữ nguyên.
+- AC2: S-20 có mục **Đề đã ẩn (N)** liệt kê các đề đã ẩn, mỗi đề có **Hiện lại**.
+- AC3: Không có xoá vĩnh viễn từng đề; dữ liệu chỉ mất khi xoá tài khoản (ADR-0021).
+
+**US-23** Tôi xem lại nội dung đề đã publish và các lần đã làm đề đó. *(Sau MVP — M9)*
+
+- AC1: Đề đã publish có **Xem đề**: mở S-12 chỉ đọc của phiên bản publish mới nhất. Từ đó bấm **Tạo phiên bản mới** để sửa (đề đang có bản nháp thì mở bản nháp đó — US-12 AC6).
+- AC2: Đề đã làm ít nhất một lần có **Xem các lần làm**: mở S-32 đã lọc theo đề đó.
+
 Màn hình: **S-20 Thư viện đề**.
 
 ---
@@ -98,7 +136,22 @@ Màn hình: **S-20 Thư viện đề**.
 - AC2: Từng câu: câu trả lời của tôi, đúng/sai, các đáp án chấp nhận, dạng câu.
 - AC3: Tóm tắt đúng/sai theo dạng câu của lần này.
 
-Màn hình: **S-30 Làm bài**, **S-31 Kết quả**.
+**US-33** Ở chế độ Luyện tập, tôi tạm dừng bài và làm tiếp sau. *(Sau MVP — M11)*
+
+- AC1: Màn làm bài chế độ Luyện tập có nút **Tạm dừng**: lưu ngay các câu chưa kịp tự lưu rồi về trang chủ, kèm thông báo đã lưu bài.
+- AC2: Bài tạm dừng vẫn là attempt dở dang: **Tiếp tục** ở trang chủ và thư viện (US-20 AC3) mở lại đúng chỗ, còn nguyên câu trả lời.
+- AC3: Lưu thất bại → ở lại màn làm bài và báo lỗi, không mất câu trả lời.
+- AC4: Chế độ Thi thử không có Tạm dừng: giờ chạy theo deadline của server (US-31).
+
+**US-34** Tôi xem lại các bài Reading đã làm. *(Sau MVP — M9)*
+
+- AC1: Menu có **Lịch sử làm bài** mở S-32: các attempt đã chấm, mới nhất trước. Mỗi dòng: tên đề, chế độ (Luyện tập · Passage N kèm tiêu đề nếu có / Thi thử), điểm x/y, band (chỉ Thi thử), thời điểm nộp.
+- AC2: Bấm một dòng → S-31 kết quả của lần đó.
+- AC3: Lọc theo đề và theo chế độ; bộ lọc nằm trên URL (mở lại / chia sẻ link giữ nguyên bộ lọc).
+- AC4: Mỗi trang 20 dòng, có nút **Xem thêm**.
+- AC5: Attempt dở dang không nằm trong lịch sử (đã có ở trang chủ và thư viện). Đề đã ẩn vẫn hiện trong lịch sử.
+
+Màn hình: **S-30 Làm bài**, **S-31 Kết quả**, **S-32 Lịch sử làm bài**.
 
 ---
 

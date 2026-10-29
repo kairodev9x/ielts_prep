@@ -121,6 +121,32 @@ Mục tiêu: một domain mẫu hoàn chỉnh. **Người dùng review từng d�
 - [x] **M8-11** Tài liệu: định nghĩa `Readers/` và cách controller danh sách ghép hai domain (CONVENTIONS, ARCHITECTURE).
 - [x] **M8-12** Larastan quét `tests/`; sửa lỗi kiểu trong test cũ.
 
+Ba milestone dưới đây làm theo thứ tự người dùng chọn (2026-10-29): **M10 → M11 → M9**.
+
+## M10 — Sau MVP: tài khoản
+
+- [x] **M10-01** Tài liệu cho M9–M11: SPEC US-02–US-04, US-11 AC5, US-21–US-23, US-33–US-34; ADR-0020 (xoá tài khoản), ADR-0021 (ẩn đề thay vì xoá); cập nhật ADR-0010, GLOSSARY.
+- [ ] **M10-02** Sửa thông tin và đổi mật khẩu: Fortify `updateProfileInformation`, `updatePasswords` + HTTP test (US-02).
+- [ ] **M10-03** Quên / đặt lại mật khẩu: Fortify `resetPasswords`, link về SPA, email tiếng Việt, cùng một phản hồi dù email có tài khoản hay không + HTTP test (US-03).
+- [ ] **M10-04** Frontend: S-03 Tài khoản (thông tin, đổi mật khẩu), link ở header (US-02).
+- [ ] **M10-05** Frontend: link ở S-01, S-04 Quên mật khẩu, S-05 Đặt lại mật khẩu (US-03).
+- [ ] **M10-06** Xoá tài khoản: mỗi domain một Action xoá dữ liệu của người học; `DeleteAccount` ở App gọi lần lượt trong một transaction rồi xoá user; file PDF xoá sau commit (ADR-0020) + test.
+- [ ] **M10-07** Frontend: vùng Xoá tài khoản trên S-03 (US-04).
+
+## M11 — Sau MVP: quản lý dữ liệu
+
+- [ ] **M11-01** Exam: đổi tên đề (`RenameExam`, `PUT /api/exams/{exam}`) + test (US-21).
+- [ ] **M11-02** Exam: ẩn / hiện lại đề (`archived_at`, `ArchiveExam`, `RestoreExam`); thư viện và `PublishedPassageReader` bỏ đề ẩn; `GET /api/exams?archived=1` + test (US-22, ADR-0021).
+- [ ] **M11-03** Frontend: đổi tên, ẩn đề, mục "Đề đã ẩn" trên S-20 (US-21, US-22).
+- [ ] **M11-04** Import: xoá lượt import lỗi cùng file PDF (`DeleteImport`, `DELETE /api/imports/{importJob}`) + nút trên S-11 (US-11 AC5).
+- [ ] **M11-05** Frontend: nút Tạm dừng trên màn Luyện tập (US-33).
+
+## M9 — Sau MVP: xem lại bài cũ
+
+- [ ] **M9-01** API `GET /api/attempts`: attempt đã chấm, mới nhất trước, 20 dòng mỗi trang, lọc theo đề và chế độ; tên đề và passage đọc từ Exam + HTTP test (US-34).
+- [ ] **M9-02** Frontend: S-32 Lịch sử làm bài, bộ lọc trên URL, Xem thêm, link trong menu (US-34).
+- [ ] **M9-03** Frontend: S-20 **Xem đề** (S-12 chỉ đọc + Tạo phiên bản mới) và **Xem các lần làm** (US-23).
+
 ## Sau MVP (chưa chia task)
 
 Writing Task 1 (crop ảnh biểu đồ từ PDF), Listening (upload audio từng Part), Speaking.
