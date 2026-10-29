@@ -43,6 +43,30 @@ export async function register(input: RegisterInput): Promise<void> {
 	})
 }
 
+export interface ResetPasswordInput {
+	token: string
+	email: string
+	password: string
+	passwordConfirmation: string
+}
+
+/** Answers the same whether or not the email has an account (SPEC US-03 AC1). */
+export async function requestPasswordReset(email: string): Promise<void> {
+	await apiRequest('/api/forgot-password', { method: 'POST', body: { email } })
+}
+
+export async function resetPassword(input: ResetPasswordInput): Promise<void> {
+	await apiRequest('/api/reset-password', {
+		method: 'POST',
+		body: {
+			token: input.token,
+			email: input.email,
+			password: input.password,
+			password_confirmation: input.passwordConfirmation,
+		},
+	})
+}
+
 export async function logout(): Promise<void> {
 	await apiRequest('/api/logout', { method: 'POST' })
 }

@@ -5,7 +5,7 @@ Cập nhật cuối mỗi phiên. Mới nhất ở trên.
 ## Trạng thái hiện tại
 
 - **Milestone:** M10 (tài khoản) đang làm, rồi M11, M9; M8, M7, MVP M0–M6 xong
-- **Task tiếp theo:** M10-05. Vẫn chờ API key: chạy thật M2-05, M5-04 (quyết "trường AI không chắc" US-12 AC3 cùng lúc), M2-06 eval, ảnh chụp README
+- **Task tiếp theo:** M10-06. Vẫn chờ API key: chạy thật M2-05, M5-04 (quyết "trường AI không chắc" US-12 AC3 cùng lúc), M2-06 eval, ảnh chụp README
 - **Hoãn (người dùng quyết 2026-10-22):** chạy tay PDF thật của M2-05, chạy thử chấm Writing thật của M5-04, và M2-06 eval — chưa có API key (gói Claude không dùng được cho API); làm sau khi có key. Mock là extractor mặc định.
 - **Đang vướng:** —
 
@@ -35,6 +35,11 @@ Cập nhật cuối mỗi phiên. Mới nhất ở trên.
   - Lưu thông tin xong thì tải lại `/api/me`, nên tên ở header đổi ngay. Tên ở header giờ là link tới S-03 (`aria-label` "Tài khoản: <tên>").
   - Luật trường dùng chung (`nameError`, `emailError`, `newPasswordError`, `confirmationError`) tách ra khỏi `validateRegister` để đăng ký, tài khoản, đặt lại mật khẩu cùng dùng. `useFormState` có thêm `reset()`.
   - 6 test luồng + 5 unit. Mutation bỏ `reset()` / bỏ tải lại learner → đỏ.
+- Xong M10-05:
+  - S-01 có link **Quên mật khẩu?** dưới ô mật khẩu. S-04 `/forgot-password` (`ForgotPasswordForm`): gửi xong thì form nhường chỗ cho đúng một câu thông báo, email nào cũng vậy.
+  - S-05 `/reset-password?token=…&email=…` (`ResetPasswordForm`): thiếu token / email, hoặc server báo lỗi ở `email` (token sai, đã dùng, hết hạn) → "Link không còn hiệu lực" + link xin link mới. Thành công → `/login?notice=password-reset`.
+  - `loginNotice.ts`: trang đăng nhập chỉ hiện thông báo cho giá trị `notice` đã khai báo (URL không đưa được chữ tuỳ ý lên trang). M10-07 dùng lại cho "đã xoá tài khoản".
+  - 6 test luồng + 4 unit. Mutation bỏ nhánh link hết hạn → đỏ.
 
 ### 2026-10-29 (phiên 13 — M8)
 - **Người dùng quyết:**

@@ -6,8 +6,10 @@ import { RouteErrorPage } from '@/app/pages/RouteErrorPage'
 import { AccountPage } from '@/features/account/pages/AccountPage'
 import { RequireAuth } from '@/features/auth/components/RequireAuth'
 import { RequireGuest } from '@/features/auth/components/RequireGuest'
+import { ForgotPasswordPage } from '@/features/auth/pages/ForgotPasswordPage'
 import { LoginPage } from '@/features/auth/pages/LoginPage'
 import { RegisterPage } from '@/features/auth/pages/RegisterPage'
+import { ResetPasswordPage } from '@/features/auth/pages/ResetPasswordPage'
 import { ExamReviewPage } from '@/features/exams/pages/ExamReviewPage'
 import { LibraryPage } from '@/features/exams/pages/LibraryPage'
 import { NewExamPage } from '@/features/exams/pages/NewExamPage'
@@ -33,6 +35,8 @@ export const routes: RouteObject[] = [
 						children: [
 							{ path: 'login', element: <LoginPage /> },
 							{ path: 'register', element: <RegisterPage /> },
+							{ path: 'forgot-password', element: <ForgotPasswordPage /> },
+							{ path: 'reset-password', element: <ResetPasswordPage /> },
 						],
 					},
 				],

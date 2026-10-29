@@ -6,6 +6,7 @@ import { firstInvalidField, hasErrors, useFormState } from '@/shared/hooks/useFo
 import { Alert } from '@/shared/ui/Alert'
 import { Button } from '@/shared/ui/Button'
 import { TextField } from '@/shared/ui/TextField'
+import { TextLink } from '@/shared/ui/TextLink'
 
 const FIELD_ORDER = ['email', 'password'] as const satisfies readonly (keyof LoginValues)[]
 
@@ -81,6 +82,10 @@ export function LoginForm() {
 					setField('password', event.target.value)
 				}}
 			/>
+
+			<p className="-mt-2 text-right text-sm">
+				<TextLink to="/forgot-password">Quên mật khẩu?</TextLink>
+			</p>
 
 			<Button type="submit" size="lg" fullWidth isLoading={loginMutation.isPending}>
 				Đăng nhập

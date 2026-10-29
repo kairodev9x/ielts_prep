@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest'
-import { validateLogin, validateRegister } from '@/features/auth/validation'
+import {
+	validateForgotPassword,
+	validateLogin,
+	validateRegister,
+	validateResetPassword,
+} from '@/features/auth/validation'
 
 describe('validateLogin', () => {
 	it('requires email and password', () => {
@@ -55,5 +60,24 @@ describe('validateRegister', () => {
 		expect(
 			validateRegister({ ...valid, passwordConfirmation: 'different' }).passwordConfirmation,
 		).toBe('Mật khẩu nhập lại không khớp.')
+	})
+})
+
+describe('validateForgotPassword', () => {
+	it('requires a valid email', () => {
+		expect(validateForgotPassword({ email: '' })).toEqual({ email: 'Vui lòng nhập email.' })
+		expect(validateForgotPassword({ email: ' do@example.com ' })).toEqual({})
+	})
+})
+
+describe('validateResetPassword', () => {
+	it('applies the registration rules to the new password', () => {
+		expect(
+			validateResetPassword({ password: 'new-secret', passwordConfirmation: 'new-secret' }),
+		).toEqual({})
+		expect(validateResetPassword({ password: 'short12', passwordConfirmation: '' })).toEqual({
+			password: 'Mật khẩu cần ít nhất 8 ký tự.',
+			passwordConfirmation: 'Vui lòng nhập lại mật khẩu.',
+		})
 	})
 })

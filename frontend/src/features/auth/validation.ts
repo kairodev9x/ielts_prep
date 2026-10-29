@@ -15,6 +15,15 @@ export interface RegisterValues {
 	passwordConfirmation: string
 }
 
+export interface ForgotPasswordValues {
+	email: string
+}
+
+export interface ResetPasswordValues {
+	password: string
+	passwordConfirmation: string
+}
+
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
 export function validateLogin(values: LoginValues): FormErrors<LoginValues> {
@@ -36,6 +45,27 @@ export function validateRegister(values: RegisterValues): FormErrors<RegisterVal
 
 	const email = emailError(values.email)
 	if (email !== undefined) errors.email = email
+
+	const password = newPasswordError(values.password)
+	if (password !== undefined) errors.password = password
+
+	const confirmation = confirmationError(values.passwordConfirmation, values.password)
+	if (confirmation !== undefined) errors.passwordConfirmation = confirmation
+
+	return errors
+}
+
+export function validateForgotPassword(
+	values: ForgotPasswordValues,
+): FormErrors<ForgotPasswordValues> {
+	const email = emailError(values.email)
+	return email === undefined ? {} : { email }
+}
+
+export function validateResetPassword(
+	values: ResetPasswordValues,
+): FormErrors<ResetPasswordValues> {
+	const errors: FormErrors<ResetPasswordValues> = {}
 
 	const password = newPasswordError(values.password)
 	if (password !== undefined) errors.password = password

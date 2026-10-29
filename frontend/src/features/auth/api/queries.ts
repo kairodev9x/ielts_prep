@@ -4,6 +4,8 @@ import {
 	login,
 	logout,
 	register,
+	requestPasswordReset,
+	resetPassword,
 	type LoginInput,
 	type RegisterInput,
 } from '@/features/auth/api/authApi'
@@ -36,6 +38,15 @@ export function useRegister() {
 		mutationFn: (input: RegisterInput) => register(input),
 		onSuccess: () => queryClient.query({ ...currentLearnerQuery, staleTime: 0 }),
 	})
+}
+
+export function useRequestPasswordReset() {
+	return useMutation({ mutationFn: requestPasswordReset })
+}
+
+/** Does not log in: the learner then logs in with the new password (SPEC US-03 AC2). */
+export function useResetPassword() {
+	return useMutation({ mutationFn: resetPassword })
 }
 
 /** Logs out and drops every cached query, so no learner data survives the session (SPEC US-01 AC4). */
