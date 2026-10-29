@@ -3,6 +3,8 @@
 declare(strict_types=1);
 
 use App\Http\RateLimits\AiRateLimits;
+use App\Learner\Controllers\AddQuestionController;
+use App\Learner\Controllers\AddQuestionGroupController;
 use App\Learner\Controllers\CreateNewVersionController;
 use App\Learner\Controllers\CurrentLearnerController;
 use App\Learner\Controllers\ListAttemptsInProgressController;
@@ -13,6 +15,8 @@ use App\Learner\Controllers\ListReadingBandsController;
 use App\Learner\Controllers\ListWritingBandsController;
 use App\Learner\Controllers\ListWritingSubmissionsController;
 use App\Learner\Controllers\PublishExamVersionController;
+use App\Learner\Controllers\RemoveQuestionController;
+use App\Learner\Controllers\RemoveQuestionGroupController;
 use App\Learner\Controllers\RetryGradingController;
 use App\Learner\Controllers\RetryImportController;
 use App\Learner\Controllers\RevisePassageController;
@@ -78,4 +82,9 @@ Route::middleware('auth:sanctum')->group(function (): void {
     Route::put('/sections/{section}', RevisePassageController::class)->can('update', 'section');
     Route::put('/question-groups/{questionGroup}', ReviseQuestionGroupController::class)->can('update', 'questionGroup');
     Route::put('/questions/{question}', ReviseQuestionController::class)->can('update', 'question');
+    // Draft structure (SPEC US-12 AC7): each answers with the renumbered draft.
+    Route::post('/sections/{section}/question-groups', AddQuestionGroupController::class)->can('update', 'section');
+    Route::delete('/question-groups/{questionGroup}', RemoveQuestionGroupController::class)->can('update', 'questionGroup');
+    Route::post('/question-groups/{questionGroup}/questions', AddQuestionController::class)->can('update', 'questionGroup');
+    Route::delete('/questions/{question}', RemoveQuestionController::class)->can('update', 'question');
 });

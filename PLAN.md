@@ -113,7 +113,7 @@ Mục tiêu: một domain mẫu hoàn chỉnh. **Người dùng review từng d�
 - [x] **M8-03** Exam: đánh lại số câu theo vị trí, `AddQuestionGroup`, `AddQuestion`, luật tối đa 40 câu + test.
 - [x] **M8-04** Exam: `RemoveQuestion`, `RemoveQuestionGroup` (đánh lại số câu, dồn vị trí nhóm) + test.
 - [x] **M8-05** Exam: luật publish mới — passage / nhóm không có câu nào thì chặn (US-12 AC8) + test.
-- [ ] **M8-06** API: thêm / xoá nhóm và câu (trả lại cả version), policy, HTTP test, type TS sinh tự động.
+- [x] **M8-06** API: thêm / xoá nhóm và câu (trả lại cả version), policy, HTTP test, type TS sinh tự động.
 - [ ] **M8-07** Frontend: S-13 Soạn đề mới + nút ở thư viện (US-13 AC1–AC2).
 - [ ] **M8-08** Frontend: S-12 thêm / xoá nhóm và câu, xác nhận trước khi xoá, vấn đề publish mới (US-12 AC7–AC8).
 - [ ] **M8-09** Rà soát kiến trúc toàn hệ thống theo ARCHITECTURE / CONVENTIONS (ranh giới domain, controller mỏng, DTO, `ownedBy`, bất biến version publish, pattern frontend); sửa vi phạm hoặc ghi lại.
