@@ -5,7 +5,7 @@ Cập nhật cuối mỗi phiên. Mới nhất ở trên.
 ## Trạng thái hiện tại
 
 - **Milestone:** M8 xong (tự soạn đề bằng tay); M7 xong; MVP M0–M6 xong
-- **Task tiếp theo:** M8-10 inject hạ tầng thay facade trong Domain; M8-12 Larastan quét `tests/`.
+- **Task tiếp theo:** M8-12 Larastan quét `tests/`.
 - **Hoãn (người dùng quyết 2026-10-22):** chạy tay PDF thật của M2-05, chạy thử chấm Writing thật của M5-04, và M2-06 eval — chưa có API key (gói Claude không dùng được cho API); làm sau khi có key. Mock là extractor mặc định.
 - **Đang vướng:** —
 
@@ -98,6 +98,11 @@ Cập nhật cuối mỗi phiên. Mới nhất ở trên.
   - Bật Larastan cho `tests/`.
   - Chia thành M8-10 đến M8-12.
 - Xong M8-11: CONVENTIONS có mục "Readers — dịch vụ đọc" và quy tắc controller danh sách ghép hai domain theo id; ARCHITECTURE sửa mô tả `Readers/`. Luật facade mới cũng đã vào CONVENTIONS; code theo ở M8-10.
+- Xong M8-10, Domain không còn facade hạ tầng (chỉ còn `DB`, `Event`, `Validator`):
+  - `StartImport` nhận `Filesystem\Factory` và `Import\Data\ImportSettings` (disk, thư mục, dung lượng tối đa, số trang tối đa). `ImportServiceProvider` dựng `ImportSettings` từ `config/import.php` mỗi lần resolve, nên test đổi config vẫn có hiệu lực.
+  - `RunExtraction` nhận `Filesystem\Factory`.
+  - `StartAttempt` nhận `Cache\LockProvider`. `PracticeServiceProvider` bind nó vào store cache mặc định, và báo lỗi rõ nếu store không cấp được lock.
+  - 172 test của import / attempt xanh mà không phải sửa test. `Storage::fake` và `Config::set` vẫn có tác dụng qua các binding.
 
 ### 2026-10-27 (phiên 12 — M7)
 - **Người dùng quyết:** thụt lề bằng tab cho frontend; PHP giữ 4 space (Pint 1.32 không có tuỳ chọn tab, thay Pint thì phải thêm package). Gợi ý luyện tập = passage có nhiều câu thuộc dạng yếu, bắt đầu Practice trên passage đó (không làm kiểu attempt "drill" mới).
@@ -302,7 +307,7 @@ Cập nhật cuối mỗi phiên. Mới nhất ở trên.
 - DB **dev** còn một user rác `kmurphy@example.com` (id 3) do Claude thử bằng tinker ở M1-08; lệnh xoá bị chặn — người dùng xoá tay nếu muốn: `php artisan tinker --execute 'App\Models\User::query()->whereKey(3)->delete();'`.
 - Extract không streaming: nếu đề dài làm request vượt ~10 phút, cần chuyển sang streaming SSE (xem lại sau lần chạy thật).
 - Lỗi `InvalidAiResponse` không ghi token đã tốn (AI đã trả lời nhưng sai) — cân nhắc ở M2-05 khi có usage thật.
-- `RunExtraction` đọc PDF bằng `Storage::path()` — chỉ chạy với disk local; đổi sang S3 phải tải file về trước.
+- `RunExtraction` đọc PDF bằng `path()` của disk (giờ inject `Filesystem\Factory`) — chỉ chạy với disk local; đổi sang S3 phải tải file về trước.
 - MySQL không giữ thứ tự key trong cột JSON (`options` đọc ra `{text, label}`). API Resource (M1-08) phải map key tường minh, không trả thẳng mảng.
 - Đánh dấu "trường AI không chắc" (SPEC US-12 AC3, M2-09) cần chỗ lưu — chưa có cột; quyết định khi làm `ExtractedExam` (M2-03).
 - Test FE nặng nhất (upload chọn trang, review bản nháp) mất ~1,4 s; chỉ chạm timeout 5 s khi chạy 3 bộ test song song — để ý nếu CI chậm.

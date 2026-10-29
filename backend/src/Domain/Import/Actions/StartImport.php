@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Import\Actions;
 
+use Domain\Import\Data\ImportSettings;
 use Domain\Import\Data\StartImportData;
 use Domain\Import\Events\ExamPdfUploaded;
 use Domain\Import\Exceptions\InvalidImport;
@@ -11,9 +12,8 @@ use Domain\Import\Jobs\ExtractExamJob;
 use Domain\Import\Models\ImportJob;
 use Domain\Import\Pdf\PdfPages;
 use Domain\Import\States\Uploaded;
-use Illuminate\Support\Facades\Config;
+use Illuminate\Contracts\Filesystem\Factory as Filesystems;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use RuntimeException;
 use Throwable;
@@ -24,7 +24,11 @@ use Throwable;
  */
 final class StartImport
 {
-    public function __construct(private readonly PdfPages $pdfPages) {}
+    public function __construct(
+        private readonly PdfPages $pdfPages,
+        private readonly Filesystems $filesystems,
+        private readonly ImportSettings $settings,
+    ) {}
 
     /**
      * @throws InvalidImport
@@ -33,9 +37,10 @@ final class StartImport
     {
         $pageCount = $this->checkedPageCount($data);
 
-        $disk = Config::string('import.disk');
-        $path = Storage::disk($disk)->putFileAs(
-            Config::string('import.directory').'/'.$data->learnerId,
+        $disk = $this->settings->disk;
+        $files = $this->filesystems->disk($disk);
+        $path = $files->putFileAs(
+            $this->settings->directory.'/'.$data->learnerId,
             $data->filePath,
             Str::uuid7()->toString().'.pdf',
         );
@@ -44,7 +49,7 @@ final class StartImport
         }
 
         try {
-            return DB::transaction(function () use ($data, $disk, $path, $pageCount): ImportJob {
+            return DB::transaction(function () use ($data, $disk, $files, $path, $pageCount): ImportJob {
                 $importJob = ImportJob::query()->create([
                     'learner_id' => $data->learnerId,
                     'title' => trim($data->title),
@@ -59,7 +64,7 @@ final class StartImport
                     'disk' => $disk,
                     'path' => $path,
                     'original_name' => $data->originalName,
-                    'size_bytes' => Storage::disk($disk)->size($path),
+                    'size_bytes' => $files->size($path),
                     'page_count' => $pageCount,
                     'sha256' => hash_file('sha256', $data->filePath),
                 ]);
@@ -70,7 +75,7 @@ final class StartImport
                 return $importJob;
             });
         } catch (Throwable $exception) {
-            Storage::disk($disk)->delete($path);
+            $files->delete($path);
 
             throw $exception;
         }
@@ -85,7 +90,7 @@ final class StartImport
             throw InvalidImport::blankTitle();
         }
 
-        $maxBytes = Config::integer('import.max_file_kilobytes') * 1024;
+        $maxBytes = $this->settings->maxFileBytes;
         $sizeBytes = filesize($data->filePath);
         if ($sizeBytes === false) {
             throw InvalidImport::unreadablePdf('the uploaded file is missing.');
@@ -95,7 +100,7 @@ final class StartImport
         }
 
         $selected = $data->questionPages->pageCount() + ($data->answerPages?->pageCount() ?? 0);
-        $maxPages = Config::integer('import.max_pages');
+        $maxPages = $this->settings->maxPages;
         if ($selected > $maxPages) {
             throw InvalidImport::tooManyPages($selected, $maxPages);
         }

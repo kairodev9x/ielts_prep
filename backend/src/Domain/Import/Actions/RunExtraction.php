@@ -18,8 +18,8 @@ use Domain\Import\Pdf\PdfPages;
 use Domain\Import\States\Extracting;
 use Domain\Import\States\Uploaded;
 use Domain\Shared\Exceptions\AiRequestRejected;
+use Illuminate\Contracts\Filesystem\Factory as Filesystems;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Storage;
 use RuntimeException;
 
 /**
@@ -34,6 +34,7 @@ final readonly class RunExtraction
         private ExamExtractor $extractor,
         private CreatesExamDraft $createsExamDraft,
         private RecordExtractionFailure $recordFailure,
+        private Filesystems $filesystems,
     ) {}
 
     public function execute(int $importJobId): void
@@ -115,7 +116,7 @@ final readonly class RunExtraction
 
     private function localPathOf(SourceDocument $document): string
     {
-        return Storage::disk($document->disk)->path($document->path);
+        return $this->filesystems->disk($document->disk)->path($document->path);
     }
 
     private function temporaryPdfPath(): string

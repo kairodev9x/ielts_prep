@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Providers;
 
 use App\Learner\Policies\LearnerOwnsRecord;
+use Domain\Import\Data\ImportSettings;
 use Domain\Import\Extraction\ExamExtractor;
 use Domain\Import\Models\ImportJob;
 use Domain\Import\Pdf\PdfPages;
@@ -24,6 +25,13 @@ final class ImportServiceProvider extends ServiceProvider
 {
     public function register(): void
     {
+        // Read on each resolve, so a changed config (tests) is picked up.
+        $this->app->bind(ImportSettings::class, fn (): ImportSettings => new ImportSettings(
+            disk: Config::string('import.disk'),
+            directory: Config::string('import.directory'),
+            maxFileBytes: Config::integer('import.max_file_kilobytes') * 1024,
+            maxPages: Config::integer('import.max_pages'),
+        ));
         $this->app->bind(PdfPages::class, fn (): QpdfPdfPages => new QpdfPdfPages(Config::string('import.qpdf_binary')));
 
         // ADR-0008: tests, and any environment without an API key, use the mock.

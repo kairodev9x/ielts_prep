@@ -15,8 +15,8 @@ use Domain\Practice\Events\AttemptStarted;
 use Domain\Practice\Exceptions\InvalidAttempt;
 use Domain\Practice\Models\Attempt;
 use Domain\Practice\States\InProgress;
+use Illuminate\Contracts\Cache\LockProvider;
 use Illuminate\Contracts\Cache\LockTimeoutException;
-use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -29,7 +29,10 @@ final class StartAttempt
     /** Length of an IELTS Reading test. */
     public const int READING_TEST_MINUTES = 60;
 
-    public function __construct(private readonly PublishedExamReader $exams) {}
+    public function __construct(
+        private readonly PublishedExamReader $exams,
+        private readonly LockProvider $locks,
+    ) {}
 
     /**
      * @throws PublishedExamNotFound
@@ -41,7 +44,7 @@ final class StartAttempt
         $this->checkScope($data, $this->exams->read($data->learnerId, $data->examVersionId));
 
         // Two quick clicks on "Bắt đầu" must not open two attempts.
-        $lock = Cache::lock("start-attempt:{$data->learnerId}:{$data->examVersionId}", 10);
+        $lock = $this->locks->lock("start-attempt:{$data->learnerId}:{$data->examVersionId}", 10);
         $lock->block(5);
 
         try {
