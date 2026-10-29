@@ -5,7 +5,7 @@ Cập nhật cuối mỗi phiên. Mới nhất ở trên.
 ## Trạng thái hiện tại
 
 - **Milestone:** M8 — tự soạn đề bằng tay (M7 xong; MVP M0–M6 xong)
-- **Task tiếp theo:** M8-03 đánh lại số câu, `AddQuestionGroup`, `AddQuestion`. Vẫn chờ API key: chạy thật M2-05, M5-04 (quyết "trường AI không chắc" US-12 AC3 cùng lúc), M2-06 eval, ảnh chụp README
+- **Task tiếp theo:** M8-04 `RemoveQuestion`, `RemoveQuestionGroup`. Vẫn chờ API key: chạy thật M2-05, M5-04 (quyết "trường AI không chắc" US-12 AC3 cùng lúc), M2-06 eval, ảnh chụp README
 - **Hoãn (người dùng quyết 2026-10-22):** chạy tay PDF thật của M2-05, chạy thử chấm Writing thật của M5-04, và M2-06 eval — chưa có API key (gói Claude không dùng được cho API); làm sau khi có key. Mock là extractor mặc định.
 - **Đang vướng:** —
 
@@ -21,13 +21,22 @@ Cập nhật cuối mỗi phiên. Mới nhất ở trên.
 - Xong M8-01:
   - Chia task M8 trong PLAN.
   - SPEC: thêm US-13 (S-13 Soạn đề mới) và US-12 AC7 (sửa cấu trúc), AC8 (publish chặn passage / nhóm không có câu).
-  - ADR-0019: số câu suy từ vị trí, đánh lại hai bước để không đụng unique, tối đa 40 câu.
+  - ADR-0019: số câu suy từ vị trí, đánh lại theo thứ tự ghi an toàn với unique (không dùng vùng số tạm vì cột `number` là tinyint), tối đa 40 câu.
   - GLOSSARY, ARCHITECTURE cập nhật theo.
   - Ngoài phần người dùng đã duyệt, mình thêm luật publish "nhóm không có câu" cùng loại với luật passage trống.
 - Xong M8-02:
   - `Exam\Actions\StartBlankExamDraft` (`StartBlankExamDraftData`) dựng `ExamDraftData` Reading với `READING_PASSAGES` = 3 section trống, rồi gọi `CreateExamDraft`. Nhờ vậy dùng chung luật kiểm (tên trống → `InvalidExamDraft`) và event `ExamDraftCreated`.
   - `POST /api/exams` (`StartBlankExamRequest`: `title` bắt buộc, tối đa 255 ký tự; `module` theo enum) → 201 `ExamVersionResource`.
   - Test: 3 test Action và 7 HTTP test (401, 201 rồi đề hiện trong thư viện, 5 case 422). Mutation 3 → 2 passage hoặc đổi skill → đỏ. Riêng bỏ `ownedBy` khi đọc lại version vừa tạo thì test không bắt được, vì id đến từ chính Action. Vẫn giữ `ownedBy` theo quy ước.
+- Xong M8-03:
+  - `ExamVersion::renumberQuestions()` đánh số 1..N theo passage → nhóm → thứ tự trong nhóm, chỉ ghi câu nào đổi số.
+    - Thứ tự ghi: câu tăng số thì ghi từ cuối, câu giảm số thì ghi từ đầu. Nhờ vậy không đụng unique `(question_group_id, number)`.
+    - Mình đã đổi so với bản ADR đầu (dời ra vùng số tạm): cột `number` là tinyint, đề import có số tới 200, nên vùng tạm có thể tràn.
+  - `ExamVersion::ensureRoomFor()` → `TooManyQuestions` (422, details `questionCount` / `adding` / `maximum`).
+  - Action `AddQuestionGroup`: dạng câu, hướng dẫn, số câu → nhóm ở cuối passage, câu trống. Action `AddQuestion`: câu trống ở cuối nhóm. Cả hai trả lại version.
+  - Thêm `Section::nextGroupPosition()`, `QuestionGroup::nextQuestionNumber()`.
+  - Test: 6 test đánh số (gồm hai case mà ghi sai thứ tự sẽ đụng unique) và 12 test Action.
+  - Mutation: 8/9 → đỏ. Riêng bỏ `ensureIsDraft()` trong `renumberQuestions()` thì không đỏ, vì `GuardsPublishedVersion` vẫn chặn khi lưu. Vẫn giữ để báo lỗi sớm.
 
 ### 2026-10-27 (phiên 12 — M7)
 - **Người dùng quyết:** thụt lề bằng tab cho frontend; PHP giữ 4 space (Pint 1.32 không có tuỳ chọn tab, thay Pint thì phải thêm package). Gợi ý luyện tập = passage có nhiều câu thuộc dạng yếu, bắt đầu Practice trên passage đó (không làm kiểu attempt "drill" mới).

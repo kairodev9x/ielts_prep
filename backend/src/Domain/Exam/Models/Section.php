@@ -61,6 +61,14 @@ final class Section extends Model
         return $this->hasMany(QuestionGroup::class)->orderBy('position');
     }
 
+    /**
+     * Where a group added now goes: after the last one.
+     */
+    public function nextGroupPosition(): int
+    {
+        return ($this->groups()->reorder('position', 'desc')->first()->position ?? 0) + 1;
+    }
+
     protected function versionsTouchedBySave(): ExamVersionQueryBuilder
     {
         return ExamVersion::query()->whereKey($this->currentAndOriginalKeys('exam_version_id'));

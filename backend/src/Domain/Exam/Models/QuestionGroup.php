@@ -63,6 +63,15 @@ final class QuestionGroup extends Model
         return $this->hasMany(Question::class)->orderBy('number');
     }
 
+    /**
+     * A number for a question added now, after the last one of the group. The version is
+     * renumbered afterwards (ADR-0019).
+     */
+    public function nextQuestionNumber(): int
+    {
+        return ($this->questions()->reorder('number', 'desc')->first()->number ?? 0) + 1;
+    }
+
     protected function versionsTouchedBySave(): ExamVersionQueryBuilder
     {
         return ExamVersion::query()->containingSections($this->currentAndOriginalKeys('section_id'));

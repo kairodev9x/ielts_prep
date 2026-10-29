@@ -17,7 +17,8 @@ Người dùng chọn cách thứ hai (2026-10-29).
 ## Quyết định
 - Trong bản nháp, số câu là **thứ tự** của câu trong cả version: theo `sections.position`, rồi `question_groups.position`, rồi thứ tự hiện tại của câu trong nhóm. Câu đầu là 1, các câu sau liên tục.
 - Action nào đổi cấu trúc (thêm / xoá nhóm hoặc câu) cũng gọi `ExamVersion::renumberQuestions()` trong cùng transaction. Số chỉ được ghi khi thực sự đổi.
-- Unique `(question_group_id, number)` được giữ. Đánh lại làm hai bước: dời các câu cần đổi ra vùng số tạm (cộng thêm một khoảng), rồi ghi số cuối. Vì vậy không câu nào đụng unique giữa chừng.
+- Unique `(question_group_id, number)` được giữ. Không cần vùng số tạm: unique chỉ tính trong một nhóm, và trong một nhóm thứ tự câu không đổi. Câu nào phải **tăng** số thì ghi từ câu cuối lên; câu nào phải **giảm** số thì ghi từ câu đầu xuống. Số đích của mỗi câu luôn là số chưa ai giữ vào lúc ghi.
+  - Không dùng vùng tạm vì cột `number` là `unsignedTinyInteger` (≤ 255). Đề import có thể có số tới 200 (`ExtractedExam`), nên "số + khoảng dời" có thể tràn cột.
 - Vị trí nhóm trong passage cũng được dồn lại liên tục sau khi xoá nhóm.
 - Thêm nhóm / câu chỉ thêm vào **cuối** passage / nhóm. Không có thao tác đổi thứ tự.
 - Bản nháp không được vượt quá `ExamVersion::REQUIRED_QUESTION_COUNT` (40) câu. Thêm vượt mức → lỗi nghiệp vụ, không lưu gì.
@@ -25,7 +26,7 @@ Người dùng chọn cách thứ hai (2026-10-29).
 
 ## Hệ quả
 - Không bao giờ có số câu trùng hay hở. Luật publish "đủ 40 câu" tương đương "có câu 1..40".
-- Một lần thêm / xoá có thể ghi lại nhiều câu: tối đa 40 câu × 2 bước, chấp nhận được.
+- Một lần thêm / xoá có thể ghi lại nhiều câu (mỗi câu tối đa một lần ghi), chấp nhận được.
 - Đáp án và câu trả lời trong attempt gắn với **id** câu, không với số, nên đánh lại số trong bản nháp không ảnh hưởng gì.
 - Đề import mà AI đánh số lệch (ví dụ bắt đầu từ 14 vì chỉ chọn trang Passage 2) sẽ được đánh lại từ 1 ngay lần đầu sửa cấu trúc. Đây là hành vi mong muốn, vì đề làm trên web luôn bắt đầu từ câu 1.
 

@@ -8,6 +8,7 @@ use Carbon\CarbonImmutable;
 use Database\Factories\Exam\ExamVersionFactory;
 use Domain\Exam\Exceptions\ExamVersionAlreadyPublished;
 use Domain\Exam\Exceptions\ExamVersionNotPublishable;
+use Domain\Exam\Exceptions\TooManyQuestions;
 use Domain\Exam\QueryBuilders\ExamVersionQueryBuilder;
 use Domain\Exam\States\Draft;
 use Domain\Exam\States\ExamVersionState;
@@ -19,6 +20,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use InvalidArgumentException;
 
 /**
  * The concrete content of an exam. Immutable once published (ADR-0003).
@@ -84,6 +86,65 @@ final class ExamVersion extends Model
     {
         if (! $this->state instanceof Draft) {
             throw ExamVersionAlreadyPublished::forVersion($this->id);
+        }
+    }
+
+    /**
+     * ADR-0019: a draft never grows past the questions of a real test.
+     *
+     * @param  int  $adding  questions about to be added, at least 1
+     *
+     * @throws TooManyQuestions
+     */
+    public function ensureRoomFor(int $adding): void
+    {
+        if ($adding < 1) {
+            throw new InvalidArgumentException("At least one question is added, got {$adding}.");
+        }
+
+        $questionCount = Question::query()->inVersion($this->id)->count();
+        if ($questionCount + $adding > self::REQUIRED_QUESTION_COUNT) {
+            throw TooManyQuestions::whenAdding($questionCount, $adding, self::REQUIRED_QUESTION_COUNT);
+        }
+    }
+
+    /**
+     * ADR-0019: numbers the questions 1..N by passage, group and their order in the
+     * group. Saves only the questions whose number changes.
+     *
+     * @throws ExamVersionAlreadyPublished
+     */
+    public function renumberQuestions(): void
+    {
+        $this->ensureIsDraft();
+
+        $next = 1;
+        foreach ($this->sections()->with('groups.questions')->get() as $section) {
+            foreach ($section->groups as $group) {
+                $targets = [];
+                foreach ($group->questions as $question) {
+                    $targets[] = [$question, $next++];
+                }
+                self::renumberWithinGroup($targets);
+            }
+        }
+    }
+
+    /**
+     * Numbers are unique per group and keep their order, so questions moving up are saved
+     * last first and questions moving down first first: each lands on a number nobody
+     * holds at that moment.
+     *
+     * @param  list<array{Question, int}>  $targets  the group's questions in order, with their new number
+     */
+    private static function renumberWithinGroup(array $targets): void
+    {
+        $up = array_filter($targets, fn (array $target): bool => $target[1] > $target[0]->number);
+        $down = array_filter($targets, fn (array $target): bool => $target[1] < $target[0]->number);
+
+        foreach ([...array_reverse($up), ...$down] as [$question, $number]) {
+            $question->number = $number;
+            $question->save();
         }
     }
 
