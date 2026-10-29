@@ -44,8 +44,22 @@ Màn hình: **S-01 Đăng nhập**, **S-02 Đăng ký**.
 - AC4: Thay đổi lưu tự động (hoặc nút Lưu rõ ràng) và không mất khi tải lại trang.
 - AC5: **Publish** bị chặn khi còn câu thiếu đáp án hoặc tổng số câu ≠ 40; hiện danh sách vấn đề.
 - AC6: Publish xong, đề xuất hiện trong thư viện (S-20) và không sửa được nữa. Muốn sửa → nút **Tạo phiên bản mới** tạo bản nháp mới; lịch sử làm bài cũ giữ nguyên.
+- AC7 *(M8)*: Mọi bản nháp (import hay tự soạn) sửa được cấu trúc:
+  - Thêm nhóm câu vào cuối một passage: dạng câu, hướng dẫn, số câu (1–40). Hệ thống tạo sẵn ngần ấy câu trống, chưa có đáp án (được đánh dấu "cần xem").
+  - Thêm một câu vào cuối một nhóm.
+  - Xoá một câu, hoặc xoá cả nhóm cùng các câu của nó. Có hộp xác nhận.
+  - Số câu luôn được đánh lại liên tục 1..N theo thứ tự passage → nhóm → câu (ADR-0019).
+  - Bản nháp không được vượt quá 40 câu.
+  - Không thêm / xoá passage, không đổi thứ tự nhóm hay câu.
+- AC8 *(M8)*: **Publish** còn bị chặn khi có passage hoặc nhóm câu không có câu nào.
 
-Màn hình: **S-10 Upload**, **S-11 Danh sách import**, **S-12 Review bản nháp**.
+**US-13** Tôi tự soạn một đề Reading bằng tay, không cần PDF. *(Sau MVP — M8)*
+
+- AC1: Thư viện đề (S-20) có nút **Soạn đề mới**, mở S-13: nhập tên đề (bắt buộc, tối đa 255 ký tự) và module (Academic / General Training).
+- AC2: Tạo xong mở S-12 với bản nháp Reading có sẵn 3 passage trống (đề thật luôn có 3 phần). Không thêm / xoá passage.
+- AC3: Soạn trên S-12 giống một bản nháp import: sửa passage, nhóm, câu (US-12 AC2) và thêm / xoá nhóm, câu (US-12 AC7). Publish theo cùng luật (US-12 AC5, AC8).
+
+Màn hình: **S-10 Upload**, **S-11 Danh sách import**, **S-12 Review bản nháp**., **S-13 Soạn đề mới**.
 
 ---
 

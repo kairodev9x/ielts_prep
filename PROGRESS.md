@@ -4,12 +4,26 @@ Cập nhật cuối mỗi phiên. Mới nhất ở trên.
 
 ## Trạng thái hiện tại
 
-- **Milestone:** M7 xong (gợi ý luyện tập theo điểm yếu); MVP M0–M6 xong
-- **Task tiếp theo:** chờ người dùng chọn phần sau MVP tiếp theo để chia task (tự soạn đề bằng tay, Writing Task 1, Listening, Speaking). Vẫn chờ API key: chạy thật M2-05, M5-04 (quyết "trường AI không chắc" US-12 AC3 cùng lúc), M2-06 eval, ảnh chụp README
+- **Milestone:** M8 — tự soạn đề bằng tay (M7 xong; MVP M0–M6 xong)
+- **Task tiếp theo:** M8-02 `StartBlankExamDraft` + `POST /api/exams`. Vẫn chờ API key: chạy thật M2-05, M5-04 (quyết "trường AI không chắc" US-12 AC3 cùng lúc), M2-06 eval, ảnh chụp README
 - **Hoãn (người dùng quyết 2026-10-22):** chạy tay PDF thật của M2-05, chạy thử chấm Writing thật của M5-04, và M2-06 eval — chưa có API key (gói Claude không dùng được cho API); làm sau khi có key. Mock là extractor mặc định.
 - **Đang vướng:** —
 
 ## Nhật ký
+
+### 2026-10-29 (phiên 13 — M8)
+- **Người dùng quyết:**
+  - Đề tự soạn bắt đầu với 3 passage trống, không thêm / xoá passage. Publish chặn passage không có câu.
+  - Số câu tự đánh lại liên tục.
+  - Thêm / xoá nhóm và câu áp dụng cho mọi bản nháp, cả đề import.
+  - Thêm nhóm nhập dạng câu, hướng dẫn và số câu; hệ thống tạo sẵn câu trống.
+  - Xong chức năng thì rà soát kiến trúc toàn hệ thống (M8-09).
+- Xong M8-01:
+  - Chia task M8 trong PLAN.
+  - SPEC: thêm US-13 (S-13 Soạn đề mới) và US-12 AC7 (sửa cấu trúc), AC8 (publish chặn passage / nhóm không có câu).
+  - ADR-0019: số câu suy từ vị trí, đánh lại hai bước để không đụng unique, tối đa 40 câu.
+  - GLOSSARY, ARCHITECTURE cập nhật theo.
+  - Ngoài phần người dùng đã duyệt, mình thêm luật publish "nhóm không có câu" cùng loại với luật passage trống.
 
 ### 2026-10-27 (phiên 12 — M7)
 - **Người dùng quyết:** thụt lề bằng tab cho frontend; PHP giữ 4 space (Pint 1.32 không có tuỳ chọn tab, thay Pint thì phải thêm package). Gợi ý luyện tập = passage có nhiều câu thuộc dạng yếu, bắt đầu Practice trên passage đó (không làm kiểu attempt "drill" mới).

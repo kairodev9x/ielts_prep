@@ -20,7 +20,8 @@ Nguồn gốc: doc "IELTS Prep — Ý tưởng & Kiến trúc" (2026-10-21). Fil
 | Chấm Writing Task 2 bằng AI | MVP | Xây mới trong domain Assessment |
 | Thống kê điểm yếu theo dạng câu | MVP | Dựa trên lịch sử làm bài |
 | Gợi ý luyện theo điểm yếu | Sau MVP (M7) | SPEC US-51, ADR-0018 |
-| Listening, Writing Task 1, tự soạn đề, Speaking | Sau MVP | |
+| Tự soạn đề bằng tay | Sau MVP (M8) | SPEC US-13, ADR-0019 |
+| Listening, Writing Task 1, Speaking | Sau MVP | |
 
 **Cố ý không làm:** fine-tune model, chia sẻ đề / chợ đề, flashcard và từ vựng kiểu app phổ thông, app mobile, thanh toán.
 
@@ -84,7 +85,7 @@ Import và LearnerProfile là phần lõi — hai lý do app tồn tại.
 - **Ghi lại:** token đã dùng, model, thời gian, lỗi (phục vụ kiểm soát chi phí và debug).
 
 ### Exam
-- **Trách nhiệm:** ngân hàng đề — phiên bản, section, nhóm câu, câu hỏi, đáp án; vòng đời `Draft → Published`; sửa bản nháp trong màn review.
+- **Trách nhiệm:** ngân hàng đề — phiên bản, section, nhóm câu, câu hỏi, đáp án; vòng đời `Draft → Published`; sửa bản nháp trong màn review (nội dung lẫn cấu trúc: thêm / xoá nhóm và câu, số câu tự đánh lại — ADR-0019); tạo đề trống để tự soạn (SPEC US-13).
 - **Model:** `Exam`, `ExamVersion`, `Section`, `QuestionGroup`, `Question`.
 - **Value object:** dùng `AnswerKey`, `WordLimit` của Shared (ADR-0017) — cùng luật so khớp với Practice.
 - **Contracts:** `CreatesExamDraft` (Import dùng), `PublishedExamReader` (Practice dùng — trả DTO snapshot của một version đã publish, kèm đáp án), `PublishedPassageCatalog` (LearnerProfile dùng — passage của version publish mới nhất mỗi đề, kèm dạng từng câu, không có đáp án; ADR-0018).
@@ -247,7 +248,7 @@ Phụ thuộc vào Laravel/vendor không bị chặn (Deptrac báo "Uncovered").
 
 Danh sách đầy đủ và nội dung: [`docs/adr/README.md`](adr/README.md). Tóm tắt:
 
-0001 modular monolith · 0002 bản nháp trong Exam · 0003 version đã publish bất biến · 0004 Module Academic/GT · 0005 AnswerKey + ScoringPolicy · 0006 `learner_id` mọi nơi · 0007 Practice/Test · 0008 AI sau interface · 0009 queue database · 0010 Sanctum + Fortify · 0011 cách tính mastery · 0012 giới hạn import + chọn trang · 0013 stack frontend · 0014 tham chiếu chéo domain bằng ID · 0015 tự viết State machine · 0016 response API là Data + type TS sinh tự động · 0017 AnswerKey trong Shared · 0018 gợi ý luyện tập trong LearnerProfile.
+0001 modular monolith · 0002 bản nháp trong Exam · 0003 version đã publish bất biến · 0004 Module Academic/GT · 0005 AnswerKey + ScoringPolicy · 0006 `learner_id` mọi nơi · 0007 Practice/Test · 0008 AI sau interface · 0009 queue database · 0010 Sanctum + Fortify · 0011 cách tính mastery · 0012 giới hạn import + chọn trang · 0013 stack frontend · 0014 tham chiếu chéo domain bằng ID · 0015 tự viết State machine · 0016 response API là Data + type TS sinh tự động · 0017 AnswerKey trong Shared · 0018 gợi ý luyện tập trong LearnerProfile · 0019 số câu suy từ vị trí trong bản nháp.
 
 ## 12. Rủi ro
 

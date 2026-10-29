@@ -33,7 +33,8 @@ Ngôn ngữ nghiệp vụ chung. Tên trong code phải dùng đúng cột **Cod
 | `Passage` | Bài đọc | Văn bản của một Section Reading. |
 | `QuestionGroup` | Nhóm câu hỏi | Các câu liên tiếp cùng dạng và cùng hướng dẫn (ví dụ "Questions 1–6, TRUE/FALSE/NOT GIVEN"). |
 | `Instruction` | Hướng dẫn | Đề bài của nhóm câu, kể cả giới hạn từ ("NO MORE THAN TWO WORDS"). |
-| `Question` | Câu hỏi | Một câu có số thứ tự 1–40, thuộc một nhóm. |
+| `Question` | Câu hỏi | Một câu có số thứ tự 1–40, thuộc một nhóm. Trong bản nháp, số câu suy ra từ vị trí và được đánh lại khi thêm / xoá câu hoặc nhóm (ADR-0019). |
+| `BlankExamDraft` | Đề tự soạn | Bản nháp tạo bằng tay (không từ PDF): đề Reading với 3 passage trống (SPEC US-13). |
 | `AnswerKey` | Đáp án | Value object: danh sách đáp án chấp nhận, giới hạn số từ, không phân biệt hoa thường. |
 | `WordLimit` | Giới hạn từ | Value object: số từ và/hoặc số tối đa ("ONE WORD AND/OR A NUMBER"). |
 | `PublishedPassage` | Passage đã publish | Một passage của phiên bản publish mới nhất của một đề, kèm id và dạng từng câu — dữ liệu `PublishedPassageCatalog` trả cho domain khác (ADR-0018). |
