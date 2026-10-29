@@ -6,40 +6,38 @@ namespace Tests\Domain\Exam\Actions;
 
 use App\Models\User;
 use Domain\Exam\Actions\AddQuestionGroup;
-use Domain\Exam\Actions\StartBlankExamDraft;
 use Domain\Exam\Data\AddQuestionGroupData;
-use Domain\Exam\Data\StartBlankExamDraftData;
 use Domain\Exam\Exceptions\ExamVersionAlreadyPublished;
 use Domain\Exam\Exceptions\TooManyQuestions;
 use Domain\Exam\Models\ExamVersion;
 use Domain\Exam\Models\Question;
 use Domain\Exam\Models\QuestionGroup;
 use Domain\Exam\Models\Section;
-use Domain\Shared\Enums\Module;
 use Domain\Shared\Enums\QuestionType;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\Domain\Exam\Concerns\WritesBlankDrafts;
 use Tests\TestCase;
 
 // SPEC US-12 AC7, ADR-0019.
 final class AddQuestionGroupTest extends TestCase
 {
     use RefreshDatabase;
+    use WritesBlankDrafts;
 
     private ExamVersion $draft;
 
     protected function setUp(): void
     {
         parent::setUp();
-        $learner = User::factory()->create();
-        $this->draft = $this->app->make(StartBlankExamDraft::class)->execute(new StartBlankExamDraftData($learner->id, 'My own test', Module::Academic));
+        $this->draft = $this->blankDraft();
     }
 
     public function test_adds_a_group_of_blank_questions_to_an_empty_passage(): void
     {
         $this->add(passage: 1, count: 5, type: QuestionType::SentenceCompletion, instruction: 'Complete the sentences. Write NO MORE THAN TWO WORDS.');
 
-        $group = QuestionGroup::query()->where('section_id', $this->passage(1)->id)->sole();
+        $group = QuestionGroup::query()->where('section_id', $this->passageOf($this->draft, 1)->id)->sole();
         $this->assertSame(1, $group->position);
         $this->assertSame(QuestionType::SentenceCompletion, $group->question_type);
         $this->assertSame('Complete the sentences. Write NO MORE THAN TWO WORDS.', $group->instruction);
@@ -61,10 +59,11 @@ final class AddQuestionGroupTest extends TestCase
         $this->add(passage: 1, count: 2);
         $this->add(passage: 1, count: 3, type: QuestionType::MatchingHeadings);
 
-        $groups = QuestionGroup::query()->where('section_id', $this->passage(1)->id)->orderBy('position')->get();
+        $groups = QuestionGroup::query()->where('section_id', $this->passageOf($this->draft, 1)->id)->orderBy('position')->get();
         $this->assertSame([1, 2], $groups->pluck('position')->all());
-        $this->assertSame(QuestionType::MatchingHeadings, $groups[1]?->question_type);
-        $this->assertSame([3, 4, 5], $groups[1]?->questions()->pluck('number')->all());
+        $added = QuestionGroup::query()->where('section_id', $this->passageOf($this->draft, 1)->id)->where('position', 2)->firstOrFail();
+        $this->assertSame(QuestionType::MatchingHeadings, $added->question_type);
+        $this->assertSame([3, 4, 5], $this->numbersOf($added));
     }
 
     public function test_questions_of_later_passages_are_renumbered(): void
@@ -110,7 +109,7 @@ final class AddQuestionGroupTest extends TestCase
             $this->add(passage: 2, count: 3);
         } finally {
             $this->assertSame([], $this->numbersIn(2));
-            $this->assertSame(0, QuestionGroup::query()->where('section_id', $this->passage(2)->id)->count());
+            $this->assertSame(0, QuestionGroup::query()->where('section_id', $this->passageOf($this->draft, 2)->id)->count());
         }
     }
 
@@ -131,20 +130,15 @@ final class AddQuestionGroupTest extends TestCase
         $this->expectException(ModelNotFoundException::class);
 
         $this->app->make(AddQuestionGroup::class)->execute(new AddQuestionGroupData(
-            User::factory()->create()->id, $this->passage(1)->id, QuestionType::TrueFalseNotGiven, 'Write TRUE, FALSE or NOT GIVEN.', 1,
+            User::factory()->create()->id, $this->passageOf($this->draft, 1)->id, QuestionType::TrueFalseNotGiven, 'Write TRUE, FALSE or NOT GIVEN.', 1,
         ));
     }
 
     private function add(int $passage, int $count, QuestionType $type = QuestionType::TrueFalseNotGiven, string $instruction = 'Write TRUE, FALSE or NOT GIVEN.'): ExamVersion
     {
         return $this->app->make(AddQuestionGroup::class)->execute(new AddQuestionGroupData(
-            $this->draft->learner_id, $this->passage($passage)->id, $type, $instruction, $count,
+            $this->draft->learner_id, $this->passageOf($this->draft, $passage)->id, $type, $instruction, $count,
         ));
-    }
-
-    private function passage(int $position): Section
-    {
-        return Section::query()->where('exam_version_id', $this->draft->id)->where('position', $position)->firstOrFail();
     }
 
     /**
@@ -152,10 +146,11 @@ final class AddQuestionGroupTest extends TestCase
      */
     private function numbersIn(int $passage): array
     {
-        return array_values(Question::query()
-            ->whereIn('question_group_id', QuestionGroup::query()->select('id')->where('section_id', $this->passage($passage)->id))
-            ->orderBy('number')
-            ->pluck('number')
-            ->all());
+        $numbers = [];
+        foreach (QuestionGroup::query()->where('section_id', $this->passageOf($this->draft, $passage)->id)->orderBy('position')->get() as $group) {
+            array_push($numbers, ...$this->numbersOf($group));
+        }
+
+        return $numbers;
     }
 }

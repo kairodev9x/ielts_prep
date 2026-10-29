@@ -8,6 +8,7 @@ use App\Models\User;
 use Carbon\CarbonImmutable;
 use Domain\Exam\Models\ExamVersion;
 use Domain\Exam\Models\Question;
+use Domain\Exam\Models\Section;
 use Domain\LearnerProfile\Models\QuestionOutcome;
 use Domain\LearnerProfile\Models\QuestionTypeMastery;
 use Domain\Shared\Enums\QuestionType;
@@ -38,7 +39,8 @@ final class PracticeRecommendationsApiTest extends TestCase
     {
         CarbonImmutable::setTestNow('2026-10-27 12:00:00');
         $version = ExamVersion::factory()->withReadingTest()->published()->create();
-        $version->load('exam', 'sections');
+        $version->load('exam');
+        $second = Section::query()->where('exam_version_id', $version->id)->where('position', 2)->firstOrFail();
         $learner = $this->ownerOf($version);
         QuestionTypeMastery::factory()->create([
             'learner_id' => $learner->id,
@@ -65,9 +67,9 @@ final class PracticeRecommendationsApiTest extends TestCase
                     'examId' => $version->exam_id,
                     'examTitle' => $version->exam->title,
                     'examVersionId' => $version->id,
-                    'sectionId' => $version->sections[1]->id,
+                    'sectionId' => $second->id,
                     'position' => 2,
-                    'title' => $version->sections[1]->title,
+                    'title' => $second->title,
                     'questionCount' => 6,
                     'lastPractisedAt' => '2026-10-01T08:30:00+00:00',
                 ]],

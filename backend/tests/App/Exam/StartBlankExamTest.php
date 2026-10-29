@@ -37,7 +37,8 @@ final class StartBlankExamTest extends TestCase
             ->assertJsonPath('data.sections.0.passage', null)
             ->assertJsonPath('data.sections.2.groups', []);
 
-        $exam = Exam::query()->findOrFail($response->json('data.examId'));
+        $exam = Exam::query()->sole();
+        $this->assertSame($exam->id, $response->json('data.examId'));
         $this->assertSame($learner->id, $exam->learner_id);
 
         $this->getJson('/api/exams')

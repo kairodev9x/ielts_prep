@@ -5,7 +5,7 @@ Cập nhật cuối mỗi phiên. Mới nhất ở trên.
 ## Trạng thái hiện tại
 
 - **Milestone:** M8 — tự soạn đề bằng tay (M7 xong; MVP M0–M6 xong)
-- **Task tiếp theo:** M8-04 `RemoveQuestion`, `RemoveQuestionGroup`. Vẫn chờ API key: chạy thật M2-05, M5-04 (quyết "trường AI không chắc" US-12 AC3 cùng lúc), M2-06 eval, ảnh chụp README
+- **Task tiếp theo:** M8-05 luật publish: passage / nhóm không có câu. Vẫn chờ API key: chạy thật M2-05, M5-04 (quyết "trường AI không chắc" US-12 AC3 cùng lúc), M2-06 eval, ảnh chụp README
 - **Hoãn (người dùng quyết 2026-10-22):** chạy tay PDF thật của M2-05, chạy thử chấm Writing thật của M5-04, và M2-06 eval — chưa có API key (gói Claude không dùng được cho API); làm sau khi có key. Mock là extractor mặc định.
 - **Đang vướng:** —
 
@@ -37,6 +37,12 @@ Cập nhật cuối mỗi phiên. Mới nhất ở trên.
   - Thêm `Section::nextGroupPosition()`, `QuestionGroup::nextQuestionNumber()`.
   - Test: 6 test đánh số (gồm hai case mà ghi sai thứ tự sẽ đụng unique) và 12 test Action.
   - Mutation: 8/9 → đỏ. Riêng bỏ `ensureIsDraft()` trong `renumberQuestions()` thì không đỏ, vì `GuardsPublishedVersion` vẫn chặn khi lưu. Vẫn giữ để báo lỗi sớm.
+- Xong M8-04:
+  - Action `RemoveQuestion`: xoá câu rồi đánh lại số. Nhóm vẫn còn dù hết câu; luật publish ở M8-05 sẽ chặn trường hợp này.
+  - Action `RemoveQuestionGroup`: xoá từng câu qua model (để `GuardsPublishedVersion` chạy, không dựa vào cascade của DB), xoá nhóm, `Section::compactGroupPositions()` dồn vị trí, rồi đánh lại số.
+  - Gom helper test vào trait `tests/Domain/Exam/Concerns/WritesBlankDrafts`, theo mẫu `CreatesUploadedImports`.
+  - Chạy Larastan riêng trên các test viết ở M7–M8 và sửa lỗi kiểu (truy cập phần tử collection có thể null, `pluck` ra `list<mixed>`).
+  - 8 test. Mutation: bỏ dồn vị trí / bỏ đánh lại số / đảo điều kiện → đỏ. Bỏ `ensureIsDraft()` trong `RemoveQuestion` thì không đỏ (guard vẫn chặn khi xoá), giống M8-03.
 
 ### 2026-10-27 (phiên 12 — M7)
 - **Người dùng quyết:** thụt lề bằng tab cho frontend; PHP giữ 4 space (Pint 1.32 không có tuỳ chọn tab, thay Pint thì phải thêm package). Gợi ý luyện tập = passage có nhiều câu thuộc dạng yếu, bắt đầu Practice trên passage đó (không làm kiểu attempt "drill" mới).
@@ -233,6 +239,7 @@ Cập nhật cuối mỗi phiên. Mới nhất ở trên.
 
 ## Ghi chú (việc thấy cần làm nhưng ngoài phạm vi task)
 
+- Larastan (`phpstan.neon`) chỉ quét `src`, `database`, `routes`, `config`, không quét `tests/`. Chạy thử trên `tests/Domain/Exam` thì thấy lỗi kiểu ở các test cũ (`CreateExamDraftTest`, `CreateNewVersionFromPublishedTest`, `ReviseQuestionGroupTest`…). Muốn thêm `tests` vào phạm vi thì phải sửa những lỗi đó trước. Cần người dùng quyết vì đây là thay đổi cấu hình công cụ.
 - Đáp án Cambridge hay có phần tuỳ chọn trong ngoặc ("(the) ozone layer") và dấu "/" giữa các biến thể. `AnswerKey` không hiểu cú pháp này — import (M2) cần tách thành nhiều đáp án chấp nhận.
 - DB **dev** còn một user rác `kmurphy@example.com` (id 3) do Claude thử bằng tinker ở M1-08; lệnh xoá bị chặn — người dùng xoá tay nếu muốn: `php artisan tinker --execute 'App\Models\User::query()->whereKey(3)->delete();'`.
 - Extract không streaming: nếu đề dài làm request vượt ~10 phút, cần chuyển sang streaming SSE (xem lại sau lần chạy thật).

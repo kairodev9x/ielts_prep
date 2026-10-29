@@ -127,6 +127,11 @@ final class RenumberQuestionsTest extends TestCase
      */
     private function numbersOf(QuestionGroup $group): array
     {
-        return array_values(Question::query()->where('question_group_id', $group->id)->orderBy('number')->pluck('number')->all());
+        $numbers = [];
+        foreach (Question::query()->where('question_group_id', $group->id)->orderBy('number')->get() as $question) {
+            $numbers[] = $question->number;
+        }
+
+        return $numbers;
     }
 }

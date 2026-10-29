@@ -6,42 +6,37 @@ namespace Tests\Domain\Exam\Actions;
 
 use App\Models\User;
 use Domain\Exam\Actions\AddQuestion;
-use Domain\Exam\Actions\AddQuestionGroup;
-use Domain\Exam\Actions\StartBlankExamDraft;
 use Domain\Exam\Data\AddQuestionData;
-use Domain\Exam\Data\AddQuestionGroupData;
-use Domain\Exam\Data\StartBlankExamDraftData;
 use Domain\Exam\Exceptions\ExamVersionAlreadyPublished;
 use Domain\Exam\Exceptions\TooManyQuestions;
 use Domain\Exam\Models\ExamVersion;
 use Domain\Exam\Models\Question;
 use Domain\Exam\Models\QuestionGroup;
 use Domain\Exam\Models\Section;
-use Domain\Shared\Enums\Module;
-use Domain\Shared\Enums\QuestionType;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\Domain\Exam\Concerns\WritesBlankDrafts;
 use Tests\TestCase;
 
 // SPEC US-12 AC7, ADR-0019.
 final class AddQuestionTest extends TestCase
 {
     use RefreshDatabase;
+    use WritesBlankDrafts;
 
     private ExamVersion $draft;
 
     protected function setUp(): void
     {
         parent::setUp();
-        $learner = User::factory()->create();
-        $this->draft = $this->app->make(StartBlankExamDraft::class)->execute(new StartBlankExamDraftData($learner->id, 'My own test', Module::Academic));
+        $this->draft = $this->blankDraft();
     }
 
     public function test_appends_a_blank_question_and_renumbers_the_rest(): void
     {
-        $first = $this->group(passage: 1, count: 2);
-        $second = $this->group(passage: 1, count: 2);
-        $later = $this->group(passage: 2, count: 1);
+        $first = $this->addGroup($this->draft, 1, 2);
+        $second = $this->addGroup($this->draft, 1, 2);
+        $later = $this->addGroup($this->draft, 2, 1);
 
         $version = $this->addTo($first);
 
@@ -59,7 +54,7 @@ final class AddQuestionTest extends TestCase
 
     public function test_the_forty_first_question_is_refused(): void
     {
-        $group = $this->group(passage: 1, count: 40);
+        $group = $this->addGroup($this->draft, 1, 40);
 
         $this->expectException(TooManyQuestions::class);
 
@@ -82,33 +77,15 @@ final class AddQuestionTest extends TestCase
 
     public function test_another_learners_group_is_not_found(): void
     {
-        $group = $this->group(passage: 1, count: 1);
+        $group = $this->addGroup($this->draft, 1, 1);
 
         $this->expectException(ModelNotFoundException::class);
 
         $this->app->make(AddQuestion::class)->execute(new AddQuestionData(User::factory()->create()->id, $group->id));
     }
 
-    private function group(int $passage, int $count): QuestionGroup
-    {
-        $section = Section::query()->where('exam_version_id', $this->draft->id)->where('position', $passage)->firstOrFail();
-        $this->app->make(AddQuestionGroup::class)->execute(new AddQuestionGroupData(
-            $this->draft->learner_id, $section->id, QuestionType::TrueFalseNotGiven, 'Write TRUE, FALSE or NOT GIVEN.', $count,
-        ));
-
-        return QuestionGroup::query()->where('section_id', $section->id)->orderByDesc('position')->firstOrFail();
-    }
-
     private function addTo(QuestionGroup $group): ExamVersion
     {
         return $this->app->make(AddQuestion::class)->execute(new AddQuestionData($this->draft->learner_id, $group->id));
-    }
-
-    /**
-     * @return list<int>
-     */
-    private function numbersOf(QuestionGroup $group): array
-    {
-        return array_values(Question::query()->where('question_group_id', $group->id)->orderBy('number')->pluck('number')->all());
     }
 }

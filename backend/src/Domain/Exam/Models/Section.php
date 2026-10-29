@@ -62,6 +62,22 @@ final class Section extends Model
     }
 
     /**
+     * Closes the gap a removed group leaves: positions 1..n in their order. Groups only
+     * move down, so saving them in order never collides with another position.
+     */
+    public function compactGroupPositions(): void
+    {
+        $position = 1;
+        foreach ($this->groups()->get() as $group) {
+            if ($group->position !== $position) {
+                $group->position = $position;
+                $group->save();
+            }
+            $position++;
+        }
+    }
+
+    /**
      * Where a group added now goes: after the last one.
      */
     public function nextGroupPosition(): int

@@ -38,7 +38,7 @@ final class EloquentPublishedPassageCatalogTest extends TestCase
         $this->assertSame($version->exam_id, $passages[0]->examId);
         $this->assertSame($version->exam->title, $passages[0]->examTitle);
         $this->assertSame($version->id, $passages[0]->examVersionId);
-        $this->assertSame($version->sections[0]->title, $passages[0]->title);
+        $this->assertSame($version->sections->firstOrFail()->title, $passages[0]->title);
     }
 
     public function test_each_passage_lists_its_questions_with_their_type(): void
