@@ -4,16 +4,16 @@ declare(strict_types=1);
 
 namespace Domain\Exam\Readers;
 
-use Domain\Exam\Contracts\Data\PassageQuestion;
-use Domain\Exam\Contracts\Data\PublishedPassage;
-use Domain\Exam\Contracts\PublishedPassageCatalog;
+use Domain\Exam\Contracts\Data\PassageQuestionSnapshot;
+use Domain\Exam\Contracts\Data\PublishedPassageSnapshot;
+use Domain\Exam\Contracts\PublishedPassageReader;
 use Domain\Exam\Models\ExamVersion;
 use Domain\Exam\Models\Section;
 use Domain\Shared\Enums\Skill;
 
-final class EloquentPublishedPassageCatalog implements PublishedPassageCatalog
+final class EloquentPublishedPassageReader implements PublishedPassageReader
 {
-    public function forLearner(int $learnerId): array
+    public function read(int $learnerId): array
     {
         $versions = ExamVersion::query()
             ->ownedBy($learnerId)
@@ -26,7 +26,7 @@ final class EloquentPublishedPassageCatalog implements PublishedPassageCatalog
         $passages = [];
         foreach ($versions as $version) {
             foreach ($version->sections as $section) {
-                $passages[] = new PublishedPassage(
+                $passages[] = new PublishedPassageSnapshot(
                     examId: $version->exam_id,
                     examTitle: $version->exam->title,
                     examVersionId: $version->id,
@@ -42,14 +42,14 @@ final class EloquentPublishedPassageCatalog implements PublishedPassageCatalog
     }
 
     /**
-     * @return list<PassageQuestion>
+     * @return list<PassageQuestionSnapshot>
      */
     private static function questionsOf(Section $section): array
     {
         $questions = [];
         foreach ($section->groups as $group) {
             foreach ($group->questions as $question) {
-                $questions[] = new PassageQuestion($question->id, $group->question_type);
+                $questions[] = new PassageQuestionSnapshot($question->id, $group->question_type);
             }
         }
 

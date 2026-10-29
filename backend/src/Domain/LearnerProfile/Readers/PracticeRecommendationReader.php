@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace Domain\LearnerProfile\Readers;
 
 use Carbon\CarbonImmutable;
-use Domain\Exam\Contracts\Data\PassageQuestion;
-use Domain\Exam\Contracts\Data\PublishedPassage;
-use Domain\Exam\Contracts\PublishedPassageCatalog;
+use Domain\Exam\Contracts\Data\PassageQuestionSnapshot;
+use Domain\Exam\Contracts\Data\PublishedPassageSnapshot;
+use Domain\Exam\Contracts\PublishedPassageReader;
 use Domain\LearnerProfile\Data\PracticeRecommendation;
 use Domain\LearnerProfile\Data\QuestionTypeStanding;
 use Domain\LearnerProfile\Data\RecommendedPassage;
@@ -30,7 +30,7 @@ final class PracticeRecommendationReader
 
     public function __construct(
         private readonly MasteryOverviewReader $mastery,
-        private readonly PublishedPassageCatalog $catalog,
+        private readonly PublishedPassageReader $passages,
     ) {}
 
     /**
@@ -43,7 +43,7 @@ final class PracticeRecommendationReader
             return [];
         }
 
-        $passages = $this->catalog->forLearner($learnerId);
+        $passages = $this->passages->read($learnerId);
         $lastPractised = $this->lastPractisedAt($learnerId, $passages);
 
         return array_map(
@@ -57,7 +57,7 @@ final class PracticeRecommendationReader
     }
 
     /**
-     * @param  list<PublishedPassage>  $passages
+     * @param  list<PublishedPassageSnapshot>  $passages
      * @param  array<int, CarbonImmutable>  $lastPractised  by section id
      * @return list<RecommendedPassage>
      */
@@ -65,7 +65,7 @@ final class PracticeRecommendationReader
     {
         $candidates = [];
         foreach ($passages as $passage) {
-            $count = count(array_filter($passage->questions, fn (PassageQuestion $question): bool => $question->questionType === $type));
+            $count = count(array_filter($passage->questions, fn (PassageQuestionSnapshot $question): bool => $question->questionType === $type));
             if ($count > 0) {
                 $candidates[] = new RecommendedPassage(
                     examId: $passage->examId,
@@ -95,7 +95,7 @@ final class PracticeRecommendationReader
     }
 
     /**
-     * @param  list<PublishedPassage>  $passages
+     * @param  list<PublishedPassageSnapshot>  $passages
      * @return array<int, CarbonImmutable> by section id; passages never practised are absent
      */
     private function lastPractisedAt(int $learnerId, array $passages): array

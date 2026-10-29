@@ -4,16 +4,11 @@ import { useStartBlankExam } from '@/features/exams/api/queries'
 import { type BlankExamValues, validateBlankExam } from '@/features/exams/blankExam'
 import { describeError, ValidationError } from '@/shared/api/errors'
 import { type FormErrors, hasErrors, useFormState } from '@/shared/hooks/useFormState'
+import { MODULE_OPTIONS } from '@/shared/ielts/modules'
 import { Alert } from '@/shared/ui/Alert'
 import { Button } from '@/shared/ui/Button'
-import { type RadioOption, RadioGroup } from '@/shared/ui/RadioGroup'
+import { RadioGroup } from '@/shared/ui/RadioGroup'
 import { TextField } from '@/shared/ui/TextField'
-import { type Module } from '@/types/api/exams'
-
-const MODULE_OPTIONS: readonly RadioOption<Module>[] = [
-	{ value: 'academic', label: 'Academic' },
-	{ value: 'general_training', label: 'General Training' },
-]
 
 function serverErrors(error: ValidationError): FormErrors<BlankExamValues> {
 	const errors: FormErrors<BlankExamValues> = {}

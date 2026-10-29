@@ -88,7 +88,7 @@ Import và LearnerProfile là phần lõi — hai lý do app tồn tại.
 - **Trách nhiệm:** ngân hàng đề — phiên bản, section, nhóm câu, câu hỏi, đáp án; vòng đời `Draft → Published`; sửa bản nháp trong màn review (nội dung lẫn cấu trúc: thêm / xoá nhóm và câu, số câu tự đánh lại — ADR-0019); tạo đề trống để tự soạn (SPEC US-13).
 - **Model:** `Exam`, `ExamVersion`, `Section`, `QuestionGroup`, `Question`.
 - **Value object:** dùng `AnswerKey`, `WordLimit` của Shared (ADR-0017) — cùng luật so khớp với Practice.
-- **Contracts:** `CreatesExamDraft` (Import dùng), `PublishedExamReader` (Practice dùng — trả DTO snapshot của một version đã publish, kèm đáp án), `PublishedPassageCatalog` (LearnerProfile dùng — passage của version publish mới nhất mỗi đề, kèm dạng từng câu, không có đáp án; ADR-0018).
+- **Contracts:** `CreatesExamDraft` (Import dùng), `PublishedExamReader` (Practice dùng — trả DTO snapshot của một version đã publish, kèm đáp án), `PublishedPassageReader` (LearnerProfile dùng — passage của version publish mới nhất mỗi đề, kèm dạng từng câu, không có đáp án; ADR-0018).
 - **Event:** `ExamDraftCreated`, `QuestionRevised`, `ListeningAudioAttached`, `ExamPublished`.
 - **Invariant:** version đã publish không sửa được; sửa đề đã publish = clone sang version Draft mới.
 
@@ -111,7 +111,7 @@ Import và LearnerProfile là phần lõi — hai lý do app tồn tại.
 - **Trách nhiệm:** mức thành thạo theo dạng câu và tiêu chí Writing, xác định điểm yếu.
 - **Model:** `LearnerProfile`, `QuestionTypeMastery`, `CriterionMastery`.
 - **Nghe:** `Practice\Events\AttemptScored`, `Assessment\Events\EssayGraded`. Không ai gọi trực tiếp vào domain này để ghi.
-- **Dùng:** `Exam\Contracts\PublishedPassageCatalog` để gợi ý passage theo điểm yếu (SPEC US-51, ADR-0018).
+- **Dùng:** `Exam\Contracts\PublishedPassageReader` để gợi ý passage theo điểm yếu (SPEC US-51, ADR-0018).
 - **Event:** `QuestionTypeMasteryUpdated`, `WeaknessIdentified`.
 - **Cách tính (ADR-0011):** tỉ lệ đúng trên 20 câu gần nhất của mỗi dạng; điểm yếu khi ≥ 8 mẫu và < 60%. Writing: trung bình band 5 bài gần nhất theo tiêu chí. Đặt sau interface `MasteryCalculator` để thay mô hình sau này.
 

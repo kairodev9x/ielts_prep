@@ -7,7 +7,7 @@ namespace Domain\Exam\Contracts\Data;
 use Domain\Shared\Enums\QuestionType;
 use Spatie\LaravelData\Data;
 
-final class PassageQuestion extends Data
+final class PassageQuestionSnapshot extends Data
 {
     /**
      * @param  QuestionType  $questionType  from the question's group

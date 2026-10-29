@@ -4,6 +4,7 @@ import { PassagePicker } from '@/features/exams/components/PassagePicker'
 import { useStartAttempt } from '@/features/practice/api/queries'
 import { type StartAttemptInput } from '@/features/practice/api/practiceApi'
 import { describeError } from '@/shared/api/errors'
+import { MODULE_LABELS } from '@/shared/ielts/modules'
 import { Alert } from '@/shared/ui/Alert'
 import { Badge } from '@/shared/ui/Badge'
 import { Button } from '@/shared/ui/Button'
@@ -37,9 +38,7 @@ export function ExamLibraryItem({ exam }: { exam: ExamSummary }) {
 					<h2 id={titleId} className="text-base font-semibold text-slate-900">
 						{exam.title}
 					</h2>
-					<p className="text-sm text-slate-600">
-						{exam.module === 'academic' ? 'Academic' : 'General Training'} · Reading
-					</p>
+					<p className="text-sm text-slate-600">{MODULE_LABELS[exam.module]} · Reading</p>
 					<p className="text-sm text-slate-600">
 						{exam.attemptCount === 0
 							? 'Chưa làm lần nào'

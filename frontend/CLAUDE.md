@@ -43,13 +43,13 @@ src/
 │   ├── api/              client.ts, errors.ts (ApiError/ValidationError/NetworkError, describeError, readDomainError), parse.ts (readString/readList… kiểm payload), cookies.ts, queryKeys.ts
 │   ├── ui/               Button (+ buttonStyles), ButtonLink, Skeleton / ListSkeleton, Field (label/hint/lỗi) → TextField, TextAreaField, SelectField; RadioGroup, Tabs, ConfirmDialog (`<dialog>` gốc), BandLineChart, CountdownClock, Badge, Alert, Card, Spinner, PageLoader, ErrorState, EmptyState, TextLink
 │   ├── hooks/            useFormState, useBeforeUnload, useCountdown, useLocalDraft (localStorage có try/catch)
-│   ├── ielts/            questionTypes (nhãn, FIXED_CHOICES), writingCriteria, readers (option, word limit…), wordLimit
+│   ├── ielts/            questionTypes (nhãn, FIXED_CHOICES), modules (nhãn, lựa chọn Academic / GT), writingCriteria, readers (option, word limit…), wordLimit
 │   └── lib/              cx, guards (isRecord…), format (formatDateTime), countdown, bandChart
 ├── types/api/            generated.ts sinh từ backend (`php artisan typescript:transform`, ADR-0016) — không sửa tay; file khác chỉ re-export / đặt tên
 └── test/                 setup.ts, fetchMock.ts (mockFetch theo "METHOD /path"), renderApp.tsx (render cây route thật), importFixtures.ts, examFixtures.ts, practiceFixtures.ts; `renderApp(path, userOptions)` nhận option của user-event (fake timers)
 ```
 
-Feature hiện có: `auth` (S-01, S-02, guard, logout), `home` (S-00: bài dở, import gần đây, điểm yếu nổi bật, hướng dẫn người mới), `imports` (S-10 `/imports/new`, S-11 `/imports`), `exams` (S-12 `/exam-versions/:id/review`, S-20 `/exams`), `practice` (S-30 `/attempts/:id`, S-31 `/attempts/:id/result`). `profile` (S-50 `/stats`, gợi ý luyện tập US-51 — dùng lại trên trang chủ), `writing` (S-40 `/writing/new`, S-41 `/writing/:id`, S-42 `/writing`).
+Feature hiện có: `auth` (S-01, S-02, guard, logout), `home` (S-00: bài dở, import gần đây, điểm yếu nổi bật, hướng dẫn người mới), `imports` (S-10 `/imports/new`, S-11 `/imports`), `exams` (S-12 `/exam-versions/:id/review` — sửa cả cấu trúc bản nháp, S-13 `/exams/new`, S-20 `/exams`), `practice` (S-30 `/attempts/:id`, S-31 `/attempts/:id/result`). `profile` (S-50 `/stats`, gợi ý luyện tập US-51 — dùng lại trên trang chủ), `writing` (S-40 `/writing/new`, S-41 `/writing/:id`, S-42 `/writing`).
 
 - Upload file: `apiRequest` nhận `FormData` làm body (multipart, không tự đặt `Content-Type`). Lỗi nghiệp vụ `{error: {code, message, details}}` đọc bằng `readDomainError(error)`.
 - Payload mới: đọc bằng các reader trong `shared/api/parse.ts` (báo đúng đường dẫn field sai).

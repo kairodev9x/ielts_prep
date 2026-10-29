@@ -9,10 +9,10 @@ use Spatie\LaravelData\Data;
 /**
  * One passage of a published exam version, with the type of each of its questions.
  */
-final class PublishedPassage extends Data
+final class PublishedPassageSnapshot extends Data
 {
     /**
-     * @param  list<PassageQuestion>  $questions  in exam order
+     * @param  list<PassageQuestionSnapshot>  $questions  in exam order
      */
     public function __construct(
         public readonly int $examId,

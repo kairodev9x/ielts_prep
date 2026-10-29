@@ -2,7 +2,7 @@
 
 An IELTS study app that turns the PDF tests you already own into exams you can sit on the web, then uses your answers to show what to practise next.
 
-- **Import a Reading test from a PDF.** Pick the question and answer pages on thumbnails; an AI reads them into a draft exam (passages, question groups, accepted answers) that you review and publish.
+- **Import a Reading test from a PDF, or write one by hand.** Pick the question and answer pages on thumbnails and an AI reads them into a draft exam (passages, question groups, accepted answers); or start from three empty passages. Either way you review, add or remove groups and questions (numbering follows automatically) and publish.
 - **Practise or sit a mock test.** One passage at a time with no clock, or the full 60-minute test with a server-side deadline. Answers save as you type; the attempt is scored and converted to a band.
 - **Write a Task 2 essay.** An AI examiner grades the four public criteria and quotes the exact sentences to fix.
 - **See your weak spots and what to practise.** Accuracy per question type over your latest answers, the passages in your own exams worth practising for each weak type, mean band per Writing criterion, and your bands over time.
@@ -18,7 +18,8 @@ It is a personal side project and a portfolio piece: the code quality matters as
 | Home | Unfinished attempts with **Continue**, recent imports, the three weaknesses most worth practising and the best passage to practise each on; a 3-step guide for a new learner. |
 | Import (upload) | PDF and size checks before anything is uploaded, page thumbnails rendered with pdf.js, two-click range selection, a live 40-page limit. |
 | Imports | Status polled while extraction runs, token usage, plain-language failure reasons and **Retry**. |
-| Draft review | Passage beside its question groups, tab per passage; edit types, instructions, options and accepted answers; publishing is blocked until all 40 questions have answers. Published versions are read-only; editing creates a new version. |
+| New exam | Title and module; creates a draft with three empty passages to write by hand. |
+| Draft review | Passage beside its question groups, tab per passage; edit types, instructions, options and accepted answers; add a group of blank questions, add or remove questions and groups (confirmed first, renumbered automatically, at most 40); publishing is blocked until all 40 questions have answers and no passage or group is empty. Published versions are read-only; editing creates a new version. |
 | Taking a test | Split view with independent scrolling, an input per question type (radios, "choose two" checkboxes, dropdowns, word-limited text), question navigator, countdown to the server deadline, autosave with retry, leave-page warning. |
 | Result | Raw score, band (mock tests), every question with your answer next to the accepted ones, right answers per question type. |
 | Writing | Live word count, optional 40-minute timer, local draft, "Grading…" status, per-criterion band and feedback with quoted issues, history with a band trend. |
@@ -110,7 +111,7 @@ API response types for the SPA are **generated** from the backend's Data resourc
 
 ## Quality
 
-- **Tests:** 655 backend tests (actions against a real MySQL database, HTTP tests per endpoint covering 401 / 404 for other learners' records / 409 / 422, value objects, scoring and band tables) and 212 frontend tests (pure logic, shared components, user flows through the real route tree, written against the acceptance criteria in [`SPEC.md`](SPEC.md)).
+- **Tests:** 708 backend tests (actions against a real MySQL database, HTTP tests per endpoint covering 401 / 404 for other learners' records / 409 / 422, value objects, scoring and band tables) and 243 frontend tests (pure logic, shared components, user flows through the real route tree, written against the acceptance criteria in [`SPEC.md`](SPEC.md)).
 - **Mutation checks:** new tests are checked by deliberately breaking the code they cover and confirming they fail.
 - **Gates:** `scripts/check.sh` and CI run every gate; nothing is baselined or suppressed:
   - Backend: Pint, Deptrac, Larastan, PHPUnit, generated-types freshness.
@@ -172,6 +173,7 @@ All decisions are recorded as ADRs in [`docs/adr`](docs/adr) (Vietnamese). The o
 | [0015](docs/adr/0015-hand-written-state-machine.md) | Hand-written state machine |
 | [0016](docs/adr/0016-api-responses-as-data-with-generated-types.md) | API responses as Data objects with generated TypeScript types |
 | [0018](docs/adr/0018-practice-recommendations-in-learner-profile.md) | Practice recommendations live in LearnerProfile, reading passages through an Exam contract |
+| [0019](docs/adr/0019-question-numbers-follow-position.md) | In a draft, question numbers follow position and are renumbered on every structure change |
 
 ## Repository map
 

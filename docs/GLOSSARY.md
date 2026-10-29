@@ -37,7 +37,7 @@ Ngôn ngữ nghiệp vụ chung. Tên trong code phải dùng đúng cột **Cod
 | `BlankExamDraft` | Đề tự soạn | Bản nháp tạo bằng tay (không từ PDF): đề Reading với 3 passage trống (SPEC US-13). |
 | `AnswerKey` | Đáp án | Value object: danh sách đáp án chấp nhận, giới hạn số từ, không phân biệt hoa thường. |
 | `WordLimit` | Giới hạn từ | Value object: số từ và/hoặc số tối đa ("ONE WORD AND/OR A NUMBER"). |
-| `PublishedPassage` | Passage đã publish | Một passage của phiên bản publish mới nhất của một đề, kèm id và dạng từng câu — dữ liệu `PublishedPassageCatalog` trả cho domain khác (ADR-0018). |
+| `PublishedPassageSnapshot` | Passage đã publish | Một passage của phiên bản publish mới nhất của một đề, kèm id và dạng từng câu — dữ liệu `PublishedPassageReader` trả cho domain khác (ADR-0018). |
 
 ## Practice
 

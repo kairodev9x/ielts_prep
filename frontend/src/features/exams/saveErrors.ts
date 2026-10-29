@@ -1,5 +1,7 @@
 import { describeError, readDomainError, ValidationError } from '@/shared/api/errors'
 
+const ALREADY_PUBLISHED = 'Đề đã publish nên không sửa được nữa. Hãy tạo phiên bản mới.'
+
 function questionNumbers(details: Readonly<Record<string, unknown>>): string {
 	const numbers = details['questionNumbers']
 	return Array.isArray(numbers) ? numbers.join(', ') : ''
@@ -9,7 +11,7 @@ function questionNumbers(details: Readonly<Record<string, unknown>>): string {
 export function saveErrorMessage(error: unknown, block: 'passage' | 'group' | 'question'): string {
 	const domainError = readDomainError(error)
 	if (domainError?.code === 'exam_version_already_published') {
-		return 'Đề đã publish nên không sửa được nữa. Hãy tạo phiên bản mới.'
+		return ALREADY_PUBLISHED
 	}
 	if (domainError?.code === 'invalid_answer_key') {
 		return block === 'group'
@@ -26,7 +28,7 @@ export function saveErrorMessage(error: unknown, block: 'passage' | 'group' | 'q
 export function structureErrorMessage(error: unknown): string {
 	const domainError = readDomainError(error)
 	if (domainError?.code === 'exam_version_already_published') {
-		return 'Đề đã publish nên không sửa được nữa. Hãy tạo phiên bản mới.'
+		return ALREADY_PUBLISHED
 	}
 	if (domainError?.code === 'too_many_questions') {
 		const count = domainError.details['questionCount']

@@ -6,9 +6,9 @@ namespace Tests\Domain\LearnerProfile\Readers;
 
 use App\Models\User;
 use Carbon\CarbonImmutable;
-use Domain\Exam\Contracts\Data\PassageQuestion;
-use Domain\Exam\Contracts\Data\PublishedPassage;
-use Domain\Exam\Contracts\PublishedPassageCatalog;
+use Domain\Exam\Contracts\Data\PassageQuestionSnapshot;
+use Domain\Exam\Contracts\Data\PublishedPassageSnapshot;
+use Domain\Exam\Contracts\PublishedPassageReader;
 use Domain\LearnerProfile\Data\PracticeRecommendation;
 use Domain\LearnerProfile\Data\RecommendedPassage;
 use Domain\LearnerProfile\Models\QuestionOutcome;
@@ -25,7 +25,7 @@ final class PracticeRecommendationReaderTest extends TestCase
 
     private User $learner;
 
-    /** @var list<PublishedPassage> */
+    /** @var list<PublishedPassageSnapshot> */
     private array $passages = [];
 
     protected function setUp(): void
@@ -34,11 +34,11 @@ final class PracticeRecommendationReaderTest extends TestCase
         CarbonImmutable::setTestNow('2026-10-27 12:00:00');
         $this->learner = User::factory()->create();
 
-        $this->app->instance(PublishedPassageCatalog::class, new class($this) implements PublishedPassageCatalog
+        $this->app->instance(PublishedPassageReader::class, new class($this) implements PublishedPassageReader
         {
             public function __construct(private readonly PracticeRecommendationReaderTest $test) {}
 
-            public function forLearner(int $learnerId): array
+            public function read(int $learnerId): array
             {
                 return $this->test->passagesOf($learnerId);
             }
@@ -46,9 +46,9 @@ final class PracticeRecommendationReaderTest extends TestCase
     }
 
     /**
-     * The fake catalog: the passages added by the test, for the learner of the test only.
+     * The fake reader: the passages added by the test, for the learner of the test only.
      *
-     * @return list<PublishedPassage>
+     * @return list<PublishedPassageSnapshot>
      */
     public function passagesOf(int $learnerId): array
     {
@@ -194,22 +194,22 @@ final class PracticeRecommendationReaderTest extends TestCase
     }
 
     /**
-     * Adds a passage of a new exam to the fake catalog.
+     * Adds a passage of a new exam to the fake reader.
      *
      * @param  array<string, int>  $counts  by QuestionType value
      */
-    private function passage(int $position, array $counts, ?string $title = null): PublishedPassage
+    private function passage(int $position, array $counts, ?string $title = null): PublishedPassageSnapshot
     {
         $id = 100 * (count($this->passages) + 1);
 
         $questions = [];
         foreach ($counts as $type => $count) {
             for ($i = 0; $i < $count; $i++) {
-                $questions[] = new PassageQuestion($id + count($questions), QuestionType::from($type));
+                $questions[] = new PassageQuestionSnapshot($id + count($questions), QuestionType::from($type));
             }
         }
 
-        return $this->passages[] = new PublishedPassage(
+        return $this->passages[] = new PublishedPassageSnapshot(
             examId: $id,
             examTitle: "Exam {$id}",
             examVersionId: $id,
@@ -220,7 +220,7 @@ final class PracticeRecommendationReaderTest extends TestCase
         );
     }
 
-    private function practised(PublishedPassage $passage, string $at): void
+    private function practised(PublishedPassageSnapshot $passage, string $at): void
     {
         foreach ($passage->questions as $question) {
             $this->outcome($question->id, $at);

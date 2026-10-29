@@ -8,6 +8,7 @@ import {
 	REQUIRED_QUESTION_COUNT,
 	sectionLabel,
 } from '@/features/exams/draftReview'
+import { MODULE_LABELS } from '@/shared/ielts/modules'
 import { Badge } from '@/shared/ui/Badge'
 import { Tabs } from '@/shared/ui/Tabs'
 import { type ExamVersion, type Section } from '@/types/api/exams'
@@ -34,8 +35,8 @@ export function ReviewWorkspace({ version }: { version: ExamVersion }) {
 					</Badge>
 				</div>
 				<p className="text-sm text-slate-600">
-					{version.module === 'academic' ? 'Academic' : 'General Training'} ·{' '}
-					{allQuestions(version).length}/{REQUIRED_QUESTION_COUNT} câu
+					{MODULE_LABELS[version.module]} · {allQuestions(version).length}/{REQUIRED_QUESTION_COUNT}{' '}
+					câu
 				</p>
 			</header>
 

@@ -27,3 +27,9 @@ Theo ADR-0014, chỉ một domain được ghép các nguồn này, và phải �
 - **Đặt ở Practice:** Practice biết đề và attempt, nhưng phải đọc điểm yếu từ LearnerProfile, mà LearnerProfile lại nghe event của Practice. Hai domain sẽ phụ thuộc lẫn nhau.
 - **Ghép ở tầng App (controller gọi ba reader):** đưa logic xếp hạng vào App, trái với CONVENTIONS (controller không có logic).
 - **LearnerProfile tự lưu danh sách passage từ `ExamPublished`:** phải đồng bộ thêm một bản sao dữ liệu Exam. Phức tạp hơn so với một lần đọc qua contract.
+
+## Cập nhật 2026-10-29
+Đổi tên cho khớp CONVENTIONS §Contracts: contract đọc tên `…Reader`, có method `read()` và trả DTO `…Snapshot`. Quyết định không đổi.
+- `PublishedPassageCatalog::forLearner()` → `PublishedPassageReader::read()`.
+- `PublishedPassage` → `PublishedPassageSnapshot`, `PassageQuestion` → `PassageQuestionSnapshot`.
+- `EloquentPublishedPassageCatalog` → `EloquentPublishedPassageReader`.

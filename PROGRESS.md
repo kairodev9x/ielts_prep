@@ -4,8 +4,8 @@ Cập nhật cuối mỗi phiên. Mới nhất ở trên.
 
 ## Trạng thái hiện tại
 
-- **Milestone:** M8 — tự soạn đề bằng tay (M7 xong; MVP M0–M6 xong)
-- **Task tiếp theo:** M8-09 rà soát kiến trúc toàn hệ thống. Vẫn chờ API key: chạy thật M2-05, M5-04 (quyết "trường AI không chắc" US-12 AC3 cùng lúc), M2-06 eval, ảnh chụp README
+- **Milestone:** M8 xong (tự soạn đề bằng tay); M7 xong; MVP M0–M6 xong
+- **Task tiếp theo:** chờ người dùng quyết các phát hiện của M8-09 (mục Ghi chú: facade trong Domain, thư mục `Readers/`, `ListExamsController`, Larastan cho `tests/`); rồi chọn phần sau MVP tiếp theo (Writing Task 1, Listening, Speaking). Vẫn chờ API key: chạy thật M2-05, M5-04 (quyết "trường AI không chắc" US-12 AC3 cùng lúc), M2-06 eval, ảnh chụp README
 - **Hoãn (người dùng quyết 2026-10-22):** chạy tay PDF thật của M2-05, chạy thử chấm Writing thật của M5-04, và M2-06 eval — chưa có API key (gói Claude không dùng được cho API); làm sau khi có key. Mock là extractor mặc định.
 - **Đang vướng:** —
 
@@ -72,6 +72,25 @@ Cập nhật cuối mỗi phiên. Mới nhất ở trên.
   - Lỗi sửa cấu trúc dùng `structureErrorMessage`: hết chỗ / đã publish / lỗi chung.
   - `publishCheck` / `publishProblems` thêm passage và nhóm không có câu. `readPublishCheck` (chuyển từ PublishPanel sang logic thuần) đọc được details mới của server.
   - Test: 10 test luồng + 7 unit. 8 mutation (bỏ xác nhận, bỏ đóng hộp thoại, bỏ vô hiệu nút khi đủ 40, bỏ trả focus, bỏ trim, sai luật passage trống, bỏ thông báo hết chỗ) → đỏ.
+- Xong M8-09, rà soát kiến trúc toàn hệ thống:
+  - **Backend đạt:**
+    - Không còn `app/`.
+    - 32 controller đều mỏng: Action, Reader, hoặc một method có tên của QueryBuilder.
+    - Mọi query đọc dữ liệu người học có `ownedBy`. Phần còn lại là khoá theo id sau khi đã kiểm bản ghi cha, hoặc job nội bộ.
+    - Mọi Action nhận DTO (hoặc id với job / scheduler).
+    - Mọi event là `ShouldDispatchAfterCommit`; job chỉ mang id.
+    - Domain không gọi `Http`, không có prompt trong PHP, không join, không trả JSON thô.
+    - Deptrac 0 vi phạm. Bất biến version publish có `GuardsPublishedVersion` cho section / nhóm / câu.
+  - **Frontend đạt:**
+    - Không `fetch` ngoài `apiRequest`; `useEffect` không dùng để tải dữ liệu (chỉ pdf.js, timer, dialog, localStorage).
+    - Không ép kiểu `as` trong code chạy thật; màu đều theo token; không import tương đối.
+    - Query key gom một chỗ; page không gọi API.
+  - **Đã sửa trong lúc rà:**
+    - Contract M7 `PublishedPassageCatalog::forLearner()` lệch CONVENTIONS (contract đọc phải là `…Reader::read()` trả `…Snapshot`). Đã đổi thành `PublishedPassageReader` / `PublishedPassageSnapshot` / `PassageQuestionSnapshot`; ADR-0018 thêm mục cập nhật.
+    - Nhãn module Academic / General Training lặp ở 4 chỗ (một chỗ do M8-07 thêm). Đã gom vào `shared/ielts/modules.ts`.
+    - Câu báo "đã publish" lặp trong `saveErrors.ts`. Đã thành một hằng.
+  - **Cần người dùng quyết:** xem Ghi chú.
+- Cập nhật README (đề tự soạn, sửa cấu trúc, ADR-0019, số test 708 / 243) và `frontend/CLAUDE.md`.
 
 ### 2026-10-27 (phiên 12 — M7)
 - **Người dùng quyết:** thụt lề bằng tab cho frontend; PHP giữ 4 space (Pint 1.32 không có tuỳ chọn tab, thay Pint thì phải thêm package). Gợi ý luyện tập = passage có nhiều câu thuộc dạng yếu, bắt đầu Practice trên passage đó (không làm kiểu attempt "drill" mới).
@@ -268,6 +287,22 @@ Cập nhật cuối mỗi phiên. Mới nhất ở trên.
 
 ## Ghi chú (việc thấy cần làm nhưng ngoài phạm vi task)
 
+- **[M8-09] Facade trong Domain lệch CONVENTIONS.** CONVENTIONS ghi: "Không facade trong Domain ngoại trừ DB và Event; ưu tiên inject". Code đang dùng:
+  - `Cache::lock` trong `Practice\Actions\StartAttempt`.
+  - `Validator` trong `Import\Data\ExtractedExam` và `Assessment\Grading\GradedEssay` (factory tĩnh validate output AI).
+  - `Storage` trong `Import\Actions\StartImport` và `RunExtraction`.
+  - `Config` trong `StartImport`.
+
+  Có hai hướng:
+  - (a) Inject contract của Laravel: `Illuminate\Contracts\Cache\Factory`, `Filesystem\Factory`, `Config\Repository`. `Validator` trong DTO tĩnh thì phải chuyển việc validate sang class được inject.
+  - (b) Sửa CONVENTIONS để cho phép các facade hạ tầng này, kèm lý do.
+
+  Tài liệu mâu thuẫn với code nên chưa tự chọn.
+- **[M8-09] `Readers/` dùng rộng hơn tài liệu.** ARCHITECTURE / CONVENTIONS mô tả `Readers/` là nơi implement contract đọc. Thực tế còn chứa các query service nội bộ mà App gọi thẳng: `MasteryOverviewReader`, `CriterionOverviewReader`, `PracticeRecommendationReader`, `ExamAttemptSummaryReader`, `AttemptsInProgressReader`. Đề xuất sửa tài liệu thành "`Readers/`: dịch vụ đọc (query nhiều bảng, trả DTO), gồm cả bản implement contract đọc".
+- **[M8-09] `ListExamsController` ghép dữ liệu hai domain trong controller.** Nó gom id version theo đề rồi gọi `ExamAttemptSummaryReader` (Practice) và map vào Resource. Không có điều kiện nghiệp vụ, nhưng đây là việc ghép dữ liệu nằm trong controller. Có thể chuyển sang một query service ở tầng App, nhưng tài liệu chưa có chỗ cho loại class này. Cần quyết có tạo không.
+- **[M8-09] Nhỏ:**
+  - ARCHITECTURE liệt kê event `ListeningAudioAttached` (thuộc Listening, chưa làm).
+  - `ImportUploadForm` dài 297 dòng. Vùng UI đã tách component, phần còn lại là điều phối form. Hai hàm tạo thông báo lỗi có thể chuyển sang `uploadForm.ts` để unit test.
 - Larastan (`phpstan.neon`) chỉ quét `src`, `database`, `routes`, `config`, không quét `tests/`. Chạy thử trên `tests/Domain/Exam` thì thấy lỗi kiểu ở các test cũ (`CreateExamDraftTest`, `CreateNewVersionFromPublishedTest`, `ReviseQuestionGroupTest`…). Muốn thêm `tests` vào phạm vi thì phải sửa những lỗi đó trước. Cần người dùng quyết vì đây là thay đổi cấu hình công cụ.
 - Đáp án Cambridge hay có phần tuỳ chọn trong ngoặc ("(the) ozone layer") và dấu "/" giữa các biến thể. `AnswerKey` không hiểu cú pháp này — import (M2) cần tách thành nhiều đáp án chấp nhận.
 - DB **dev** còn một user rác `kmurphy@example.com` (id 3) do Claude thử bằng tinker ở M1-08; lệnh xoá bị chặn — người dùng xoá tay nếu muốn: `php artisan tinker --execute 'App\Models\User::query()->whereKey(3)->delete();'`.

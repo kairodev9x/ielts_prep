@@ -8,14 +8,14 @@ use App\Learner\Policies\LearnerOwnsRecord;
 use Domain\Exam\Actions\CreateExamDraft;
 use Domain\Exam\Contracts\CreatesExamDraft;
 use Domain\Exam\Contracts\PublishedExamReader;
-use Domain\Exam\Contracts\PublishedPassageCatalog;
+use Domain\Exam\Contracts\PublishedPassageReader;
 use Domain\Exam\Models\Exam;
 use Domain\Exam\Models\ExamVersion;
 use Domain\Exam\Models\Question;
 use Domain\Exam\Models\QuestionGroup;
 use Domain\Exam\Models\Section;
 use Domain\Exam\Readers\EloquentPublishedExamReader;
-use Domain\Exam\Readers\EloquentPublishedPassageCatalog;
+use Domain\Exam\Readers\EloquentPublishedPassageReader;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\ServiceProvider;
 
@@ -31,7 +31,7 @@ final class ExamServiceProvider extends ServiceProvider
     public array $bindings = [
         CreatesExamDraft::class => CreateExamDraft::class,
         PublishedExamReader::class => EloquentPublishedExamReader::class,
-        PublishedPassageCatalog::class => EloquentPublishedPassageCatalog::class,
+        PublishedPassageReader::class => EloquentPublishedPassageReader::class,
     ];
 
     public function boot(): void

@@ -20,12 +20,12 @@ import {
 } from '@/features/imports/uploadForm'
 import { describeError, readDomainError, ValidationError } from '@/shared/api/errors'
 import { firstInvalidField, hasErrors, useFormState } from '@/shared/hooks/useFormState'
+import { MODULE_OPTIONS } from '@/shared/ielts/modules'
 import { Alert } from '@/shared/ui/Alert'
 import { Button } from '@/shared/ui/Button'
 import { RadioGroup } from '@/shared/ui/RadioGroup'
 import { Spinner } from '@/shared/ui/Spinner'
 import { TextField } from '@/shared/ui/TextField'
-import { type Module } from '@/types/api/imports'
 
 const FIELD_ORDER = [
 	'title',
@@ -34,11 +34,6 @@ const FIELD_ORDER = [
 	'answerFrom',
 	'answerTo',
 ] as const satisfies readonly (keyof UploadValues)[]
-
-const moduleOptions = [
-	{ value: 'academic', label: 'Academic' },
-	{ value: 'general_training', label: 'General Training' },
-] as const satisfies readonly { value: Module; label: string }[]
 
 /** Server field names (StartImportRequest) → form fields. */
 const SERVER_FIELDS: Record<string, keyof UploadValues> = {
@@ -208,7 +203,7 @@ export function ImportUploadForm() {
 
 						<RadioGroup
 							legend="Module"
-							options={moduleOptions}
+							options={MODULE_OPTIONS}
 							value={values.module}
 							onChange={(module) => {
 								setField('module', module)
