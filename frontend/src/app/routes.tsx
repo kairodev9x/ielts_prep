@@ -3,6 +3,7 @@ import { AppLayout } from '@/app/layouts/AppLayout'
 import { AuthLayout } from '@/app/layouts/AuthLayout'
 import { NotFoundPage } from '@/app/pages/NotFoundPage'
 import { RouteErrorPage } from '@/app/pages/RouteErrorPage'
+import { AccountPage } from '@/features/account/pages/AccountPage'
 import { RequireAuth } from '@/features/auth/components/RequireAuth'
 import { RequireGuest } from '@/features/auth/components/RequireGuest'
 import { LoginPage } from '@/features/auth/pages/LoginPage'
@@ -54,6 +55,7 @@ export const routes: RouteObject[] = [
 							{ path: 'writing/new', element: <WritingNewPage /> },
 							{ path: 'writing/:submissionId', element: <WritingResultPage /> },
 							{ path: 'stats', element: <StatsPage /> },
+							{ path: 'account', element: <AccountPage /> },
 						],
 					},
 				],

@@ -12,6 +12,16 @@ const navItems = [
 	{ to: '/stats', label: 'Thống kê', end: false },
 ] as const
 
+function navLinkClass({ isActive }: { isActive: boolean }) {
+	return cx(
+		'rounded-lg px-3 py-2 text-sm font-medium transition-colors',
+		isActive
+			? 'bg-brand-50 text-brand-700'
+			: 'text-slate-600 hover:bg-slate-100 hover:text-slate-900',
+	)
+}
+
+/** The learner's name links to S-03 Tài khoản (SPEC US-02 AC1). */
 export function AppHeader() {
 	const { data: learner } = useCurrentLearner()
 
@@ -24,18 +34,7 @@ export function AppHeader() {
 						<ul className="flex items-center gap-1">
 							{navItems.map((item) => (
 								<li key={item.to}>
-									<NavLink
-										to={item.to}
-										end={item.end}
-										className={({ isActive }) =>
-											cx(
-												'rounded-lg px-3 py-2 text-sm font-medium transition-colors',
-												isActive
-													? 'bg-brand-50 text-brand-700'
-													: 'text-slate-600 hover:bg-slate-100 hover:text-slate-900',
-											)
-										}
-									>
+									<NavLink to={item.to} end={item.end} className={navLinkClass}>
 										{item.label}
 									</NavLink>
 								</li>
@@ -46,7 +45,13 @@ export function AppHeader() {
 
 				<div className="flex items-center gap-3">
 					{learner !== undefined && learner !== null && (
-						<span className="hidden text-sm text-slate-600 sm:inline">{learner.name}</span>
+						<NavLink
+							to="/account"
+							aria-label={`Tài khoản: ${learner.name}`}
+							className={navLinkClass}
+						>
+							{learner.name}
+						</NavLink>
 					)}
 					<LogoutButton />
 				</div>

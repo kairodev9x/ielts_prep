@@ -6,11 +6,18 @@ export type FormErrors<TValues> = Partial<Record<keyof TValues, string>>
 
 /**
  * Values and per-field errors of a small form. Editing a field clears its error,
- * so a message never sticks to input the learner has already corrected.
+ * so a message never sticks to input the learner has already corrected. `reset()`
+ * goes back to the first values, e.g. to blank a password form once it is saved.
  */
 export function useFormState<TValues extends FormValues<TValues>>(initialValues: TValues) {
+	const [initial] = useState(initialValues)
 	const [values, setValues] = useState(initialValues)
 	const [errors, setErrors] = useState<FormErrors<TValues>>({})
+
+	const reset = useCallback(() => {
+		setValues(initial)
+		setErrors({})
+	}, [initial])
 
 	const setField = useCallback(
 		<TField extends keyof TValues>(field: TField, value: TValues[TField]) => {
@@ -22,7 +29,7 @@ export function useFormState<TValues extends FormValues<TValues>>(initialValues:
 		[],
 	)
 
-	return { values, setField, errors, setErrors }
+	return { values, setField, errors, setErrors, reset }
 }
 
 /** First field (in display order) that has an error, to move focus there. */
