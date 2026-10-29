@@ -69,7 +69,7 @@ final class CreateExamDraftTest extends TestCase
 
         $this->assertSame([1, 2, 3], $version->sections->pluck('position')->all());
         $this->assertSame(['Passage 1', 'Passage 2', 'Passage 3'], $version->sections->pluck('title')->all());
-        $this->assertSame('Text of passage 2.', $version->sections[1]->passage);
+        $this->assertSame('Text of passage 2.', self::at($version->sections, 1)->passage);
         foreach ($version->sections as $section) {
             $this->assertSame([1, 2], $section->groups->pluck('position')->all());
         }
@@ -100,7 +100,7 @@ final class CreateExamDraftTest extends TestCase
 
         $version = $this->loadVersion($this->createDraft($this->readingTest($learner->id)));
 
-        $headings = $version->sections[1]->groups[0];
+        $headings = self::at(self::at($version->sections, 1)->groups, 0);
         $this->assertSame(QuestionType::MatchingHeadings, $headings->question_type);
         $this->assertSame('Choose the correct heading for each paragraph from the list of headings below.', $headings->instruction);
         // MySQL JSON columns do not keep key order, so compare without it.
@@ -109,10 +109,10 @@ final class CreateExamDraftTest extends TestCase
             $headings->options,
         );
 
-        $multipleChoice = $version->sections[2]->groups[0]->questions[0];
+        $multipleChoice = self::at(self::at(self::at($version->sections, 2)->groups, 0)->questions, 0);
         $this->assertSame('What does the writer say about the study?', $multipleChoice->prompt);
         $this->assertSame(['A', 'B', 'C', 'D'], array_column($multipleChoice->options ?? [], 'label'));
-        $this->assertNull($version->sections[0]->groups[0]->options);
+        $this->assertNull(self::at(self::at($version->sections, 0)->groups, 0)->options);
     }
 
     public function test_answer_keys_take_the_word_limit_of_their_group(): void
@@ -120,7 +120,7 @@ final class CreateExamDraftTest extends TestCase
         $learner = User::factory()->create();
 
         $version = $this->loadVersion($this->createDraft($this->readingTest($learner->id)));
-        $answerOf = fn (int $section, int $group, int $question): ?AnswerKey => $version->sections[$section]->groups[$group]->questions[$question]->answer_key;
+        $answerOf = fn (int $section, int $group, int $question): ?AnswerKey => self::at(self::at(self::at($version->sections, $section)->groups, $group)->questions, $question)->answer_key;
 
         $trueFalse = $answerOf(0, 0, 0);
         $this->assertNotNull($trueFalse);
@@ -152,8 +152,8 @@ final class CreateExamDraftTest extends TestCase
 
         $questions = Question::query()->inVersion($this->createDraft($draft))->orderBy('number')->get();
 
-        $this->assertNotNull($questions[0]->answer_key);
-        $this->assertNull($questions[1]->answer_key);
+        $this->assertNotNull(self::at($questions, 0)->answer_key);
+        $this->assertNull(self::at($questions, 1)->answer_key);
     }
 
     public function test_an_incomplete_draft_is_stored_but_cannot_be_published_yet(): void
@@ -218,8 +218,8 @@ final class CreateExamDraftTest extends TestCase
         ]);
 
         $questions = Question::query()->inVersion($this->createDraft($draft))->orderBy('number')->get();
-        $this->assertSame(['A'], $questions[0]->answer_key?->accepted);
-        $this->assertSame(['B'], $questions[1]->answer_key?->accepted);
+        $this->assertSame(['A'], self::at($questions, 0)->answer_key?->accepted);
+        $this->assertSame(['B'], self::at($questions, 1)->answer_key?->accepted);
     }
 
     /**
@@ -237,21 +237,21 @@ final class CreateExamDraftTest extends TestCase
             self::TWO_WORDS,
             [new QuestionDraftData(number: 1, acceptedAnswers: array_values($accepted))],
         );
-        $draft = fn (string $title, array $groups): \Closure => fn (int $learnerId): ExamDraftData => new ExamDraftData(
+        $draft = fn (string $title, QuestionGroupDraftData ...$groups): \Closure => fn (int $learnerId): ExamDraftData => new ExamDraftData(
             $learnerId,
             $title,
             Module::Academic,
             Skill::Reading,
-            $groups === [] ? [] : [new SectionDraftData('Passage 1', 'Text.', $groups)],
+            $groups === [] ? [] : [new SectionDraftData('Passage 1', 'Text.', array_values($groups))],
         );
 
-        yield 'blank title' => [$draft('   ', [$tfng(1)]), 'An exam draft needs a title.'];
-        yield 'no sections' => [$draft('Test', []), 'An exam draft needs at least one section.'];
-        yield 'question number zero' => [$draft('Test', [$tfng(0)]), 'Question numbers must be positive, got 0.'];
-        yield 'duplicate number in a group' => [$draft('Test', [$tfng(1, 1)]), 'Question 1 appears more than once.'];
-        yield 'duplicate number across groups' => [$draft('Test', [$tfng(1, 2), $tfng(2, 3)]), 'Question 2 appears more than once.'];
-        yield 'blank accepted answer' => [$draft('Test', [$completion('solar panels', ' ')]), 'Question 1 has an invalid answer: An accepted answer cannot be blank.'];
-        yield 'answer over the word limit' => [$draft('Test', [$completion('roof-mounted panels', 'three solar panels')]), 'Question 1 has an invalid answer: The accepted answer [three solar panels] is longer than the word limit.'];
+        yield 'blank title' => [$draft('   ', $tfng(1)), 'An exam draft needs a title.'];
+        yield 'no sections' => [$draft('Test'), 'An exam draft needs at least one section.'];
+        yield 'question number zero' => [$draft('Test', $tfng(0)), 'Question numbers must be positive, got 0.'];
+        yield 'duplicate number in a group' => [$draft('Test', $tfng(1, 1)), 'Question 1 appears more than once.'];
+        yield 'duplicate number across groups' => [$draft('Test', $tfng(1, 2), $tfng(2, 3)), 'Question 2 appears more than once.'];
+        yield 'blank accepted answer' => [$draft('Test', $completion('solar panels', ' ')), 'Question 1 has an invalid answer: An accepted answer cannot be blank.'];
+        yield 'answer over the word limit' => [$draft('Test', $completion('roof-mounted panels', 'three solar panels')), 'Question 1 has an invalid answer: The accepted answer [three solar panels] is longer than the word limit.'];
     }
 
     /**

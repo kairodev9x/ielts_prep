@@ -13,6 +13,7 @@ use Domain\Shared\Enums\Module;
 use Domain\Shared\Enums\QuestionType;
 use Domain\Shared\Enums\Skill;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Arr;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
 
@@ -45,7 +46,7 @@ final class ExtractedExamTest extends TestCase
     public function test_a_question_may_have_no_answer_yet(): void
     {
         $response = $this->fixture();
-        $response['sections'][0]['groups'][0]['questions'][0]['accepted_answers'] = [];
+        Arr::set($response, 'sections.0.groups.0.questions.0.accepted_answers', []);
 
         $exam = ExtractedExam::fromAiResponse($response);
 
@@ -58,50 +59,50 @@ final class ExtractedExamTest extends TestCase
     public static function invalidResponses(): iterable
     {
         yield 'no sections' => [fn (array $r): array => ['sections' => []], 'do not look like an IELTS Reading test'];
-        yield 'not an object of sections' => [fn (array $r): array => ['exam' => $r['sections']], 'sections'];
-        yield 'too many sections' => [fn (array $r): array => ['sections' => [...$r['sections'], ...$r['sections']]], 'sections'];
+        yield 'not an object of sections' => [fn (array $r): array => ['exam' => Arr::get($r, 'sections')], 'sections'];
+        yield 'too many sections' => [fn (array $r): array => ['sections' => [...Arr::array($r, 'sections'), ...Arr::array($r, 'sections')]], 'sections'];
         yield 'missing passage key' => [function (array $r): array {
-            unset($r['sections'][0]['passage']);
+            Arr::forget($r, 'sections.0.passage');
 
             return $r;
         }, 'passage'];
         yield 'section without groups' => [function (array $r): array {
-            $r['sections'][1]['groups'] = [];
+            Arr::set($r, 'sections.1.groups', []);
 
             return $r;
         }, 'groups'];
         yield 'unknown question type' => [function (array $r): array {
-            $r['sections'][0]['groups'][0]['question_type'] = 'essay';
+            Arr::set($r, 'sections.0.groups.0.question_type', 'essay');
 
             return $r;
         }, 'question_type'];
         yield 'blank instruction' => [function (array $r): array {
-            $r['sections'][0]['groups'][1]['instruction'] = '';
+            Arr::set($r, 'sections.0.groups.1.instruction', '');
 
             return $r;
         }, 'instruction'];
         yield 'option without text' => [function (array $r): array {
-            unset($r['sections'][1]['groups'][0]['options'][2]['text']);
+            Arr::forget($r, 'sections.1.groups.0.options.2.text');
 
             return $r;
         }, 'text'];
         yield 'question number as text' => [function (array $r): array {
-            $r['sections'][0]['groups'][0]['questions'][0]['number'] = 'one';
+            Arr::set($r, 'sections.0.groups.0.questions.0.number', 'one');
 
             return $r;
         }, 'number'];
         yield 'answers not a list' => [function (array $r): array {
-            $r['sections'][0]['groups'][0]['questions'][0]['accepted_answers'] = 'TRUE';
+            Arr::set($r, 'sections.0.groups.0.questions.0.accepted_answers', 'TRUE');
 
             return $r;
         }, 'accepted_answers'];
         yield 'answer not text' => [function (array $r): array {
-            $r['sections'][0]['groups'][0]['questions'][0]['accepted_answers'] = [true];
+            Arr::set($r, 'sections.0.groups.0.questions.0.accepted_answers', [true]);
 
             return $r;
         }, 'accepted_answers'];
         yield 'duplicate question numbers' => [function (array $r): array {
-            $r['sections'][2]['groups'][0]['questions'][0]['number'] = 1;
+            Arr::set($r, 'sections.2.groups.0.questions.0.number', 1);
 
             return $r;
         }, 'Question numbers appear more than once: 1.'];

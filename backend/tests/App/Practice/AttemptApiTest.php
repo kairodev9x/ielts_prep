@@ -98,6 +98,7 @@ final class AttemptApiTest extends TestCase
         $section = Section::query()->where('exam_version_id', $this->version->id)->where('position', 2)->firstOrFail();
 
         $id = $this->start(['mode' => 'practice', 'sectionId' => $section->id])->assertCreated()->json('data.id');
+        $this->assertIsInt($id);
 
         $this->actingAs($this->learner, 'sanctum')
             ->getJson("/api/attempts/{$id}")

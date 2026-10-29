@@ -24,6 +24,7 @@ use Domain\Import\States\Succeeded;
 use Domain\Shared\Enums\Module;
 use Domain\Shared\Exceptions\AiRequestRejected;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Storage;
 use RuntimeException;
@@ -111,7 +112,7 @@ final class RunExtractionTest extends TestCase
         $importJob = $this->uploadedImport();
         // Question 8 allows NO MORE THAN TWO WORDS.
         $this->useExtractor(fn (ExtractionInput $input): ExtractionResult => $this->mockResult($input, function (array $response): array {
-            $response['sections'][0]['groups'][1]['questions'][0]['accepted_answers'] = ['small glass beads'];
+            Arr::set($response, 'sections.0.groups.1.questions.0.accepted_answers', ['small glass beads']);
 
             return $response;
         }));

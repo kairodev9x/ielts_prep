@@ -5,7 +5,7 @@ Cập nhật cuối mỗi phiên. Mới nhất ở trên.
 ## Trạng thái hiện tại
 
 - **Milestone:** M8 xong (tự soạn đề bằng tay); M7 xong; MVP M0–M6 xong
-- **Task tiếp theo:** M8-12 Larastan quét `tests/`.
+- **Task tiếp theo:** chờ người dùng chọn phần sau MVP tiếp theo (Writing Task 1, Listening, Speaking). Vẫn chờ API key: chạy thật M2-05, M5-04 (quyết "trường AI không chắc" US-12 AC3 cùng lúc), M2-06 eval, ảnh chụp README
 - **Hoãn (người dùng quyết 2026-10-22):** chạy tay PDF thật của M2-05, chạy thử chấm Writing thật của M5-04, và M2-06 eval — chưa có API key (gói Claude không dùng được cho API); làm sau khi có key. Mock là extractor mặc định.
 - **Đang vướng:** —
 
@@ -103,6 +103,16 @@ Cập nhật cuối mỗi phiên. Mới nhất ở trên.
   - `RunExtraction` nhận `Filesystem\Factory`.
   - `StartAttempt` nhận `Cache\LockProvider`. `PracticeServiceProvider` bind nó vào store cache mặc định, và báo lỗi rõ nếu store không cấp được lock.
   - 172 test của import / attempt xanh mà không phải sửa test. `Storage::fake` và `Config::set` vẫn có tác dụng qua các binding.
+- Xong M8-12, Larastan level max quét cả `tests/`:
+  - Đầu ra gọn của `laravel/pao` chỉ in 30 lỗi đầu; chạy `-v` mới thấy đủ 169 lỗi trong 12 file test cũ. Không có lỗi nào trong code chạy thật.
+  - Sửa không dùng ép kiểu hay `@var` (còn bỏ được một `@var` inline có sẵn ở `ForeignRecordTest`):
+    - Payload AI lồng nhau: `Arr::get` / `Arr::set` / `Arr::forget` / `Arr::array` / `Arr::string`. Data provider dạng closure sửa mảng chuyển thành đường dẫn + giá trị (`GradedEssayTest`).
+    - Phần tử collection theo vị trí: helper `TestCase::at()`, fail rõ ràng thay vì lỗi null.
+    - Vòng lặp thay cho higher-order proxy `->flatMap->groups`.
+    - `Log::spy()` dùng object trả về.
+    - Factory theo `class-string` đổi thành closure có kiểu trả về.
+  - Một bẫy: `$this->artisan()` gán vào biến thì lệnh chỉ chạy khi biến bị huỷ (sau assertion). Đã gọi `->run()` tường minh và ghi chú lại.
+  - Vẫn 708 test, số assertion không giảm. `phpstan.neon` thêm `tests`; CONVENTIONS và backend/CLAUDE.md ghi cách viết test đúng kiểu.
 
 ### 2026-10-27 (phiên 12 — M7)
 - **Người dùng quyết:** thụt lề bằng tab cho frontend; PHP giữ 4 space (Pint 1.32 không có tuỳ chọn tab, thay Pint thì phải thêm package). Gợi ý luyện tập = passage có nhiều câu thuộc dạng yếu, bắt đầu Practice trên passage đó (không làm kiểu attempt "drill" mới).
@@ -302,7 +312,6 @@ Cập nhật cuối mỗi phiên. Mới nhất ở trên.
 - **[M8-09] Nhỏ:**
   - ARCHITECTURE liệt kê event `ListeningAudioAttached` (thuộc Listening, chưa làm).
   - `ImportUploadForm` dài 297 dòng. Vùng UI đã tách component, phần còn lại là điều phối form. Hai hàm tạo thông báo lỗi có thể chuyển sang `uploadForm.ts` để unit test.
-- Larastan (`phpstan.neon`) chỉ quét `src`, `database`, `routes`, `config`, không quét `tests/`. Chạy thử trên `tests/Domain/Exam` thì thấy lỗi kiểu ở các test cũ (`CreateExamDraftTest`, `CreateNewVersionFromPublishedTest`, `ReviseQuestionGroupTest`…). Muốn thêm `tests` vào phạm vi thì phải sửa những lỗi đó trước. Cần người dùng quyết vì đây là thay đổi cấu hình công cụ.
 - Đáp án Cambridge hay có phần tuỳ chọn trong ngoặc ("(the) ozone layer") và dấu "/" giữa các biến thể. `AnswerKey` không hiểu cú pháp này — import (M2) cần tách thành nhiều đáp án chấp nhận.
 - DB **dev** còn một user rác `kmurphy@example.com` (id 3) do Claude thử bằng tinker ở M1-08; lệnh xoá bị chặn — người dùng xoá tay nếu muốn: `php artisan tinker --execute 'App\Models\User::query()->whereKey(3)->delete();'`.
 - Extract không streaming: nếu đề dài làm request vượt ~10 phút, cần chuyển sang streaming SSE (xem lại sau lần chạy thật).

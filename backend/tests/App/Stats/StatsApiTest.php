@@ -44,7 +44,7 @@ final class StatsApiTest extends TestCase
             ->assertJsonPath('data.weaknesses.1.questionType', 'matching_headings')
             ->assertJsonCount(2, 'data.weaknesses');
 
-        $byType = collect($response->json('data.questionTypes'))->keyBy('questionType');
+        $byType = $response->collect('data.questionTypes')->keyBy('questionType');
         $this->assertSame(
             ['questionType' => 'sentence_completion', 'mastery' => 0.2, 'sampleSize' => 5, 'hasEnoughData' => false, 'isWeakness' => false],
             $byType['sentence_completion'],
@@ -53,8 +53,10 @@ final class StatsApiTest extends TestCase
             ['questionType' => 'yes_no_not_given', 'mastery' => null, 'sampleSize' => 0, 'hasEnoughData' => false, 'isWeakness' => false],
             $byType['yes_no_not_given'],
         );
-        $this->assertTrue($byType['true_false_not_given']['hasEnoughData']);
-        $this->assertFalse($byType['true_false_not_given']['isWeakness']);
+        $this->assertSame(
+            ['questionType' => 'true_false_not_given', 'mastery' => 0.9, 'sampleSize' => 20, 'hasEnoughData' => true, 'isWeakness' => false],
+            $byType['true_false_not_given'],
+        );
     }
 
     public function test_reading_bands_are_the_learners_scored_tests_oldest_first(): void

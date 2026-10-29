@@ -9,4 +9,5 @@ parameters:
         - routes
         - config
         - bootstrap/app.php
+        - tests
     tmpDir: storage/framework/cache/phpstan

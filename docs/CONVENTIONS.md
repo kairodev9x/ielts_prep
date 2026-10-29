@@ -192,7 +192,7 @@ final class ReviseQuestionController
 - `declare(strict_types=1);` mọi file.
 - Class `final` mặc định; `readonly` cho DTO, VO, event.
 - Type đầy đủ cho param, return, property. Không `mixed` trừ khi bắt buộc.
-- Pint (preset `laravel`, thụt lề 4 space — Pint không hỗ trợ tab) + Larastan level max, không baseline.
+- Pint (preset `laravel`, thụt lề 4 space — Pint không hỗ trợ tab) + Larastan level max cho cả `src` lẫn `tests`, không baseline. Trong test: payload lồng nhau đọc / sửa bằng `Arr::get` / `Arr::set` / `Arr::forget`; phần tử theo vị trí của collection lấy bằng `self::at($items, 1)` (`tests/TestCase.php`) thay vì `$items[1]`.
 - Không helper toàn cục mới.
 - Domain không dùng facade cho **I/O hạ tầng** (file, cache / lock, queue, HTTP, config): inject contract của Laravel (`Illuminate\Contracts\Filesystem\Factory`, `Illuminate\Contracts\Cache\Factory`…) hoặc đặt sau interface của domain (`PdfPages`). Giá trị cấu hình đi vào qua constructor, được bind trong service provider của App — Domain không biết tên key config.
   - Được dùng: `DB` (transaction), `Event` / `event()`, `Validator` (kiểm dữ liệu, không đụng hạ tầng), Carbon.

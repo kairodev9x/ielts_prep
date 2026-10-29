@@ -12,6 +12,7 @@ use Domain\Shared\Enums\QuestionType;
 use Domain\Shared\Exceptions\AiRequestRejected;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\Request;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Config;
 use Illuminate\Support\Facades\Http;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -58,26 +59,26 @@ final class ClaudeExamExtractorTest extends TestCase
 
         Http::assertSent(function (Request $request): bool {
             $body = $request->data();
-            $content = $body['messages'][0]['content'];
-            $schema = $body['output_config']['format']['schema'];
-            $groupProperties = $schema['properties']['sections']['items']['properties']['groups']['items']['properties'];
+            $content = Arr::array($body, 'messages.0.content');
+            $schema = Arr::array($body, 'output_config.format.schema');
+            $groupProperties = Arr::array($schema, 'properties.sections.items.properties.groups.items.properties');
 
             return $request->url() === self::URL
                 && $request->hasHeader('x-api-key', 'sk-ant-test')
                 && $request->hasHeader('anthropic-version', '2023-06-01')
                 && $request->hasHeader('anthropic-beta', 'server-side-fallback-2026-07-01')
-                && $body['model'] === 'claude-opus-5-5'
-                && $body['max_tokens'] === 32000
-                && $body['fallbacks'] === 'default'
-                && $body['output_config']['effort'] === 'medium'
-                && $body['output_config']['format']['type'] === 'json_schema'
-                && $schema['additionalProperties'] === false
-                && $groupProperties['question_type']['enum'] === array_map(fn (QuestionType $type): string => $type->value, QuestionType::cases())
-                && str_contains($body['system'], 'IELTS Reading test')
-                && $content[0]['type'] === 'document'
-                && $content[0]['source']['media_type'] === 'application/pdf'
-                && $content[0]['source']['data'] === base64_encode((string) file_get_contents(self::PDF))
-                && $content[1]['text'] === 'The PDF has 3 question pages, followed by 1 answer pages.';
+                && Arr::get($body, 'model') === 'claude-opus-5-5'
+                && Arr::get($body, 'max_tokens') === 32000
+                && Arr::get($body, 'fallbacks') === 'default'
+                && Arr::get($body, 'output_config.effort') === 'medium'
+                && Arr::get($body, 'output_config.format.type') === 'json_schema'
+                && Arr::get($schema, 'additionalProperties') === false
+                && Arr::get($groupProperties, 'question_type.enum') === array_map(fn (QuestionType $type): string => $type->value, QuestionType::cases())
+                && str_contains(Arr::string($body, 'system'), 'IELTS Reading test')
+                && Arr::get($content, '0.type') === 'document'
+                && Arr::get($content, '0.source.media_type') === 'application/pdf'
+                && Arr::get($content, '0.source.data') === base64_encode((string) file_get_contents(self::PDF))
+                && Arr::get($content, '1.text') === 'The PDF has 3 question pages, followed by 1 answer pages.';
         });
     }
 
@@ -87,7 +88,7 @@ final class ClaudeExamExtractorTest extends TestCase
 
         $this->extractor()->extract($this->input(answerPages: 0));
 
-        Http::assertSent(fn (Request $request): bool => $request->data()['messages'][0]['content'][1]['text']
+        Http::assertSent(fn (Request $request): bool => Arr::get($request->data(), 'messages.0.content.1.text')
             === 'The PDF has 3 question pages and no answer pages: leave every accepted_answers list empty.');
     }
 

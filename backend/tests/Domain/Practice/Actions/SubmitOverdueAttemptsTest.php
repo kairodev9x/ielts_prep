@@ -17,6 +17,7 @@ use Domain\Practice\Models\AttemptAnswer;
 use Domain\Practice\States\InProgress;
 use Domain\Practice\States\Scored;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Testing\PendingCommand;
 use Tests\TestCase;
 
 // SPEC US-31 AC3, ADR-0007.
@@ -95,9 +96,13 @@ final class SubmitOverdueAttemptsTest extends TestCase
     {
         $overdue = $this->timedAttempt('2026-10-22 08:30:00');
 
-        $this->artisan('practice:submit-overdue')
+        $command = $this->artisan('practice:submit-overdue');
+        $this->assertInstanceOf(PendingCommand::class, $command);
+        // Held in a variable, the command would only run when it goes out of scope.
+        $command
             ->expectsOutput('Submitted 1 overdue attempt(s).')
-            ->assertSuccessful();
+            ->assertSuccessful()
+            ->run();
 
         $this->assertInstanceOf(Scored::class, Attempt::query()->findOrFail($overdue->id)->state);
     }

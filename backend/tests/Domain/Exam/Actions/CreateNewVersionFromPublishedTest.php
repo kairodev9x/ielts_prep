@@ -134,7 +134,7 @@ final class CreateNewVersionFromPublishedTest extends TestCase
     {
         $fresh = ExamVersion::query()->with('sections.groups.questions')->findOrFail($version->id);
 
-        return $fresh->sections->map(fn (Section $section): array => [
+        return array_values($fresh->sections->map(fn (Section $section): array => [
             'position' => $section->position,
             'title' => $section->title,
             'passage' => $section->passage,
@@ -150,6 +150,6 @@ final class CreateNewVersionFromPublishedTest extends TestCase
                     'answer_key' => $question->answer_key?->toArray(),
                 ])->all(),
             ])->all(),
-        ])->values()->all();
+        ])->all());
     }
 }

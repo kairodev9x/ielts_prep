@@ -100,10 +100,8 @@ final class ShowExamVersionTest extends TestCase
             ->assertOk();
 
         // Passage 2, group 1: matching headings with a shared list.
-        $options = $response->json('data.sections.1.groups.0.options');
-        $this->assertIsArray($options);
-        $this->assertSame(['label', 'text'], array_keys($options[0]));
-        $this->assertSame('i', $options[0]['label']);
+        $this->assertSame(['label', 'text'], $response->collect('data.sections.1.groups.0.options.0')->keys()->all());
+        $response->assertJsonPath('data.sections.1.groups.0.options.0.label', 'i');
     }
 
     public function test_a_question_without_an_answer_has_no_accepted_answers(): void

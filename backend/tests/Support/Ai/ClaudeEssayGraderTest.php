@@ -10,6 +10,7 @@ use Domain\Assessment\Grading\EssayGrader;
 use Domain\Shared\Enums\WritingCriterion;
 use Domain\Shared\Exceptions\AiRequestRejected;
 use Illuminate\Http\Client\Request;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Config;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
@@ -53,17 +54,17 @@ final class ClaudeEssayGraderTest extends TestCase
 
         Http::assertSent(function (Request $request): bool {
             $body = $request->data();
-            $system = is_string($body['system'] ?? null) ? $body['system'] : '';
-            $message = $body['messages'][0]['content'] ?? null;
+            $system = is_string(Arr::get($body, 'system') ?? null) ? Arr::get($body, 'system') : '';
+            $message = Arr::get($body, 'messages.0.content') ?? null;
 
             return $request->url() === self::URL
                 && $request->hasHeader('x-api-key', 'sk-ant-test')
                 && $request->hasHeader('anthropic-beta', 'server-side-fallback-2026-07-01')
-                && ($body['model'] ?? null) === 'claude-opus-5-5'
-                && ($body['fallbacks'] ?? null) === 'default'
-                && ($body['output_config']['effort'] ?? null) === 'medium'
-                && ($body['output_config']['format']['type'] ?? null) === 'json_schema'
-                && ($body['output_config']['format']['schema']['properties']['criteria']['items']['properties']['criterion']['enum'] ?? null)
+                && (Arr::get($body, 'model') ?? null) === 'claude-opus-5-5'
+                && (Arr::get($body, 'fallbacks') ?? null) === 'default'
+                && (Arr::get($body, 'output_config.effort') ?? null) === 'medium'
+                && (Arr::get($body, 'output_config.format.type') ?? null) === 'json_schema'
+                && (Arr::get($body, 'output_config.format.schema.properties.criteria.items.properties.criterion.enum') ?? null)
                     === ['task_response', 'coherence_cohesion', 'lexical_resource', 'grammatical_range']
                 && str_contains($system, 'IELTS Writing examiner')
                 && is_string($message)
@@ -88,12 +89,12 @@ final class ClaudeEssayGraderTest extends TestCase
 
     public function test_logs_usage_but_never_the_essay(): void
     {
-        Log::spy();
+        $log = Log::spy();
         $this->fakeAnswer($this->gradingJson());
 
         $this->grader()->grade($this->essay());
 
-        Log::shouldHaveReceived('info')->withArgs(function (string $message, array $context): bool {
+        $log->shouldHaveReceived('info')->withArgs(function (string $message, array $context): bool {
             return $message === 'Essay graded.'
                 && ! str_contains((string) json_encode($context), 'public transport');
         });

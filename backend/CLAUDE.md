@@ -24,7 +24,7 @@ php artisan test --filter=PublishExamVersion   # chạy một test
 php artisan typescript:transform               # sinh frontend/src/types/api/generated.ts (ADR-0016)
 vendor/bin/pint                                # format
 vendor/bin/deptrac analyse                     # ranh giới domain (config: deptrac.php)
-vendor/bin/phpstan analyse --memory-limit=1G   # Larastan level max (config: phpstan.neon)
+vendor/bin/phpstan analyse --memory-limit=1G   # Larastan level max cho src và tests (config: phpstan.neon); thêm -v để thấy đủ lỗi (laravel/pao chỉ in 30)
 ../scripts/check.sh                            # tất cả các kiểm tra (tạo ở M0-04)
 ```
 

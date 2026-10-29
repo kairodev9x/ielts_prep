@@ -15,7 +15,9 @@ final class ImportStatusTest extends TestCase
     {
         foreach (array_keys(ImportJobState::transitions()) as $state) {
             $importJob = new ImportJob;
-            $importJob->state = new $state;
+            $instance = new $state;
+            $this->assertInstanceOf(ImportJobState::class, $instance);
+            $importJob->state = $instance;
 
             $this->assertSame($state::name(), ImportStatus::of($importJob)->value);
         }

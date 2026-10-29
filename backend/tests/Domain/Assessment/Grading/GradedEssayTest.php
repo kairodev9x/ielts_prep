@@ -7,6 +7,7 @@ namespace Tests\Domain\Assessment\Grading;
 use Domain\Assessment\Exceptions\InvalidGradingResponse;
 use Domain\Assessment\Grading\GradedEssay;
 use Domain\Shared\Enums\WritingCriterion;
+use Illuminate\Support\Arr;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
 
@@ -42,52 +43,32 @@ final class GradedEssayTest extends TestCase
     }
 
     /**
-     * @return iterable<string, array{callable(array<string, mixed>): array<string, mixed>}>
+     * @return iterable<string, array{string, mixed}> a path in the valid response and its new value; null removes the key
      */
     public static function invalidResponses(): iterable
     {
-        yield 'no criteria' => [fn (array $r): array => ['criteria' => []]];
-        yield 'a criterion missing' => [function (array $r): array {
-            array_pop($r['criteria']);
-
-            return $r;
-        }];
-        yield 'a criterion twice' => [function (array $r): array {
-            $r['criteria'][1]['criterion'] = 'task_response';
-
-            return $r;
-        }];
-        yield 'unknown criterion' => [function (array $r): array {
-            $r['criteria'][0]['criterion'] = 'pronunciation';
-
-            return $r;
-        }];
-        yield 'band above 9' => [function (array $r): array {
-            $r['criteria'][0]['band'] = 9.5;
-
-            return $r;
-        }];
-        yield 'band not a half step' => [function (array $r): array {
-            $r['criteria'][0]['band'] = 6.3;
-
-            return $r;
-        }];
-        yield 'no feedback' => [function (array $r): array {
-            unset($r['criteria'][0]['feedback']);
-
-            return $r;
-        }];
+        yield 'no criteria' => ['criteria', []];
+        yield 'a criterion missing' => ['criteria.3', null];
+        yield 'a criterion twice' => ['criteria.1.criterion', 'task_response'];
+        yield 'unknown criterion' => ['criteria.0.criterion', 'pronunciation'];
+        yield 'band above 9' => ['criteria.0.band', 9.5];
+        yield 'band not a half step' => ['criteria.0.band', 6.3];
+        yield 'no feedback' => ['criteria.0.feedback', null];
     }
 
-    /**
-     * @param  callable(array<string, mixed>): array<string, mixed>  $break
-     */
     #[DataProvider('invalidResponses')]
-    public function test_refuses_an_invalid_grading(callable $break): void
+    public function test_refuses_an_invalid_grading(string $path, mixed $value): void
     {
+        $response = $this->response();
+        if ($value === null) {
+            Arr::forget($response, $path);
+        } else {
+            Arr::set($response, $path, $value);
+        }
+
         $this->expectException(InvalidGradingResponse::class);
 
-        GradedEssay::fromAiResponse($break($this->response()), self::ESSAY);
+        GradedEssay::fromAiResponse($response, self::ESSAY);
     }
 
     /**

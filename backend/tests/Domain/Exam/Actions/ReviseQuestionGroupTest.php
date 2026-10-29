@@ -79,7 +79,9 @@ final class ReviseQuestionGroupTest extends TestCase
         // "NO MORE THAN TWO WORDS"; give two questions two-word answers.
         $group = $this->groupOfType(ExamVersion::factory()->withReadingTest()->create(), QuestionType::SentenceCompletion);
         $questions = $this->questionsOf($group);
-        foreach ([$questions[1], $questions[3]] as $question) {
+        $second = self::at($questions, 1);
+        $fourth = self::at($questions, 3);
+        foreach ([$second, $fourth] as $question) {
             $question->answer_key = new AnswerKey(['solar panels'], new WordLimit(2, false));
             $question->save();
         }
@@ -88,9 +90,9 @@ final class ReviseQuestionGroupTest extends TestCase
             $this->revise($group, QuestionType::SummaryCompletion, self::ONE_WORD_ONLY, null);
             $this->fail('The shorter limit should be refused.');
         } catch (InvalidAnswerKey $exception) {
-            $this->assertSame([$questions[1]->number, $questions[3]->number], $exception->questionNumbers);
+            $this->assertSame([$second->number, $fourth->number], $exception->questionNumbers);
             $this->assertSame(
-                "The new word limit is shorter than the answers of questions {$questions[1]->number}, {$questions[3]->number}.",
+                "The new word limit is shorter than the answers of questions {$second->number}, {$fourth->number}.",
                 $exception->getMessage(),
             );
         }

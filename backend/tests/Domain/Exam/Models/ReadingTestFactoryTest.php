@@ -40,7 +40,7 @@ final class ReadingTestFactoryTest extends TestCase
     {
         $version = $this->createReadingTest();
 
-        foreach ($version->sections->flatMap->groups as $group) {
+        foreach ($this->groupsOf($version) as $group) {
             foreach ($group->questions as $question) {
                 $accepted = $question->answer_key->accepted ?? [];
                 $this->assertCount(1, $accepted, "Question {$question->number}");
@@ -69,7 +69,7 @@ final class ReadingTestFactoryTest extends TestCase
     {
         $version = $this->createReadingTest();
 
-        $multipleChoice = $version->sections->flatMap->groups
+        $multipleChoice = collect($this->groupsOf($version))
             ->firstOrFail(fn (QuestionGroup $group): bool => $group->question_type === QuestionType::MultipleChoice);
 
         $this->assertNull($multipleChoice->options);
@@ -137,6 +137,24 @@ final class ReadingTestFactoryTest extends TestCase
      */
     private function questionsOf(ExamVersion $version): Collection
     {
-        return $version->sections->flatMap->groups->flatMap->questions->values();
+        $questions = [];
+        foreach ($this->groupsOf($version) as $group) {
+            array_push($questions, ...$group->questions->all());
+        }
+
+        return new Collection($questions);
+    }
+
+    /**
+     * @return list<QuestionGroup>
+     */
+    private function groupsOf(ExamVersion $version): array
+    {
+        $groups = [];
+        foreach ($version->sections as $section) {
+            array_push($groups, ...$section->groups->all());
+        }
+
+        return $groups;
     }
 }

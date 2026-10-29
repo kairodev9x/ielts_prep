@@ -63,8 +63,8 @@ final class EloquentPublishedExamReaderTest extends TestCase
             $version->sections->pluck('id')->all(),
             array_map(fn (SectionSnapshot $section): int => $section->id, $snapshot->sections),
         );
-        $this->assertSame($version->sections[0]->title, $snapshot->sections[0]->title);
-        $this->assertSame($version->sections[0]->passage, $snapshot->sections[0]->passage);
+        $this->assertSame(self::at($version->sections, 0)->title, $snapshot->sections[0]->title);
+        $this->assertSame(self::at($version->sections, 0)->passage, $snapshot->sections[0]->passage);
         $this->assertSame([1, 2], array_map(fn (QuestionGroupSnapshot $group): int => $group->position, $snapshot->sections[0]->groups));
         $this->assertSame(range(1, 40), array_map(fn (QuestionSnapshot $question): int => $question->number, $this->questionsOf($snapshot)));
         $this->assertSame(
@@ -104,7 +104,7 @@ final class EloquentPublishedExamReaderTest extends TestCase
 
         $headings = $snapshot->sections[1]->groups[0];
         $this->assertSame(QuestionType::MatchingHeadings, $headings->questionType);
-        $this->assertSame($version->sections[1]->groups[0]->instruction, $headings->instruction);
+        $this->assertSame(self::at(self::at($version->sections, 1)->groups, 0)->instruction, $headings->instruction);
         $this->assertSame(['i', 'ii', 'iii', 'iv', 'v', 'vi', 'vii', 'viii'], array_map(fn ($option): string => $option->label, $headings->options ?? []));
     }
 

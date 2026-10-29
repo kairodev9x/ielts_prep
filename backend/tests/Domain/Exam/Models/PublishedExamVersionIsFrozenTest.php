@@ -42,7 +42,7 @@ final class PublishedExamVersionIsFrozenTest extends TestCase
     }
 
     /**
-     * @return iterable<string, array{Closure(ExamVersion): void}>
+     * @return iterable<string, array{Closure(ExamVersion): mixed}>
      */
     public static function changes(): iterable
     {

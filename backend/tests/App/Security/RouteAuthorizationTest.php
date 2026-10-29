@@ -27,7 +27,7 @@ final class RouteAuthorizationTest extends TestCase
                 continue;
             }
 
-            $middleware = implode(' ', $route->gatherMiddleware());
+            $middleware = implode(' ', array_filter($route->gatherMiddleware(), is_string(...)));
             $this->assertMatchesRegularExpression('/auth(:|enticate)/i', $middleware, "{$route->uri()} must require a login.");
         }
     }
@@ -35,7 +35,7 @@ final class RouteAuthorizationTest extends TestCase
     public function test_every_record_in_a_url_is_checked_against_its_owner(): void
     {
         foreach ($this->apiRoutes() as $route) {
-            foreach ($route->parameterNames() as $parameter) {
+            foreach (array_filter($route->parameterNames(), is_string(...)) as $parameter) {
                 if (in_array($parameter, self::NON_MODEL_PARAMETERS, true)) {
                     continue;
                 }

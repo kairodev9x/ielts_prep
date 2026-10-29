@@ -119,7 +119,7 @@ Mục tiêu: một domain mẫu hoàn chỉnh. **Người dùng review từng d�
 - [x] **M8-09** Rà soát kiến trúc toàn hệ thống theo ARCHITECTURE / CONVENTIONS (ranh giới domain, controller mỏng, DTO, `ownedBy`, bất biến version publish, pattern frontend); sửa vi phạm hoặc ghi lại.
 - [x] **M8-10** Quy ước facade trong Domain (người dùng duyệt 2026-10-29): CONVENTIONS viết lại theo "không facade cho I/O hạ tầng"; `StartImport` / `RunExtraction` inject filesystem + giới hạn import qua constructor, `StartAttempt` inject cache lock.
 - [x] **M8-11** Tài liệu: định nghĩa `Readers/` và cách controller danh sách ghép hai domain (CONVENTIONS, ARCHITECTURE).
-- [ ] **M8-12** Larastan quét `tests/`; sửa lỗi kiểu trong test cũ.
+- [x] **M8-12** Larastan quét `tests/`; sửa lỗi kiểu trong test cũ.
 
 ## Sau MVP (chưa chia task)
 
