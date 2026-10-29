@@ -1,4 +1,5 @@
 import { FIXED_CHOICES } from '@/shared/ielts/questionTypes'
+import { isRecord } from '@/shared/lib/guards'
 import {
 	type ExamVersion,
 	type Option,
@@ -24,9 +25,17 @@ export function allQuestions(version: ExamVersion): Question[] {
 	return version.sections.flatMap((section) => section.groups.flatMap((group) => group.questions))
 }
 
+export interface EmptyGroup {
+	passage: number
+	group: number
+}
+
 export interface PublishCheck {
 	questionCount: number
 	questionsWithoutAnswer: number[]
+	/** Positions of passages without questions (SPEC US-12 AC8). */
+	emptyPassages: number[]
+	emptyGroups: EmptyGroup[]
 }
 
 export function publishCheck(version: ExamVersion): PublishCheck {
@@ -37,10 +46,23 @@ export function publishCheck(version: ExamVersion): PublishCheck {
 			.filter(questionNeedsReview)
 			.map((question) => question.number)
 			.sort((a, b) => a - b),
+		emptyPassages: version.sections
+			.filter((section) => section.groups.every((group) => group.questions.length === 0))
+			.map((section) => section.position),
+		emptyGroups: version.sections.flatMap((section) =>
+			section.groups
+				.filter((group) => group.questions.length === 0)
+				.map((group) => ({ passage: section.position, group: group.position })),
+		),
 	}
 }
 
-/** SPEC US-12 AC5: everything that blocks publishing, in the learner's words. */
+/** Questions that can still be added before the draft holds a full test (ADR-0019). */
+export function remainingQuestions(version: ExamVersion): number {
+	return Math.max(0, REQUIRED_QUESTION_COUNT - allQuestions(version).length)
+}
+
+/** SPEC US-12 AC5, AC8: everything that blocks publishing, in the learner's words. */
 export function publishProblems(check: PublishCheck): string[] {
 	const problems: string[] = []
 	if (check.questionCount !== REQUIRED_QUESTION_COUNT) {
@@ -51,7 +73,41 @@ export function publishProblems(check: PublishCheck): string[] {
 	if (check.questionsWithoutAnswer.length > 0) {
 		problems.push(`Câu chưa có đáp án: ${check.questionsWithoutAnswer.join(', ')}.`)
 	}
+	if (check.emptyPassages.length > 0) {
+		problems.push(
+			`Passage chưa có câu hỏi nào: ${check.emptyPassages.map((position) => `Passage ${String(position)}`).join(', ')}.`,
+		)
+	}
+	if (check.emptyGroups.length > 0) {
+		problems.push(
+			`Nhóm câu chưa có câu nào: ${check.emptyGroups.map((group) => `Passage ${String(group.passage)} – nhóm ${String(group.group)}`).join(', ')}.`,
+		)
+	}
 	return problems
+}
+
+/** The server's list when it refuses to publish (it re-checks what the screen shows). */
+export function readPublishCheck(details: Readonly<Record<string, unknown>>): PublishCheck | null {
+	const { questionCount, questionsWithoutAnswer, emptyPassages, emptyGroups } = details
+	if (typeof questionCount !== 'number' || !Array.isArray(questionsWithoutAnswer)) return null
+	return {
+		questionCount,
+		questionsWithoutAnswer: numbers(questionsWithoutAnswer),
+		emptyPassages: Array.isArray(emptyPassages) ? numbers(emptyPassages) : [],
+		emptyGroups: Array.isArray(emptyGroups)
+			? emptyGroups.flatMap((group: unknown) =>
+					isRecord(group) &&
+					typeof group['passage'] === 'number' &&
+					typeof group['group'] === 'number'
+						? [{ passage: group['passage'], group: group['group'] }]
+						: [],
+				)
+			: [],
+	}
+}
+
+function numbers(values: unknown[]): number[] {
+	return values.filter((value): value is number => typeof value === 'number')
 }
 
 /**

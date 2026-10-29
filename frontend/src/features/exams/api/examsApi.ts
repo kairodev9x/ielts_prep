@@ -42,6 +42,13 @@ export interface BlankExamInput {
 	module: Module
 }
 
+/** SPEC US-12 AC7: blank questions are created with the group. */
+export interface NewQuestionGroupInput {
+	questionType: QuestionType
+	instruction: string
+	questionCount: number
+}
+
 export async function fetchExams(): Promise<ExamSummary[]> {
 	return readList(readExamSummary)(unwrapData(await apiRequest('/api/exams')), 'data')
 }
@@ -85,6 +92,36 @@ export async function publishExamVersion(id: number): Promise<ExamVersion> {
 /** The new draft, or the draft the exam already has (SPEC US-12 AC6). */
 export async function createNewVersion(id: number): Promise<ExamVersion> {
 	const body = await apiRequest(`/api/exam-versions/${String(id)}/new-version`, { method: 'POST' })
+	return readExamVersion(unwrapData(body), 'data')
+}
+
+/* Structure changes renumber the questions after them, so each answers with the whole draft. */
+
+export async function addQuestionGroup(
+	sectionId: number,
+	input: NewQuestionGroupInput,
+): Promise<ExamVersion> {
+	const body = await apiRequest(`/api/sections/${String(sectionId)}/question-groups`, {
+		method: 'POST',
+		body: input,
+	})
+	return readExamVersion(unwrapData(body), 'data')
+}
+
+export async function addQuestion(groupId: number): Promise<ExamVersion> {
+	const body = await apiRequest(`/api/question-groups/${String(groupId)}/questions`, {
+		method: 'POST',
+	})
+	return readExamVersion(unwrapData(body), 'data')
+}
+
+export async function removeQuestionGroup(groupId: number): Promise<ExamVersion> {
+	const body = await apiRequest(`/api/question-groups/${String(groupId)}`, { method: 'DELETE' })
+	return readExamVersion(unwrapData(body), 'data')
+}
+
+export async function removeQuestion(questionId: number): Promise<ExamVersion> {
+	const body = await apiRequest(`/api/questions/${String(questionId)}`, { method: 'DELETE' })
 	return readExamVersion(unwrapData(body), 'data')
 }
 

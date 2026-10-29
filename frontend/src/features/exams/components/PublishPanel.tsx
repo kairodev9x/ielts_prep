@@ -1,24 +1,22 @@
 import { useNavigate } from 'react-router'
 import { useCreateNewVersion, usePublishExamVersion } from '@/features/exams/api/queries'
-import { publishCheck, publishProblems, type PublishCheck } from '@/features/exams/draftReview'
+import {
+	publishCheck,
+	publishProblems,
+	type PublishCheck,
+	readPublishCheck,
+} from '@/features/exams/draftReview'
 import { describeError, readDomainError } from '@/shared/api/errors'
 import { formatDateTime } from '@/shared/lib/format'
 import { Alert } from '@/shared/ui/Alert'
 import { Button } from '@/shared/ui/Button'
 import { type ExamVersion } from '@/types/api/exams'
 
-/** The server's list when it refuses to publish (it re-checks what the screen shows). */
+/** The server's list when it refuses to publish. */
 function serverCheck(error: unknown): PublishCheck | null {
 	const domainError = readDomainError(error)
-	if (domainError?.code !== 'exam_version_not_publishable') return null
-	const { questionCount, questionsWithoutAnswer } = domainError.details
-	return typeof questionCount === 'number' && Array.isArray(questionsWithoutAnswer)
-		? {
-				questionCount,
-				questionsWithoutAnswer: questionsWithoutAnswer.filter(
-					(number): number is number => typeof number === 'number',
-				),
-			}
+	return domainError?.code === 'exam_version_not_publishable'
+		? readPublishCheck(domainError.details)
 		: null
 }
 
@@ -71,7 +69,7 @@ export function PublishPanel({ version }: { version: ExamVersion }) {
 				</Alert>
 			) : (
 				<Alert variant="info" className="flex-1">
-					Đủ 40 câu và câu nào cũng có đáp án. Publish xong đề sẽ dùng để làm bài và không sửa được
+					Đủ 40 câu, câu nào cũng có đáp án. Publish xong đề sẽ dùng để làm bài và không sửa được
 					nữa.
 				</Alert>
 			)}

@@ -1,7 +1,8 @@
 import { type SubmitEvent, useId, useState } from 'react'
-import { useReviseQuestion } from '@/features/exams/api/queries'
+import { useRemoveQuestion, useReviseQuestion } from '@/features/exams/api/queries'
 import { AcceptedAnswersField } from '@/features/exams/components/AcceptedAnswersField'
 import { OptionsEditor } from '@/features/exams/components/OptionsEditor'
+import { RemoveControl } from '@/features/exams/components/RemoveControl'
 import { SaveBar } from '@/features/exams/components/SaveBar'
 import { answerChoices, questionNeedsReview } from '@/features/exams/draftReview'
 import {
@@ -11,7 +12,7 @@ import {
 	sameAnswers,
 	sameOptions,
 } from '@/features/exams/editorValues'
-import { saveErrorMessage } from '@/features/exams/saveErrors'
+import { saveErrorMessage, structureErrorMessage } from '@/features/exams/saveErrors'
 import { Badge } from '@/shared/ui/Badge'
 import { TextAreaField } from '@/shared/ui/TextAreaField'
 import { type Question, type QuestionGroup } from '@/types/api/exams'
@@ -34,6 +35,7 @@ export function QuestionEditor({
 	hidden,
 }: QuestionEditorProps) {
 	const revise = useReviseQuestion(versionId, question.id)
+	const remove = useRemoveQuestion(question.id)
 	const [prompt, setPrompt] = useState(question.prompt ?? '')
 	const [options, setOptions] = useState(question.options ?? [])
 	const [answers, setAnswers] = useState(question.acceptedAnswers)
@@ -69,7 +71,22 @@ export function QuestionEditor({
 				<h4 id={headingId} className="text-sm font-semibold text-slate-900">
 					Câu {question.number}
 				</h4>
-				{questionNeedsReview(question) && <Badge tone="danger">Chưa có đáp án</Badge>}
+				<div className="flex items-start gap-2">
+					{questionNeedsReview(question) && <Badge tone="danger">Chưa có đáp án</Badge>}
+					{!readOnly && (
+						<RemoveControl
+							label={`Xoá câu ${String(question.number)}`}
+							title={`Xoá câu ${String(question.number)}?`}
+							isRemoving={remove.isPending}
+							error={remove.isError ? structureErrorMessage(remove.error) : null}
+							onConfirm={(close) => {
+								remove.mutate(undefined, { onSettled: close })
+							}}
+						>
+							Câu này và đáp án của nó sẽ bị xoá. Các câu phía sau được đánh số lại.
+						</RemoveControl>
+					)}
+				</div>
 			</div>
 
 			<fieldset disabled={readOnly} className="flex flex-col gap-4">

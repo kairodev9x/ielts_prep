@@ -5,7 +5,7 @@ Cập nhật cuối mỗi phiên. Mới nhất ở trên.
 ## Trạng thái hiện tại
 
 - **Milestone:** M8 — tự soạn đề bằng tay (M7 xong; MVP M0–M6 xong)
-- **Task tiếp theo:** M8-08 frontend S-12 thêm / xoá nhóm và câu. Vẫn chờ API key: chạy thật M2-05, M5-04 (quyết "trường AI không chắc" US-12 AC3 cùng lúc), M2-06 eval, ảnh chụp README
+- **Task tiếp theo:** M8-09 rà soát kiến trúc toàn hệ thống. Vẫn chờ API key: chạy thật M2-05, M5-04 (quyết "trường AI không chắc" US-12 AC3 cùng lúc), M2-06 eval, ảnh chụp README
 - **Hoãn (người dùng quyết 2026-10-22):** chạy tay PDF thật của M2-05, chạy thử chấm Writing thật của M5-04, và M2-06 eval — chưa có API key (gói Claude không dùng được cho API); làm sau khi có key. Mock là extractor mặc định.
 - **Đang vướng:** —
 
@@ -62,6 +62,16 @@ Cập nhật cuối mỗi phiên. Mới nhất ở trên.
   - Mutation `useStartBlankExam` ghi bản nháp vào cache rồi mở S-12. Lỗi 422 từ server hiện ngay trên ô; lỗi khác hiện `Alert`.
   - Thư viện có nút **Tải đề PDF** / **Soạn đề mới** ở header, và cả trong trạng thái rỗng.
   - 6 test luồng + 3 unit. 4 mutation (bỏ trim, bỏ focus, bỏ map lỗi server, lệch giới hạn) → đỏ.
+- Xong M8-08:
+  - S-12 với bản nháp:
+    - Mỗi passage có nút **Thêm nhóm câu vào Passage N**. Nút mở `NewQuestionGroupForm` (dạng câu, hướng dẫn, số câu; `validateNewGroup` kiểm số câu còn thêm được). Form unmount khi đóng nên lần sau mở ra trống; đóng xong trả focus về nút.
+    - Mỗi nhóm có **Thêm câu** và **Xoá**; mỗi câu có **Xoá**. Xoá luôn hỏi xác nhận qua `RemoveControl` + `ConfirmDialog`, và đóng hộp thoại khi request xong.
+    - Đủ 40 câu thì các nút thêm bị vô hiệu kèm lời giải thích.
+    - Header hiện `N/40 câu`.
+  - Mutation thêm / xoá thay cả version trong cache. Ô đang sửa dở không mất, vì editor giữ state cục bộ theo id.
+  - Lỗi sửa cấu trúc dùng `structureErrorMessage`: hết chỗ / đã publish / lỗi chung.
+  - `publishCheck` / `publishProblems` thêm passage và nhóm không có câu. `readPublishCheck` (chuyển từ PublishPanel sang logic thuần) đọc được details mới của server.
+  - Test: 10 test luồng + 7 unit. 8 mutation (bỏ xác nhận, bỏ đóng hộp thoại, bỏ vô hiệu nút khi đủ 40, bỏ trả focus, bỏ trim, sai luật passage trống, bỏ thông báo hết chỗ) → đỏ.
 
 ### 2026-10-27 (phiên 12 — M7)
 - **Người dùng quyết:** thụt lề bằng tab cho frontend; PHP giữ 4 space (Pint 1.32 không có tuỳ chọn tab, thay Pint thì phải thêm package). Gợi ý luyện tập = passage có nhiều câu thuộc dạng yếu, bắt đầu Practice trên passage đó (không làm kiểu attempt "drill" mới).

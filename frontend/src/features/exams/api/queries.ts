@@ -1,13 +1,18 @@
 import { queryOptions, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import {
+	addQuestion,
+	addQuestionGroup,
 	type BlankExamInput,
 	createNewVersion,
 	fetchExams,
 	fetchExamVersion,
+	type NewQuestionGroupInput,
 	type PassageInput,
 	publishExamVersion,
 	type QuestionGroupInput,
 	type QuestionInput,
+	removeQuestion,
+	removeQuestionGroup,
 	reviseQuestion,
 	reviseQuestionGroup,
 	revisePassage,
@@ -73,6 +78,37 @@ export function useReviseQuestion(versionId: number, questionId: number) {
 			updateCache((version) => withQuestion(version, question))
 		},
 	})
+}
+
+/** A structure change renumbers questions, so the whole cached draft is replaced. */
+function useReplaceCachedVersion() {
+	const queryClient = useQueryClient()
+	return (version: ExamVersion) => {
+		queryClient.setQueryData(queryKeys.examVersion(version.id), version)
+	}
+}
+
+export function useAddQuestionGroup(sectionId: number) {
+	const replaceCache = useReplaceCachedVersion()
+	return useMutation({
+		mutationFn: (input: NewQuestionGroupInput) => addQuestionGroup(sectionId, input),
+		onSuccess: replaceCache,
+	})
+}
+
+export function useAddQuestion(groupId: number) {
+	const replaceCache = useReplaceCachedVersion()
+	return useMutation({ mutationFn: () => addQuestion(groupId), onSuccess: replaceCache })
+}
+
+export function useRemoveQuestionGroup(groupId: number) {
+	const replaceCache = useReplaceCachedVersion()
+	return useMutation({ mutationFn: () => removeQuestionGroup(groupId), onSuccess: replaceCache })
+}
+
+export function useRemoveQuestion(questionId: number) {
+	const replaceCache = useReplaceCachedVersion()
+	return useMutation({ mutationFn: () => removeQuestion(questionId), onSuccess: replaceCache })
 }
 
 export function usePublishExamVersion(versionId: number) {

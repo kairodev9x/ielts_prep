@@ -4,18 +4,30 @@ import {
 	answerChoices,
 	publishCheck,
 	publishProblems,
+	readPublishCheck,
+	remainingQuestions,
 	withGroup,
 	withQuestion,
 	withSection,
 } from '@/features/exams/draftReview'
 import { wordLimitText } from '@/shared/ielts/wordLimit'
-import { groupFixture, questionFixture, readingDraftFixture } from '@/test/examFixtures'
+import {
+	groupFixture,
+	questionFixture,
+	readingDraftFixture,
+	sectionFixture,
+} from '@/test/examFixtures'
 
 describe('publishCheck / publishProblems', () => {
 	it('finds nothing wrong with 40 answered questions', () => {
 		const check = publishCheck(readingDraftFixture())
 
-		expect(check).toEqual({ questionCount: 40, questionsWithoutAnswer: [] })
+		expect(check).toEqual({
+			questionCount: 40,
+			questionsWithoutAnswer: [],
+			emptyPassages: [],
+			emptyGroups: [],
+		})
 		expect(publishProblems(check)).toEqual([])
 	})
 
@@ -36,6 +48,72 @@ describe('publishCheck / publishProblems', () => {
 			'Đề có 26 câu, cần đúng 40 câu.',
 			'Câu chưa có đáp án: 2, 7.',
 		])
+	})
+})
+
+describe('empty passages and groups (US-12 AC8)', () => {
+	const version = readingDraftFixture()
+	const [first, second] = version.sections
+	if (first === undefined || second === undefined) throw new Error('Fixture changed')
+	const withEmpty = {
+		...version,
+		sections: [
+			{ ...first, groups: [...first.groups, groupFixture({ id: 99, position: 2, questions: [] })] },
+			second,
+			sectionFixture({ id: 3, position: 3, groups: [groupFixture({ id: 98, questions: [] })] }),
+			sectionFixture({ id: 4, position: 4, groups: [] }),
+		],
+	}
+
+	it('finds passages and groups without questions', () => {
+		const check = publishCheck(withEmpty)
+
+		expect(check.emptyPassages).toEqual([3, 4])
+		expect(check.emptyGroups).toEqual([
+			{ passage: 1, group: 2 },
+			{ passage: 3, group: 1 },
+		])
+		expect(publishProblems(check)).toEqual([
+			'Đề có 26 câu, cần đúng 40 câu.',
+			'Passage chưa có câu hỏi nào: Passage 3, Passage 4.',
+			'Nhóm câu chưa có câu nào: Passage 1 – nhóm 2, Passage 3 – nhóm 1.',
+		])
+	})
+
+	it('counts the questions that can still be added', () => {
+		expect(remainingQuestions(readingDraftFixture())).toBe(0)
+		expect(remainingQuestions(withEmpty)).toBe(14)
+	})
+})
+
+describe('readPublishCheck', () => {
+	it("reads the server's details", () => {
+		expect(
+			readPublishCheck({
+				questionCount: 39,
+				requiredQuestionCount: 40,
+				questionsWithoutAnswer: [2, 7],
+				emptyPassages: [3],
+				emptyGroups: [{ passage: 2, group: 4 }],
+			}),
+		).toEqual({
+			questionCount: 39,
+			questionsWithoutAnswer: [2, 7],
+			emptyPassages: [3],
+			emptyGroups: [{ passage: 2, group: 4 }],
+		})
+	})
+
+	it('treats missing or malformed lists as empty and refuses details without a count', () => {
+		expect(
+			readPublishCheck({ questionCount: 40, questionsWithoutAnswer: [1, 'x'], emptyGroups: [{}] }),
+		).toEqual({
+			questionCount: 40,
+			questionsWithoutAnswer: [1],
+			emptyPassages: [],
+			emptyGroups: [],
+		})
+		expect(readPublishCheck({ questionsWithoutAnswer: [] })).toBeNull()
 	})
 })
 

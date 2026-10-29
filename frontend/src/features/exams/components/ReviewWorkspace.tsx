@@ -1,7 +1,13 @@
 import { useState } from 'react'
 import { PublishPanel } from '@/features/exams/components/PublishPanel'
 import { SectionPanel } from '@/features/exams/components/SectionPanel'
-import { allQuestions, questionNeedsReview, sectionLabel } from '@/features/exams/draftReview'
+import {
+	allQuestions,
+	questionNeedsReview,
+	remainingQuestions,
+	REQUIRED_QUESTION_COUNT,
+	sectionLabel,
+} from '@/features/exams/draftReview'
 import { Badge } from '@/shared/ui/Badge'
 import { Tabs } from '@/shared/ui/Tabs'
 import { type ExamVersion, type Section } from '@/types/api/exams'
@@ -16,6 +22,7 @@ export function ReviewWorkspace({ version }: { version: ExamVersion }) {
 	const [onlyNeedsReview, setOnlyNeedsReview] = useState(false)
 	const readOnly = version.state === 'published'
 	const flagged = allQuestions(version).filter(questionNeedsReview).length
+	const remaining = remainingQuestions(version)
 
 	return (
 		<div className="flex flex-col gap-6">
@@ -28,7 +35,7 @@ export function ReviewWorkspace({ version }: { version: ExamVersion }) {
 				</div>
 				<p className="text-sm text-slate-600">
 					{version.module === 'academic' ? 'Academic' : 'General Training'} ·{' '}
-					{allQuestions(version).length} câu
+					{allQuestions(version).length}/{REQUIRED_QUESTION_COUNT} câu
 				</p>
 			</header>
 
@@ -76,6 +83,7 @@ export function ReviewWorkspace({ version }: { version: ExamVersion }) {
 									section={section}
 									readOnly={readOnly}
 									onlyNeedsReview={onlyNeedsReview}
+									remaining={remaining}
 								/>
 							),
 						}

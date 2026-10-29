@@ -21,3 +21,21 @@ export function saveErrorMessage(error: unknown, block: 'passage' | 'group' | 'q
 	}
 	return describeError(error)
 }
+
+/** Why adding or removing a group or question was refused (SPEC US-12 AC7). */
+export function structureErrorMessage(error: unknown): string {
+	const domainError = readDomainError(error)
+	if (domainError?.code === 'exam_version_already_published') {
+		return 'Đề đã publish nên không sửa được nữa. Hãy tạo phiên bản mới.'
+	}
+	if (domainError?.code === 'too_many_questions') {
+		const count = domainError.details['questionCount']
+		return typeof count === 'number'
+			? `Đề đã có ${String(count)} câu, tối đa 40 câu. Xoá bớt câu trước khi thêm.`
+			: 'Đề tối đa 40 câu. Xoá bớt câu trước khi thêm.'
+	}
+	if (error instanceof ValidationError) {
+		return 'Một số ô chưa hợp lệ. Kiểm tra lại rồi thử lại.'
+	}
+	return describeError(error)
+}
