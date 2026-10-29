@@ -5,7 +5,7 @@ Cập nhật cuối mỗi phiên. Mới nhất ở trên.
 ## Trạng thái hiện tại
 
 - **Milestone:** M10 (tài khoản) đang làm, rồi M11, M9; M8, M7, MVP M0–M6 xong
-- **Task tiếp theo:** M10-02. Vẫn chờ API key: chạy thật M2-05, M5-04 (quyết "trường AI không chắc" US-12 AC3 cùng lúc), M2-06 eval, ảnh chụp README
+- **Task tiếp theo:** M10-03. Vẫn chờ API key: chạy thật M2-05, M5-04 (quyết "trường AI không chắc" US-12 AC3 cùng lúc), M2-06 eval, ảnh chụp README
 - **Hoãn (người dùng quyết 2026-10-22):** chạy tay PDF thật của M2-05, chạy thử chấm Writing thật của M5-04, và M2-06 eval — chưa có API key (gói Claude không dùng được cho API); làm sau khi có key. Mock là extractor mặc định.
 - **Đang vướng:** —
 
@@ -20,6 +20,10 @@ Cập nhật cuối mỗi phiên. Mới nhất ở trên.
   - PLAN: chia task M10, M11, M9.
   - ADR-0020: xoá tài khoản do App điều phối, mỗi domain có Action `Erase…Of`, một transaction, file xoá sau commit. ADR-0021: ẩn đề bằng `archived_at`, không xoá vĩnh viễn từng đề. ADR-0010 thêm mục cập nhật cho các tính năng Fortify mới.
   - GLOSSARY: `Account`, `Erase…Of`, `Archive` / `Restore`, `AttemptHistory`. ARCHITECTURE cập nhật theo.
+- Xong M10-02:
+  - Bật Fortify `updateProfileInformation` (`PUT /api/user/profile-information`) và `updatePasswords` (`PUT /api/user/password`); cả hai chạy với guard `web` (session SPA), trả 200 rỗng.
+  - `App\Actions\Fortify\UpdateUserProfileInformation`: tên bắt buộc, email duy nhất trừ chính mình (Fortify đã chuyển email về chữ thường). `UpdateUserPassword`: `current_password` phải khớp, mật khẩu mới theo luật đăng ký, phiên hiện tại giữ nguyên.
+  - 8 HTTP test. Mutation bỏ `ignore()` của luật unique / bỏ kiểm mật khẩu hiện tại → đỏ.
 
 ### 2026-10-29 (phiên 13 — M8)
 - **Người dùng quyết:**
