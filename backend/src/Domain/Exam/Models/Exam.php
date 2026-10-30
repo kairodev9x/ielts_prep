@@ -6,6 +6,7 @@ namespace Domain\Exam\Models;
 
 use Carbon\CarbonImmutable;
 use Database\Factories\Exam\ExamFactory;
+use Domain\Exam\Exceptions\InvalidExamTitle;
 use Domain\Exam\QueryBuilders\ExamQueryBuilder;
 use Domain\Shared\Enums\Module;
 use Domain\Shared\Enums\Skill;
@@ -56,6 +57,18 @@ final class Exam extends Model
     public function versionIds(): array
     {
         return array_values($this->versions->map(fn (ExamVersion $version): int => $version->id)->all());
+    }
+
+    /**
+     * @throws InvalidExamTitle
+     */
+    public function rename(string $title): void
+    {
+        if (trim($title) === '') {
+            throw InvalidExamTitle::blank();
+        }
+
+        $this->title = trim($title);
     }
 
     public function nextVersionNumber(): int

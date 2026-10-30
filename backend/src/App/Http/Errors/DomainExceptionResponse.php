@@ -9,6 +9,7 @@ use Domain\Exam\Contracts\Exceptions\InvalidExamDraft;
 use Domain\Exam\Contracts\Exceptions\PublishedExamNotFound;
 use Domain\Exam\Exceptions\ExamVersionNotPublishable;
 use Domain\Exam\Exceptions\InvalidAnswerKey;
+use Domain\Exam\Exceptions\InvalidExamTitle;
 use Domain\Exam\Exceptions\TooManyQuestions;
 use Domain\Import\Exceptions\InvalidImport;
 use Domain\Practice\Exceptions\InvalidAttempt;
@@ -32,6 +33,7 @@ final class DomainExceptionResponse
         ExamVersionNotPublishable::class => 422,
         InvalidAnswerKey::class => 422,
         TooManyQuestions::class => 422,
+        InvalidExamTitle::class => 422,
         InvalidExamDraft::class => 422,
         InvalidImport::class => 422,
         InvalidEssay::class => 422,

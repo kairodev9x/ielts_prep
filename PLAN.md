@@ -135,7 +135,7 @@ Ba milestone dưới đây làm theo thứ tự người dùng chọn (2026-10-2
 
 ## M11 — Sau MVP: quản lý dữ liệu
 
-- [ ] **M11-01** Exam: đổi tên đề (`RenameExam`, `PUT /api/exams/{exam}`) + test (US-21).
+- [x] **M11-01** Exam: đổi tên đề (`RenameExam`, `PUT /api/exams/{exam}`) + test (US-21).
 - [ ] **M11-02** Exam: ẩn / hiện lại đề (`archived_at`, `ArchiveExam`, `RestoreExam`); thư viện và `PublishedPassageReader` bỏ đề ẩn; `GET /api/exams?archived=1` + test (US-22, ADR-0021).
 - [ ] **M11-03** Frontend: đổi tên, ẩn đề, mục "Đề đã ẩn" trên S-20 (US-21, US-22).
 - [ ] **M11-04** Import: xoá lượt import lỗi cùng file PDF (`DeleteImport`, `DELETE /api/imports/{importJob}`) + nút trên S-11 (US-11 AC5).

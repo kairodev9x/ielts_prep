@@ -5,7 +5,7 @@ Cập nhật cuối mỗi phiên. Mới nhất ở trên.
 ## Trạng thái hiện tại
 
 - **Milestone:** M10 (tài khoản) xong; tiếp M11 rồi M9; M8, M7, MVP M0–M6 xong
-- **Task tiếp theo:** M11-01. Vẫn chờ API key: chạy thật M2-05, M5-04 (quyết "trường AI không chắc" US-12 AC3 cùng lúc), M2-06 eval, ảnh chụp README
+- **Task tiếp theo:** M11-02. Vẫn chờ API key: chạy thật M2-05, M5-04 (quyết "trường AI không chắc" US-12 AC3 cùng lúc), M2-06 eval, ảnh chụp README
 - **Hoãn (người dùng quyết 2026-10-22):** chạy tay PDF thật của M2-05, chạy thử chấm Writing thật của M5-04, và M2-06 eval — chưa có API key (gói Claude không dùng được cho API); làm sau khi có key. Mock là extractor mặc định.
 - **Đang vướng:** —
 
@@ -50,6 +50,10 @@ Cập nhật cuối mỗi phiên. Mới nhất ở trên.
   - S-03 có khối **Xoá tài khoản** (`DeleteAccountForm`): nhập mật khẩu → hộp xác nhận liệt kê những gì sẽ mất → `DELETE /api/user`. Sai mật khẩu → đóng hộp, báo ở ô mật khẩu. Xong → xoá toàn bộ cache như đăng xuất, về `/login?notice=account-deleted`.
   - `ConfirmDialog` có thêm `confirmVariant` (nút đỏ cho bước không hoàn tác).
   - 4 test luồng. Mutation bỏ bước xác nhận / không đóng hộp khi sai mật khẩu → đỏ.
+- Xong M11-01:
+  - `Exam\Actions\RenameExam` (`RenameExamData`) → `Exam::rename()`: bỏ khoảng trắng hai đầu, tên trống → `InvalidExamTitle` (422). Không tạo version mới: tên là của đề, ADR-0003 chỉ bảo vệ nội dung version.
+  - `PUT /api/exams/{exam}` (`RenameExamRequest`: bắt buộc, tối đa 255 ký tự; `->can('update', 'exam')`) → 204, thư viện tải lại danh sách.
+  - 3 test Action + 4 HTTP test. Mutation bỏ kiểm tên trống / bỏ `ownedBy` → đỏ.
 
 ### 2026-10-29 (phiên 13 — M8)
 - **Người dùng quyết:**
