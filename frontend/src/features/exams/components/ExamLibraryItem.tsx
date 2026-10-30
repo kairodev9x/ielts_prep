@@ -4,6 +4,7 @@ import { ArchiveExamButton } from '@/features/exams/components/ArchiveExamButton
 import { PassagePicker } from '@/features/exams/components/PassagePicker'
 import { RenameExamForm } from '@/features/exams/components/RenameExamForm'
 import { useStartAttempt } from '@/features/practice/api/queries'
+import { historyPath } from '@/features/practice/attemptHistoryFilter'
 import { type StartAttemptInput } from '@/features/practice/api/practiceApi'
 import { describeError } from '@/shared/api/errors'
 import { MODULE_LABELS } from '@/shared/ielts/modules'
@@ -11,12 +12,13 @@ import { Alert } from '@/shared/ui/Alert'
 import { Badge } from '@/shared/ui/Badge'
 import { Button } from '@/shared/ui/Button'
 import { ButtonLink } from '@/shared/ui/ButtonLink'
+import { TextLink } from '@/shared/ui/TextLink'
 import { type ExamSummary } from '@/types/api/exams'
 
 /**
  * One exam of S-20 (SPEC US-20): what the learner has done with it (AC1), then review a
- * draft, or continue, practise or sit a published one (AC2, AC3); rename or archive it
- * (US-21, US-22).
+ * draft, or continue, practise, sit or read a published one (AC2, AC3, US-23); see its
+ * attempts (US-23); rename or archive it (US-21, US-22).
  */
 export function ExamLibraryItem({ exam }: { exam: ExamSummary }) {
 	const navigate = useNavigate()
@@ -48,6 +50,14 @@ export function ExamLibraryItem({ exam }: { exam: ExamSummary }) {
 							? 'Chưa làm lần nào'
 							: `Đã làm ${String(exam.attemptCount)} lần`}
 						{exam.lastBand !== null && ` · Band gần nhất ${exam.lastBand.toFixed(1)}`}
+						{exam.attemptCount > 0 && (
+							<>
+								{' · '}
+								<TextLink to={historyPath({ examId: exam.id, mode: null })}>
+									Xem các lần làm
+								</TextLink>
+							</>
+						)}
 					</p>
 				</div>
 				<div className="flex gap-2">
@@ -98,6 +108,10 @@ export function ExamLibraryItem({ exam }: { exam: ExamSummary }) {
 						>
 							Thi thử 60 phút
 						</Button>
+						{/* SPEC US-23 AC1: read-only, with "Tạo phiên bản mới" to edit it. */}
+						<ButtonLink variant="secondary" to={`/exam-versions/${String(publishedId)}/review`}>
+							Xem đề
+						</ButtonLink>
 					</>
 				)}
 				<div className="ml-auto flex gap-1">

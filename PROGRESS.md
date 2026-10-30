@@ -4,8 +4,8 @@ Cập nhật cuối mỗi phiên. Mới nhất ở trên.
 
 ## Trạng thái hiện tại
 
-- **Milestone:** M10, M11 xong; đang M9 (xem lại bài cũ); M8, M7, MVP M0–M6 xong
-- **Task tiếp theo:** M9-03. Vẫn chờ API key: chạy thật M2-05, M5-04 (quyết "trường AI không chắc" US-12 AC3 cùng lúc), M2-06 eval, ảnh chụp README
+- **Milestone:** M10 (tài khoản), M11 (quản lý dữ liệu), M9 (xem lại bài cũ) xong; M8, M7, MVP M0–M6 xong
+- **Task tiếp theo:** chờ người dùng chọn phần tiếp theo (Writing Task 1, Listening, Speaking). Vẫn chờ API key: chạy thật M2-05, M5-04 (quyết "trường AI không chắc" US-12 AC3 cùng lúc), M2-06 eval, ảnh chụp README
 - **Hoãn (người dùng quyết 2026-10-22):** chạy tay PDF thật của M2-05, chạy thử chấm Writing thật của M5-04, và M2-06 eval — chưa có API key (gói Claude không dùng được cho API); làm sau khi có key. Mock là extractor mặc định.
 - **Đang vướng:** —
 
@@ -90,6 +90,10 @@ Cập nhật cuối mỗi phiên. Mới nhất ở trên.
   - `AttemptHistoryItem`: đề, "Thi thử" / "Luyện tập · Passage N: tiêu đề", thời điểm nộp, điểm x/y, band; cả dòng là link tới S-31.
   - Nộp bài xong thì lịch sử được invalidate (`queryKeys.attemptHistory`).
   - 6 test luồng + 4 unit. Mutation lỗi tải thêm thay cả danh sách / mọi bộ lọc chung một key cache / bỏ đề đã ẩn khỏi bộ lọc → đỏ.
+- Xong M9-03, **M9 xong**:
+  - S-20: đề đã publish có **Xem đề** → S-12 chỉ đọc của phiên bản publish mới nhất; từ đó **Tạo phiên bản mới** (server trả bản nháp đang có nếu đã có, US-12 AC6). Trước đây nút này chỉ thấy được ngay sau khi publish.
+  - Đề đã làm ít nhất một lần có link **Xem các lần làm** → `/attempts?examId=…` (dùng `historyPath`).
+  - 2 test luồng (một test đi trọn: thư viện → xem đề chỉ đọc → mở bản nháp có sẵn). Mutation hiện link cả khi chưa làm → đỏ.
 
 ### 2026-10-29 (phiên 13 — M8)
 - **Người dùng quyết:**

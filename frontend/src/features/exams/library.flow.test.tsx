@@ -93,6 +93,52 @@ describe('exam library', () => {
 		expect(within(notStarted).queryByRole('link', { name: 'Tiếp tục' })).not.toBeInTheDocument()
 	})
 
+	it('opens a published exam read-only, then its existing draft for edits (US-23 AC1)', async () => {
+		const { user, router } = setup(
+			[exam({ id: 2, title: 'Published exam', publishedVersionId: 12, draftVersionId: 13 })],
+			{
+				'GET /api/exam-versions/12': {
+					body: {
+						data: readingDraftFixture({
+							state: 'published',
+							publishedAt: '2026-10-22T10:00:00+00:00',
+						}),
+					},
+				},
+				// A draft exists already: the server answers 200 with it rather than a new one.
+				'POST /api/exam-versions/12/new-version': {
+					body: { data: readingDraftFixture({ id: 13, number: 2 }) },
+				},
+			},
+		)
+
+		const published = await screen.findByRole('article', { name: 'Published exam' })
+		await user.click(within(published).getByRole('link', { name: 'Xem đề' }))
+
+		expect(await screen.findByText(/Đã publish · phiên bản 1/)).toBeInTheDocument()
+		expect(screen.getAllByLabelText('Nội dung passage')[0]).toBeDisabled()
+		await user.click(screen.getByRole('button', { name: 'Tạo phiên bản mới' }))
+
+		await waitFor(() => {
+			expect(router.state.location.pathname).toBe('/exam-versions/13/review')
+		})
+	})
+
+	it('links an exam done before to its attempts in the history (US-23 AC2)', async () => {
+		setup([
+			exam({ id: 3, title: 'Done before', publishedVersionId: 12, attemptCount: 2 }),
+			exam({ id: 4, title: 'Never done', publishedVersionId: 13 }),
+		])
+
+		const done = await screen.findByRole('article', { name: 'Done before' })
+		expect(within(done).getByRole('link', { name: 'Xem các lần làm' })).toHaveAttribute(
+			'href',
+			'/attempts?examId=3',
+		)
+		const never = screen.getByRole('article', { name: 'Never done' })
+		expect(within(never).queryByRole('link', { name: 'Xem các lần làm' })).not.toBeInTheDocument()
+	})
+
 	it('starts a test and opens it (US-31)', async () => {
 		const { requests, user, router } = setup([exam({ publishedVersionId: 12 })], {
 			'POST /api/attempts': started,

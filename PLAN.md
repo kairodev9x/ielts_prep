@@ -145,7 +145,7 @@ Ba milestone dưới đây làm theo thứ tự người dùng chọn (2026-10-2
 
 - [x] **M9-01** API `GET /api/attempts`: attempt đã chấm, mới nhất trước, 20 dòng mỗi trang, lọc theo đề và chế độ; tên đề và passage đọc từ Exam + HTTP test (US-34).
 - [x] **M9-02** Frontend: S-32 Lịch sử làm bài, bộ lọc trên URL, Xem thêm, link trong menu (US-34).
-- [ ] **M9-03** Frontend: S-20 **Xem đề** (S-12 chỉ đọc + Tạo phiên bản mới) và **Xem các lần làm** (US-23).
+- [x] **M9-03** Frontend: S-20 **Xem đề** (S-12 chỉ đọc + Tạo phiên bản mới) và **Xem các lần làm** (US-23).
 
 ## Sau MVP (chưa chia task)
 
