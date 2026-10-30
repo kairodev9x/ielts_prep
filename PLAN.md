@@ -139,7 +139,7 @@ Ba milestone dưới đây làm theo thứ tự người dùng chọn (2026-10-2
 - [x] **M11-02** Exam: ẩn / hiện lại đề (`archived_at`, `ArchiveExam`, `RestoreExam`); thư viện và `PublishedPassageReader` bỏ đề ẩn; `GET /api/exams?archived=1` + test (US-22, ADR-0021).
 - [x] **M11-03** Frontend: đổi tên, ẩn đề, mục "Đề đã ẩn" trên S-20 (US-21, US-22).
 - [x] **M11-04** Import: xoá lượt import lỗi cùng file PDF (`DeleteImport`, `DELETE /api/imports/{importJob}`) + nút trên S-11 (US-11 AC5).
-- [ ] **M11-05** Frontend: nút Tạm dừng trên màn Luyện tập (US-33).
+- [x] **M11-05** Frontend: nút Tạm dừng trên màn Luyện tập (US-33).
 
 ## M9 — Sau MVP: xem lại bài cũ
 

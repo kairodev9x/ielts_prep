@@ -6,7 +6,10 @@ import { ImportActivity } from '@/features/home/components/ImportActivity'
 import { SuggestedPractice } from '@/features/home/components/SuggestedPractice'
 import { TopWeaknesses } from '@/features/home/components/TopWeaknesses'
 import { useImports } from '@/features/imports/api/queries'
+import { isPausedAttemptState } from '@/features/practice/pausedAttempt'
+import { useLocation } from 'react-router'
 import { describeError } from '@/shared/api/errors'
+import { Alert } from '@/shared/ui/Alert'
 import { ButtonLink } from '@/shared/ui/ButtonLink'
 import { ErrorState } from '@/shared/ui/ErrorState'
 import { Spinner } from '@/shared/ui/Spinner'
@@ -14,6 +17,7 @@ import { Spinner } from '@/shared/ui/Spinner'
 /** S-00 Trang chủ (SPEC US-60): what to do next. */
 export function HomePage() {
 	const { data: learner } = useCurrentLearner()
+	const paused = isPausedAttemptState(useLocation().state)
 	const exams = useExams()
 	const imports = useImports()
 	const isNew = exams.data?.length === 0 && imports.data?.length === 0
@@ -42,6 +46,12 @@ export function HomePage() {
 					</div>
 				)}
 			</header>
+
+			{paused && (
+				<Alert variant="success">
+					Đã lưu bài làm. Bấm Tiếp tục ở mục bài đang làm khi bạn muốn làm tiếp.
+				</Alert>
+			)}
 
 			{failed !== null ? (
 				<ErrorState

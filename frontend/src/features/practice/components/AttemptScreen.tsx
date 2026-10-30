@@ -7,6 +7,7 @@ import { QuestionGroupBlock } from '@/features/practice/components/QuestionGroup
 import { QuestionNavigator } from '@/features/practice/components/QuestionNavigator'
 import { SaveIndicator } from '@/features/practice/components/SaveIndicator'
 import { useAnswerAutosave } from '@/features/practice/hooks/useAnswerAutosave'
+import { PAUSED_ATTEMPT_STATE } from '@/features/practice/pausedAttempt'
 import { useCountdown } from '@/shared/hooks/useCountdown'
 import { describeError } from '@/shared/api/errors'
 import { useBeforeUnload } from '@/shared/hooks/useBeforeUnload'
@@ -26,13 +27,15 @@ function passageLabel(section: AttemptSection): string {
 	return `Passage ${String(section.position)}`
 }
 
-/** S-30: answering an attempt, saved as the learner goes. */
+/** S-30: answering an attempt, saved as the learner goes; a Practice one can be paused (SPEC US-33). */
 export function AttemptScreen({ attempt }: { attempt: Attempt }) {
 	const navigate = useNavigate()
 	const submit = useSubmitAttempt(attempt.id)
 	const [selected, setSelected] = useState(String(attempt.sections[0]?.id ?? ''))
 	const [confirming, setConfirming] = useState(false)
 	const [reminder, setReminder] = useState<string | null>(null)
+	const [pausing, setPausing] = useState(false)
+	const [pauseError, setPauseError] = useState<string | null>(null)
 
 	const goToResult = useCallback(() => {
 		void navigate(`/attempts/${String(attempt.id)}/result`, { replace: true })
@@ -49,6 +52,22 @@ export function AttemptScreen({ attempt }: { attempt: Attempt }) {
 			submit.mutate(undefined, { onSuccess: goToResult })
 		})
 	}, [flush, submit, goToResult])
+
+	// SPEC US-33: leave only once every answer is stored; the attempt stays in progress.
+	const pause = useCallback(() => {
+		setPausing(true)
+		setPauseError(null)
+		void flush().then((saved) => {
+			if (saved) {
+				void navigate('/', { state: PAUSED_ATTEMPT_STATE })
+				return
+			}
+			setPausing(false)
+			setPauseError(
+				'Chưa lưu được hết câu trả lời nên chưa thể tạm dừng. Kiểm tra kết nối rồi thử lại.',
+			)
+		})
+	}, [flush, navigate])
 
 	const secondsLeft = useCountdown(attempt.deadline, {
 		onReminder: (seconds) => {
@@ -114,6 +133,11 @@ export function AttemptScreen({ attempt }: { attempt: Attempt }) {
 				</div>
 				<div className="flex items-center gap-3">
 					{secondsLeft !== null && <CountdownClock seconds={secondsLeft} />}
+					{attempt.mode === 'practice' && (
+						<Button variant="secondary" isLoading={pausing} onClick={pause}>
+							Tạm dừng
+						</Button>
+					)}
 					<Button
 						onClick={() => {
 							setConfirming(true)
@@ -125,6 +149,7 @@ export function AttemptScreen({ attempt }: { attempt: Attempt }) {
 			</header>
 
 			{reminder !== null && <Alert variant="warning">{reminder}</Alert>}
+			{pauseError !== null && <Alert variant="error">{pauseError}</Alert>}
 
 			<QuestionNavigator sections={attempt.sections} answers={answers} onGoTo={goTo} />
 

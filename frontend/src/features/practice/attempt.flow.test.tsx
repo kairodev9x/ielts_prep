@@ -186,6 +186,62 @@ describe('taking an attempt', () => {
 		)
 	})
 
+	describe('pausing a Practice attempt (US-33)', () => {
+		const home = {
+			'GET /api/exams': { body: { data: [] } },
+			'GET /api/imports': { body: { data: [] } },
+			'GET /api/attempts/in-progress': { body: { data: [] } },
+		}
+
+		it('saves what was just typed, then goes home saying the answers are kept (AC1)', async () => {
+			const { requests, user, router } = setup(attemptFixture(), {
+				'PUT /api/attempts/7/answers/3': savedAnswer(3, 'roofs'),
+				...home,
+			})
+			await user.type(await screen.findByRole('textbox', { name: 'Câu 3' }), 'roofs')
+
+			await user.click(screen.getByRole('button', { name: 'Tạm dừng' }))
+
+			await waitFor(() => {
+				expect(router.state.location.pathname).toBe('/')
+			})
+			expect(
+				await screen.findByText(
+					'Đã lưu bài làm. Bấm Tiếp tục ở mục bài đang làm khi bạn muốn làm tiếp.',
+				),
+			).toBeInTheDocument()
+			expect(puts(requests)).toEqual([['/api/attempts/7/answers/3', { answer: 'roofs' }]])
+			expect(requests.some((request) => request.path === '/api/attempts/7/submit')).toBe(false)
+		})
+
+		it('stays on the attempt when an answer cannot be saved (AC3)', async () => {
+			const { user, router } = setup(attemptFixture(), {
+				'PUT /api/attempts/7/answers/3': {
+					status: 422,
+					body: { message: 'Invalid.', errors: { answer: ['Invalid.'] } },
+				},
+			})
+			await user.type(await screen.findByRole('textbox', { name: 'Câu 3' }), 'roofs')
+
+			await user.click(screen.getByRole('button', { name: 'Tạm dừng' }))
+
+			expect(
+				await screen.findByText(
+					'Chưa lưu được hết câu trả lời nên chưa thể tạm dừng. Kiểm tra kết nối rồi thử lại.',
+				),
+			).toBeInTheDocument()
+			expect(router.state.location.pathname).toBe('/attempts/7')
+			expect(screen.getByRole('textbox', { name: 'Câu 3' })).toHaveValue('roofs')
+		})
+
+		it('is not offered in a test, whose clock keeps running (AC4)', async () => {
+			setup(attemptFixture({ mode: 'test', deadline: '2026-10-22T10:00:00+00:00' }))
+
+			await screen.findByRole('button', { name: 'Nộp bài' })
+			expect(screen.queryByRole('button', { name: 'Tạm dừng' })).not.toBeInTheDocument()
+		})
+	})
+
 	it('counts down to the server deadline, reminds, and submits when time is up (US-31)', async () => {
 		const { requests, router } = setup(
 			attemptFixture({ mode: 'test', deadline: '2026-10-22T09:10:30+00:00' }),

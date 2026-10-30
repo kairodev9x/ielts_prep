@@ -43,6 +43,8 @@ export function useAnswerAutosave(
 	const pendingValues = useRef(new Map<number, string>())
 	const chains = useRef(new Map<number, Promise<void>>())
 	const inFlight = useRef(0)
+	// Questions whose latest save was refused for good; cleared once one goes through.
+	const unsaved = useRef(new Set<number>())
 	// Set when the screen closes: what is pending is sent once, but not retried forever.
 	const disposed = useRef(false)
 	const onClosedRef = useRef(onClosed)
@@ -60,6 +62,7 @@ export function useAnswerAutosave(
 					setStatus('saving')
 					try {
 						await saveAnswer(attemptId, questionId, value.trim() === '' ? null : value)
+						unsaved.current.delete(questionId)
 						setStatus(inFlight.current > 1 ? 'saving' : 'saved')
 					} catch (error) {
 						const code = readDomainError(error)?.code
@@ -82,6 +85,7 @@ export function useAnswerAutosave(
 								),
 							)
 						} else {
+							unsaved.current.add(questionId)
 							setStatus('error')
 						}
 					} finally {
@@ -113,8 +117,12 @@ export function useAnswerAutosave(
 		[send],
 	)
 
-	/** Saves what is still waiting for its pause, and waits for every save to finish. */
-	const flush = useCallback(async () => {
+	/**
+	 * Saves what is still waiting for its pause and waits for every save to finish.
+	 * Resolves to whether every answer is now stored: false while one is being retried
+	 * or was refused.
+	 */
+	const flush = useCallback(async (): Promise<boolean> => {
 		for (const [questionId, value] of pendingValues.current) {
 			clearTimeout(timers.current.get(questionId))
 			void send(questionId, value)
@@ -122,6 +130,7 @@ export function useAnswerAutosave(
 		timers.current.clear()
 		pendingValues.current.clear()
 		await Promise.all(chains.current.values())
+		return pendingValues.current.size === 0 && unsaved.current.size === 0
 	}, [send])
 
 	// Leaving the screen still saves what was typed in the last second.

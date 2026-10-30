@@ -4,8 +4,8 @@ Cập nhật cuối mỗi phiên. Mới nhất ở trên.
 
 ## Trạng thái hiện tại
 
-- **Milestone:** M10 (tài khoản) xong; tiếp M11 rồi M9; M8, M7, MVP M0–M6 xong
-- **Task tiếp theo:** M11-05. Vẫn chờ API key: chạy thật M2-05, M5-04 (quyết "trường AI không chắc" US-12 AC3 cùng lúc), M2-06 eval, ảnh chụp README
+- **Milestone:** M10, M11 xong; đang M9 (xem lại bài cũ); M8, M7, MVP M0–M6 xong
+- **Task tiếp theo:** M9-01. Vẫn chờ API key: chạy thật M2-05, M5-04 (quyết "trường AI không chắc" US-12 AC3 cùng lúc), M2-06 eval, ảnh chụp README
 - **Hoãn (người dùng quyết 2026-10-22):** chạy tay PDF thật của M2-05, chạy thử chấm Writing thật của M5-04, và M2-06 eval — chưa có API key (gói Claude không dùng được cho API); làm sau khi có key. Mock là extractor mặc định.
 - **Đang vướng:** —
 
@@ -72,6 +72,11 @@ Cập nhật cuối mỗi phiên. Mới nhất ở trên.
   - `DELETE /api/imports/{importJob}` → 204.
   - S-11: import lỗi có nút **Xoá** cạnh **Thử lại** (`DeleteImportButton`, hộp xác nhận nút đỏ, nói rõ file PDF cũng bị xoá).
   - 4 test Action (kể cả rollback giữ file) + 4 HTTP test + 2 test luồng. Mutation bỏ kiểm trạng thái / xoá file trước commit / không xoá file / bỏ qua xác nhận → đỏ.
+- Xong M11-05, **M11 xong**:
+  - S-30 chế độ Luyện tập có nút **Tạm dừng**: `flush()` lưu ngay câu đang chờ, rồi về trang chủ với router state `PAUSED_ATTEMPT_STATE`; trang chủ hiện "Đã lưu bài làm…". Attempt vẫn dở dang nên **Tiếp tục** ở trang chủ / thư viện mở lại như cũ. Không cần backend.
+  - `useAnswerAutosave.flush()` giờ trả `Promise<boolean>`: `false` khi còn câu đang thử lại hoặc bị từ chối, và khi đó màn ở lại + báo lỗi (US-33 AC3).
+  - Thi thử không có nút này (AC4).
+  - 3 test luồng + 1 unit. Mutation bỏ ghi nhận câu lưu lỗi / bỏ state khi chuyển trang → đỏ.
 
 ### 2026-10-29 (phiên 13 — M8)
 - **Người dùng quyết:**
