@@ -46,6 +46,15 @@ final class ExamVersionQueryBuilder extends Builder
         );
     }
 
+    /** Versions of exams still in the library, not archived ones (ADR-0021). */
+    public function ofExamsInLibrary(): static
+    {
+        return $this->whereIn(
+            $this->qualifyColumn('exam_id'),
+            Exam::query()->select('id')->notArchived(),
+        );
+    }
+
     public function ofSkill(Skill $skill): static
     {
         return $this->whereIn(

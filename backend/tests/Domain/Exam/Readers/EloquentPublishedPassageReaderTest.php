@@ -106,6 +106,15 @@ final class EloquentPublishedPassageReaderTest extends TestCase
         $this->assertSame([$reading->id], $this->versionIdsOf($this->passagesOf($reading->learner_id)));
     }
 
+    public function test_leaves_out_archived_exams(): void
+    {
+        $kept = ExamVersion::factory()->withReadingTest()->published()->create();
+        $archived = Exam::factory()->create(['learner_id' => $kept->learner_id, 'archived_at' => now()]);
+        ExamVersion::factory()->withReadingTest()->published()->create(['exam_id' => $archived->id]);
+
+        $this->assertSame([$kept->id], $this->versionIdsOf($this->passagesOf($kept->learner_id)));
+    }
+
     /**
      * @return list<PublishedPassageSnapshot>
      */

@@ -25,6 +25,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property string $title
  * @property Module $module
  * @property Skill $skill
+ * @property CarbonImmutable|null $archived_at hidden from the library (ADR-0021)
  * @property-read CarbonImmutable|null $created_at
  * @property-read CarbonImmutable|null $updated_at
  * @property-read Collection<int, ExamVersion> $versions
@@ -71,6 +72,17 @@ final class Exam extends Model
         $this->title = trim($title);
     }
 
+    /** Hides the exam from the library; archiving it again keeps the first date. */
+    public function archive(CarbonImmutable $now): void
+    {
+        $this->archived_at ??= $now;
+    }
+
+    public function restore(): void
+    {
+        $this->archived_at = null;
+    }
+
     public function nextVersionNumber(): int
     {
         return ($this->versions()->reorder('number', 'desc')->first()->number ?? 0) + 1;
@@ -81,6 +93,7 @@ final class Exam extends Model
         return [
             'module' => Module::class,
             'skill' => Skill::class,
+            'archived_at' => 'immutable_datetime',
         ];
     }
 }

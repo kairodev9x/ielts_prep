@@ -5,6 +5,7 @@ declare(strict_types=1);
 use App\Http\RateLimits\AiRateLimits;
 use App\Learner\Controllers\AddQuestionController;
 use App\Learner\Controllers\AddQuestionGroupController;
+use App\Learner\Controllers\ArchiveExamController;
 use App\Learner\Controllers\CreateNewVersionController;
 use App\Learner\Controllers\CurrentLearnerController;
 use App\Learner\Controllers\DeleteAccountController;
@@ -19,6 +20,7 @@ use App\Learner\Controllers\PublishExamVersionController;
 use App\Learner\Controllers\RemoveQuestionController;
 use App\Learner\Controllers\RemoveQuestionGroupController;
 use App\Learner\Controllers\RenameExamController;
+use App\Learner\Controllers\RestoreExamController;
 use App\Learner\Controllers\RetryGradingController;
 use App\Learner\Controllers\RetryImportController;
 use App\Learner\Controllers\RevisePassageController;
@@ -77,11 +79,13 @@ Route::middleware('auth:sanctum')->group(function (): void {
     // Practice recommendations by weakness (SPEC US-51).
     Route::get('/recommendations', ListPracticeRecommendationsController::class);
 
-    // Exam library and draft review (SPEC US-12, US-20). Another learner's record answers 404.
+    // Exam library and draft review (SPEC US-12, US-20); ?archived=1 lists archived exams (US-22). Another learner's record answers 404.
     Route::get('/exams', ListExamsController::class);
     Route::post('/exams', StartBlankExamController::class);
     // Library management (SPEC US-21, US-22): the exam, not a version.
     Route::put('/exams/{exam}', RenameExamController::class)->can('update', 'exam');
+    Route::post('/exams/{exam}/archive', ArchiveExamController::class)->can('update', 'exam');
+    Route::post('/exams/{exam}/restore', RestoreExamController::class)->can('update', 'exam');
     Route::get('/exam-versions/{examVersion}', ShowExamVersionController::class)->can('view', 'examVersion');
     Route::post('/exam-versions/{examVersion}/publish', PublishExamVersionController::class)->can('update', 'examVersion');
     Route::post('/exam-versions/{examVersion}/new-version', CreateNewVersionController::class)->can('update', 'examVersion');

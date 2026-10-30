@@ -11,6 +11,7 @@ use Domain\Exam\Models\ExamVersion;
 use Domain\Exam\Models\Section;
 use Domain\Shared\Enums\Skill;
 
+/** Archived exams are left out: they are not suggested for practice (SPEC US-22 AC1). */
 final class EloquentPublishedPassageReader implements PublishedPassageReader
 {
     public function read(int $learnerId): array
@@ -19,6 +20,7 @@ final class EloquentPublishedPassageReader implements PublishedPassageReader
             ->ownedBy($learnerId)
             ->latestPublished()
             ->ofSkill(Skill::Reading)
+            ->ofExamsInLibrary()
             ->with('exam', 'sections.groups.questions')
             ->orderBy('id')
             ->get();
