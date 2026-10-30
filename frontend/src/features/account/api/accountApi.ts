@@ -16,3 +16,8 @@ export async function updatePassword(input: PasswordChangeValues): Promise<void>
 		},
 	})
 }
+
+/** SPEC US-04: the current password confirms; the server ends the session (204). */
+export async function deleteAccount(password: string): Promise<void> {
+	await apiRequest('/api/user', { method: 'DELETE', body: { password } })
+}

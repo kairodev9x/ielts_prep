@@ -4,8 +4,8 @@ Cập nhật cuối mỗi phiên. Mới nhất ở trên.
 
 ## Trạng thái hiện tại
 
-- **Milestone:** M10 (tài khoản) đang làm, rồi M11, M9; M8, M7, MVP M0–M6 xong
-- **Task tiếp theo:** M10-07. Vẫn chờ API key: chạy thật M2-05, M5-04 (quyết "trường AI không chắc" US-12 AC3 cùng lúc), M2-06 eval, ảnh chụp README
+- **Milestone:** M10 (tài khoản) xong; tiếp M11 rồi M9; M8, M7, MVP M0–M6 xong
+- **Task tiếp theo:** M11-01. Vẫn chờ API key: chạy thật M2-05, M5-04 (quyết "trường AI không chắc" US-12 AC3 cùng lúc), M2-06 eval, ảnh chụp README
 - **Hoãn (người dùng quyết 2026-10-22):** chạy tay PDF thật của M2-05, chạy thử chấm Writing thật của M5-04, và M2-06 eval — chưa có API key (gói Claude không dùng được cho API); làm sau khi có key. Mock là extractor mặc định.
 - **Đang vướng:** —
 
@@ -46,6 +46,10 @@ Cập nhật cuối mỗi phiên. Mới nhất ở trên.
   - **Bẫy:** `Auth::logout()` lưu remember token mới vào user, tức là `save()` trên model đã xoá → INSERT lại đúng dòng vừa xoá (204 mà user vẫn còn). Controller dùng `forgetUser()` + huỷ session. Đã ghi chú trong code.
   - 6 HTTP test. Danh sách bảng có `learner_id` đọc từ schema: một test bắt seed phải có dòng ở mọi bảng (bảng mới mà quên thêm sẽ đỏ), test xoá kiểm từng bảng về 0 và dữ liệu người khác còn nguyên; lỗi giữa chừng (`User::deleting` ném lỗi) → không mất dòng nào, file còn nguyên.
   - Mutation: bỏ `ownedBy` trong một Action, xoá file ngay thay vì sau commit, bỏ một domain, bỏ `forgetUser()` → đỏ.
+- Xong M10-07, **M10 xong**:
+  - S-03 có khối **Xoá tài khoản** (`DeleteAccountForm`): nhập mật khẩu → hộp xác nhận liệt kê những gì sẽ mất → `DELETE /api/user`. Sai mật khẩu → đóng hộp, báo ở ô mật khẩu. Xong → xoá toàn bộ cache như đăng xuất, về `/login?notice=account-deleted`.
+  - `ConfirmDialog` có thêm `confirmVariant` (nút đỏ cho bước không hoàn tác).
+  - 4 test luồng. Mutation bỏ bước xác nhận / không đóng hộp khi sai mật khẩu → đỏ.
 
 ### 2026-10-29 (phiên 13 — M8)
 - **Người dùng quyết:**

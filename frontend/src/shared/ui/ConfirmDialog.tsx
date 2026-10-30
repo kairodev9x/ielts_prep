@@ -1,5 +1,6 @@
 import { type ReactNode, useEffect, useId, useRef } from 'react'
 import { Button } from '@/shared/ui/Button'
+import { type ButtonVariant } from '@/shared/ui/buttonStyles'
 
 interface ConfirmDialogProps {
 	open: boolean
@@ -7,6 +8,8 @@ interface ConfirmDialogProps {
 	children: ReactNode
 	confirmLabel: string
 	cancelLabel?: string
+	/** `danger` for a step that cannot be undone. */
+	confirmVariant?: ButtonVariant
 	isConfirming?: boolean
 	onConfirm: () => void
 	onCancel: () => void
@@ -22,6 +25,7 @@ export function ConfirmDialog({
 	children,
 	confirmLabel,
 	cancelLabel = 'Huỷ',
+	confirmVariant = 'primary',
 	isConfirming = false,
 	onConfirm,
 	onCancel,
@@ -58,7 +62,7 @@ export function ConfirmDialog({
 				<Button variant="secondary" onClick={onCancel} disabled={isConfirming}>
 					{cancelLabel}
 				</Button>
-				<Button onClick={onConfirm} isLoading={isConfirming}>
+				<Button variant={confirmVariant} onClick={onConfirm} isLoading={isConfirming}>
 					{confirmLabel}
 				</Button>
 			</div>

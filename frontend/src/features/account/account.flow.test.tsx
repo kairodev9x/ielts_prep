@@ -1,5 +1,6 @@
 import { screen, waitFor, within } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
+import { WRONG_PASSWORD_MESSAGE } from '@/features/account/components/DeleteAccountForm'
 import { EMAIL_IN_USE_MESSAGE } from '@/features/account/components/ProfileForm'
 import { WRONG_CURRENT_PASSWORD_MESSAGE } from '@/features/account/components/PasswordForm'
 import { csrfCookieRoute, learnerFixture, mockFetch } from '@/test/fetchMock'
@@ -152,5 +153,90 @@ describe('account screen (S-03)', () => {
 			await within(password).findByText('Vui lòng nhập mật khẩu hiện tại.'),
 		).toBeInTheDocument()
 		expect(requests.map((request) => request.path)).toEqual(['/api/me'])
+	})
+
+	describe('account deletion (SPEC US-04)', () => {
+		it('asks for the password, confirms what is lost, then logs out with a notice (AC1, AC3)', async () => {
+			const { requests } = mockFetch({
+				'GET /api/me': [loggedIn, { status: 401, body: { message: 'Unauthenticated.' } }],
+				'GET /sanctum/csrf-cookie': csrfCookieRoute,
+				'DELETE /api/user': { status: 204 },
+			})
+			const { user, router } = renderApp('/account')
+			const area = await section('Xoá tài khoản')
+
+			await user.type(within(area).getByLabelText(/^Mật khẩu hiện tại/), 'right-secret')
+			await user.click(within(area).getByRole('button', { name: 'Xoá tài khoản' }))
+			const dialog = screen.getByRole('dialog', { name: 'Xoá vĩnh viễn tài khoản?' })
+			expect(within(dialog).getByText(/file PDF đã tải lên/)).toBeInTheDocument()
+			expect(requests.some((request) => request.method === 'DELETE')).toBe(false)
+
+			await user.click(within(dialog).getByRole('button', { name: 'Xoá vĩnh viễn' }))
+
+			await waitFor(() => {
+				expect(router.state.location.pathname).toBe('/login')
+			})
+			expect(
+				await screen.findByText('Tài khoản và toàn bộ dữ liệu của bạn đã được xoá.'),
+			).toBeInTheDocument()
+			expect(requests.find((request) => request.method === 'DELETE')?.body).toEqual({
+				password: 'right-secret',
+			})
+		})
+
+		it('cancelling the confirmation deletes nothing', async () => {
+			const { requests } = mockFetch({ 'GET /api/me': loggedIn })
+			const { user } = renderApp('/account')
+			const area = await section('Xoá tài khoản')
+
+			await user.type(within(area).getByLabelText(/^Mật khẩu hiện tại/), 'right-secret')
+			await user.click(within(area).getByRole('button', { name: 'Xoá tài khoản' }))
+			await user.click(
+				within(screen.getByRole('dialog', { name: 'Xoá vĩnh viễn tài khoản?' })).getByRole(
+					'button',
+					{ name: 'Huỷ' },
+				),
+			)
+
+			expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+			expect(requests.map((request) => request.path)).toEqual(['/api/me'])
+		})
+
+		it('marks a wrong password and keeps the account (AC2)', async () => {
+			mockFetch({
+				'GET /api/me': loggedIn,
+				'GET /sanctum/csrf-cookie': csrfCookieRoute,
+				'DELETE /api/user': {
+					status: 422,
+					body: {
+						message: 'The password is incorrect.',
+						errors: { password: ['The password is incorrect.'] },
+					},
+				},
+			})
+			const { user, router } = renderApp('/account')
+			const area = await section('Xoá tài khoản')
+
+			await user.type(within(area).getByLabelText(/^Mật khẩu hiện tại/), 'wrong-secret')
+			await user.click(within(area).getByRole('button', { name: 'Xoá tài khoản' }))
+			await user.click(screen.getByRole('button', { name: 'Xoá vĩnh viễn' }))
+
+			expect(await within(area).findByText(WRONG_PASSWORD_MESSAGE)).toBeInTheDocument()
+			expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+			expect(router.state.location.pathname).toBe('/account')
+		})
+
+		it('needs the password before asking to confirm', async () => {
+			mockFetch({ 'GET /api/me': loggedIn })
+			const { user } = renderApp('/account')
+			const area = await section('Xoá tài khoản')
+
+			await user.click(within(area).getByRole('button', { name: 'Xoá tài khoản' }))
+
+			expect(
+				await within(area).findByText('Vui lòng nhập mật khẩu để xác nhận.'),
+			).toBeInTheDocument()
+			expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+		})
 	})
 })

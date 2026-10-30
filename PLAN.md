@@ -131,7 +131,7 @@ Ba milestone dưới đây làm theo thứ tự người dùng chọn (2026-10-2
 - [x] **M10-04** Frontend: S-03 Tài khoản (thông tin, đổi mật khẩu), link ở header (US-02).
 - [x] **M10-05** Frontend: link ở S-01, S-04 Quên mật khẩu, S-05 Đặt lại mật khẩu (US-03).
 - [x] **M10-06** Xoá tài khoản: mỗi domain một Action xoá dữ liệu của người học; `DeleteAccount` ở App gọi lần lượt trong một transaction rồi xoá user; file PDF xoá sau commit (ADR-0020) + test.
-- [ ] **M10-07** Frontend: vùng Xoá tài khoản trên S-03 (US-04).
+- [x] **M10-07** Frontend: vùng Xoá tài khoản trên S-03 (US-04).
 
 ## M11 — Sau MVP: quản lý dữ liệu
 
