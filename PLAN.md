@@ -4,6 +4,21 @@ Milestone làm tuần tự. Mỗi task vừa một phiên Claude Code (thường
 
 **Xong một task khi:** tiêu chí "Xong khi" đạt, đúng các AC liên quan trong `SPEC.md`, có test, kiểm tra (Pint, Deptrac, Larastan, test, lint) xanh, `PROGRESS.md` đã cập nhật.
 
+## Tiến độ (cập nhật 2026-10-30)
+
+| Milestone | Trạng thái |
+| --- | --- |
+| M0–M6 (MVP: Reading import + làm bài, Writing Task 2, thống kê, trang chủ) | Xong, trừ phần cần API key bên dưới |
+| M7 — Gợi ý luyện tập theo điểm yếu | Xong |
+| M8 — Tự soạn đề bằng tay, rà soát kiến trúc | Xong |
+| M10 — Tài khoản (thông tin, đổi / quên mật khẩu, xoá tài khoản) | Xong |
+| M11 — Quản lý dữ liệu (đổi tên / ẩn đề, xoá import lỗi, tạm dừng Luyện tập) | Xong |
+| M9 — Xem lại bài cũ (lịch sử làm bài, xem đề đã publish) | Xong |
+
+- **Hoãn, chờ API key:** chạy thật M2-05 (PDF thật) và M5-04 (chấm Writing thật), M2-06 eval, ảnh chụp README. Quyết "trường AI không chắc" (US-12 AC3) làm cùng M2-05.
+- **Tiếp theo:** chờ người dùng chọn phần sau MVP: Writing Task 1, Listening, Speaking (mục cuối file).
+- Kiểm tra lần cuối: 760 test backend, 291 test frontend, `scripts/check.sh` xanh. Chi tiết từng task ở `PROGRESS.md`.
+
 ---
 
 ## M0 — Chuẩn bị và hàng rào kiến trúc
