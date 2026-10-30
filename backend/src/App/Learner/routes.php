@@ -7,6 +7,7 @@ use App\Learner\Controllers\AddQuestionController;
 use App\Learner\Controllers\AddQuestionGroupController;
 use App\Learner\Controllers\CreateNewVersionController;
 use App\Learner\Controllers\CurrentLearnerController;
+use App\Learner\Controllers\DeleteAccountController;
 use App\Learner\Controllers\ListAttemptsInProgressController;
 use App\Learner\Controllers\ListExamsController;
 use App\Learner\Controllers\ListImportsController;
@@ -42,6 +43,8 @@ use Illuminate\Support\Facades\Route;
 
 Route::middleware('auth:sanctum')->group(function (): void {
     Route::get('/me', CurrentLearnerController::class);
+    // Account deletion (SPEC US-04, ADR-0020); profile and password are Fortify routes.
+    Route::delete('/user', DeleteAccountController::class);
 
     // PDF imports (SPEC US-10, US-11).
     Route::post('/imports', StartImportController::class)->middleware('throttle:'.AiRateLimits::IMPORT);

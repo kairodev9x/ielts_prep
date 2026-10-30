@@ -11,8 +11,9 @@ SPEC US-04 (M10) cho người học xoá tài khoản cùng toàn bộ dữ li�
 
 ## Quyết định
 - Mỗi domain có một Action `Erase<…>Of` (ví dụ `EraseImportsOf`, `EraseExamsOf`) xoá mọi dữ liệu của người học trong domain đó. Action là nội bộ domain: chỉ App gọi, nên không cần Contract.
-- `App\Actions\Account\DeleteAccount` kiểm mật khẩu, rồi trong **một transaction** gọi lần lượt Action của các domain và xoá dòng `users`. Lỗi ở bất kỳ bước nào → rollback, không mất gì.
-- File PDF không nằm trong transaction: Import xoá thư mục `imports/{learner_id}` trong `DB::afterCommit()`. Rollback thì file còn nguyên. Xoá file lỗi sau commit chỉ để lại file mồ côi, không làm hỏng dữ liệu.
+- `DELETE /api/user` kiểm mật khẩu hiện tại (FormRequest), rồi `App\Actions\Account\DeleteAccount` chạy trong **một transaction** gọi lần lượt Action của các domain và xoá dòng `users`. Lỗi ở bất kỳ bước nào → rollback, không mất gì.
+- File PDF không nằm trong transaction: Import đọc danh sách file từ `source_documents` (disk + đường dẫn) rồi xoá chúng trong `DB::afterCommit()`. Rollback thì file còn nguyên. Xoá file lỗi sau commit chỉ để lại file mồ côi, không làm hỏng dữ liệu.
+- App xoá luôn session và token đặt lại mật khẩu của người học (bảng hạ tầng của auth, không thuộc domain nào).
 - Xoá xong: đăng xuất, huỷ session. Email được giải phóng, đăng ký lại được.
 - Không phát event: không domain nào cần phản ứng, và các domain đã bị xoá dữ liệu cùng lúc.
 
