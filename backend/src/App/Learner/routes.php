@@ -10,6 +10,7 @@ use App\Learner\Controllers\CreateNewVersionController;
 use App\Learner\Controllers\CurrentLearnerController;
 use App\Learner\Controllers\DeleteAccountController;
 use App\Learner\Controllers\DeleteImportController;
+use App\Learner\Controllers\ListAttemptsController;
 use App\Learner\Controllers\ListAttemptsInProgressController;
 use App\Learner\Controllers\ListExamsController;
 use App\Learner\Controllers\ListImportsController;
@@ -59,6 +60,8 @@ Route::middleware('auth:sanctum')->group(function (): void {
 
     // Taking a Reading test (SPEC US-30–US-32).
     Route::post('/attempts', StartAttemptController::class);
+    // Attempt history (SPEC US-34): scored attempts, ?examId=&mode=&page=.
+    Route::get('/attempts', ListAttemptsController::class);
     // Before /attempts/{attempt}, so "in-progress" is not read as an attempt id.
     Route::get('/attempts/in-progress', ListAttemptsInProgressController::class);
     Route::get('/attempts/{attempt}', ShowAttemptController::class)->can('view', 'attempt');

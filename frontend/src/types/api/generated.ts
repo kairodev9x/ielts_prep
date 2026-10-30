@@ -6,6 +6,22 @@ readonly options: OptionResource[] | null,
 readonly wordLimit: WordLimitResource | null,
 readonly questions: AttemptQuestionResource[],
 };
+export type AttemptHistoryItemResource = {
+readonly id: number,
+readonly examId: number,
+readonly examTitle: string,
+readonly mode: AttemptMode,
+readonly sectionPosition: number | null,
+readonly sectionTitle: string | null,
+readonly rawScore: number,
+readonly questionCount: number,
+readonly band: number | null,
+readonly submittedAt: string,
+};
+export type AttemptHistoryPageResource = {
+readonly attempts: AttemptHistoryItemResource[],
+readonly nextPage: number | null,
+};
 export type AttemptInProgressResource = {
 readonly id: number,
 readonly examTitle: string,

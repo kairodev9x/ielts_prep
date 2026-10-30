@@ -5,7 +5,7 @@ Cập nhật cuối mỗi phiên. Mới nhất ở trên.
 ## Trạng thái hiện tại
 
 - **Milestone:** M10, M11 xong; đang M9 (xem lại bài cũ); M8, M7, MVP M0–M6 xong
-- **Task tiếp theo:** M9-01. Vẫn chờ API key: chạy thật M2-05, M5-04 (quyết "trường AI không chắc" US-12 AC3 cùng lúc), M2-06 eval, ảnh chụp README
+- **Task tiếp theo:** M9-02. Vẫn chờ API key: chạy thật M2-05, M5-04 (quyết "trường AI không chắc" US-12 AC3 cùng lúc), M2-06 eval, ảnh chụp README
 - **Hoãn (người dùng quyết 2026-10-22):** chạy tay PDF thật của M2-05, chạy thử chấm Writing thật của M5-04, và M2-06 eval — chưa có API key (gói Claude không dùng được cho API); làm sau khi có key. Mock là extractor mặc định.
 - **Đang vướng:** —
 
@@ -77,6 +77,12 @@ Cập nhật cuối mỗi phiên. Mới nhất ở trên.
   - `useAnswerAutosave.flush()` giờ trả `Promise<boolean>`: `false` khi còn câu đang thử lại hoặc bị từ chối, và khi đó màn ở lại + báo lỗi (US-33 AC3).
   - Thi thử không có nút này (AC4).
   - 3 test luồng + 1 unit. Mutation bỏ ghi nhận câu lưu lỗi / bỏ state khi chuyển trang → đỏ.
+- Xong M9-01:
+  - `GET /api/attempts?examId=&mode=&page=` (`ListAttemptsController`, `PER_PAGE` = 20) → `{data: {attempts, nextPage}}` (`AttemptHistoryPageResource` / `AttemptHistoryItemResource`: đề, chế độ, vị trí + tiêu đề passage, điểm thô / số câu, band, thời điểm nộp).
+  - Practice: `AttemptQueryBuilder::historyOf(AttemptHistoryFilter)` — chỉ attempt đã chấm, mới nhất trước (`scored_at`, `id`), lọc theo danh sách version id và chế độ. Phân trang `simplePaginate`.
+  - Exam: `Readers\ExamVersionLabelReader` đặt tên version theo id (đề, các section), cả đề đã ẩn. Controller ghép theo id như S-20 (CONVENTIONS thêm ví dụ này).
+  - Lọc theo đề: Practice chỉ biết version (ADR-0014), nên `ListAttemptsRequest::toFilter()` đổi `examId` thành version id của đề đó; đề người khác → 404.
+  - 7 HTTP test. Mutation bỏ lọc đã chấm / đảo thứ tự / bỏ lọc đề / bỏ `nextPage` → đỏ.
 
 ### 2026-10-29 (phiên 13 — M8)
 - **Người dùng quyết:**

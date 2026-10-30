@@ -38,7 +38,7 @@ final class PublishExamVersion
 
 - Chỉ: authorize (Policy, gắn ở route bằng `->can()`) → validate (FormRequest) → tạo DTO → gọi Action → trả API Resource.
 - Không query, không if/else nghiệp vụ. Một controller làm một resource; dùng invokable controller khi chỉ có một action. Đọc danh sách: gọi một method có tên của QueryBuilder (`Exam::query()->libraryOf($id)`), không tự ghép điều kiện.
-- Màn danh sách cần dữ liệu của hai domain (ví dụ S-20: đề của Exam + số lần làm của Practice): controller được lấy danh sách từ QueryBuilder rồi gọi một Reader của domain kia với các id, và ghép vào Resource. Chỉ ghép theo id, không lọc, không tính toán (`ListExamsController`).
+- Màn danh sách cần dữ liệu của hai domain (ví dụ S-20: đề của Exam + số lần làm của Practice): controller được lấy danh sách từ QueryBuilder rồi gọi một Reader của domain kia với các id, và ghép vào Resource. Chỉ ghép theo id, không lọc, không tính toán (`ListExamsController`; S-32 `ListAttemptsController` đặt tên attempt bằng `Exam\Readers\ExamVersionLabelReader`). Bộ lọc theo id của domain kia (lọc attempt theo đề) do FormRequest đổi thành id mà domain chủ biết (version id) trước khi dựng DTO.
 - Route model binding + `->can('update', 'section')`: bản ghi của người học khác trả **404**, giống hệt bản ghi không tồn tại (policy `Response::denyAsNotFound()`, mọi 404 của API cùng một body `not_found` — SPEC §8, ADR-0006). Action vẫn lọc `ownedBy()` (lớp bảo vệ thứ hai).
 - FormRequest dựng DTO domain bằng `toData()` (`XData::from([...$this->validated(), 'learnerId' => ...])`) — DTO domain không biết HTTP.
 

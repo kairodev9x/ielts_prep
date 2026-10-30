@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Practice\QueryBuilders;
 
 use Carbon\CarbonImmutable;
+use Domain\Practice\Data\AttemptHistoryFilter;
 use Domain\Practice\Enums\AttemptMode;
 use Domain\Practice\Models\Attempt;
 use Domain\Practice\States\InProgress;
@@ -32,6 +33,20 @@ final class AttemptQueryBuilder extends Builder
         return $this->inProgress()
             ->whereNotNull($this->qualifyColumn('deadline'))
             ->where($this->qualifyColumn('deadline'), '<', $now->subSeconds(Attempt::DEADLINE_GRACE_SECONDS));
+    }
+
+    /**
+     * The learner's scored attempts, latest first: the attempt history (SPEC US-34). An
+     * attempt in progress is not history yet (AC5).
+     */
+    public function historyOf(AttemptHistoryFilter $filter): static
+    {
+        return $this->ownedBy($filter->learnerId)
+            ->where($this->qualifyColumn('state'), Scored::name())
+            ->when($filter->examVersionIds !== null, fn (self $query): self => $query->whereIn($this->qualifyColumn('exam_version_id'), $filter->examVersionIds ?? []))
+            ->when($filter->mode !== null, fn (self $query): self => $query->where($this->qualifyColumn('mode'), $filter->mode))
+            ->orderByDesc($this->qualifyColumn('scored_at'))
+            ->orderByDesc($this->qualifyColumn('id'));
     }
 
     /**
