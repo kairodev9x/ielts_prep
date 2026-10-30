@@ -17,12 +17,15 @@ It is a personal side project and a portfolio piece: the code quality matters as
 | --- | --- |
 | Home | Unfinished attempts with **Continue**, recent imports, the three weaknesses most worth practising and the best passage to practise each on; a 3-step guide for a new learner. |
 | Import (upload) | PDF and size checks before anything is uploaded, page thumbnails rendered with pdf.js, two-click range selection, a live 40-page limit. |
-| Imports | Status polled while extraction runs, token usage, plain-language failure reasons and **Retry**. |
+| Imports | Status polled while extraction runs, token usage, plain-language failure reasons, **Retry** and **Delete** (a failed import, with its PDF). |
+| Library | Your exams with attempts and latest band; practise a passage, sit a mock test, **Continue**, open a published exam read-only, see its attempts; rename, archive and restore (archived exams keep their history). |
 | New exam | Title and module; creates a draft with three empty passages to write by hand. |
 | Draft review | Passage beside its question groups, tab per passage; edit types, instructions, options and accepted answers; add a group of blank questions, add or remove questions and groups (confirmed first, renumbered automatically, at most 40); publishing is blocked until all 40 questions have answers and no passage or group is empty. Published versions are read-only; editing creates a new version. |
-| Taking a test | Split view with independent scrolling, an input per question type (radios, "choose two" checkboxes, dropdowns, word-limited text), question navigator, countdown to the server deadline, autosave with retry, leave-page warning. |
+| Taking a test | Split view with independent scrolling, an input per question type (radios, "choose two" checkboxes, dropdowns, word-limited text), question navigator, countdown to the server deadline, autosave with retry, leave-page warning; **Pause** a practice passage and continue later. |
 | Result | Raw score, band (mock tests), every question with your answer next to the accepted ones, right answers per question type. |
+| Attempt history | Every submitted attempt, latest first, filtered by exam and mode in the URL, 20 at a time, each opening its result. |
 | Writing | Live word count, optional 40-minute timer, local draft, "Grading…" status, per-criterion band and feedback with quoted issues, history with a band trend. |
+| Account | Name and email, password change, password reset by email, account deletion that erases every record and uploaded PDF. |
 | Statistics | Mastery table per question type with the weakness threshold, weakness list, passages to practise per weak type (most questions of that type, not done lately) with a one-click start, Reading and Writing band charts, Writing criteria. |
 
 <!-- Screenshots: add images under docs/screenshots/ and reference them in the table above. -->
@@ -111,7 +114,7 @@ API response types for the SPA are **generated** from the backend's Data resourc
 
 ## Quality
 
-- **Tests:** 708 backend tests (actions against a real MySQL database, HTTP tests per endpoint covering 401 / 404 for other learners' records / 409 / 422, value objects, scoring and band tables) and 243 frontend tests (pure logic, shared components, user flows through the real route tree, written against the acceptance criteria in [`SPEC.md`](SPEC.md)).
+- **Tests:** 760 backend tests (actions against a real MySQL database, HTTP tests per endpoint covering 401 / 404 for other learners' records / 409 / 422, value objects, scoring and band tables) and 291 frontend tests (pure logic, shared components, user flows through the real route tree, written against the acceptance criteria in [`SPEC.md`](SPEC.md)).
 - **Mutation checks:** new tests are checked by deliberately breaking the code they cover and confirming they fail.
 - **Gates:** `scripts/check.sh` and CI run every gate; nothing is baselined or suppressed:
   - Backend: Pint, Deptrac, Larastan, PHPUnit, generated-types freshness.
@@ -148,6 +151,8 @@ npm run dev                                          # http://localhost:5173
 
 PHP's default upload limit is 2 MB; `backend/php/uploads.ini` raises it for the 50 MB import limit. In production, set `upload_max_filesize` and `post_max_size` the same way in the PHP-FPM configuration.
 
+Password reset emails are written to the log in development (`MAIL_MAILER=log`); their link points at `FRONTEND_URL`.
+
 Set `ANTHROPIC_API_KEY` in `backend/.env` to use Claude. Without it the app uses mock adapters: imports always produce the same 40-question sample test, and essays get a fixed sample grading. Other settings (models, effort, daily AI limits per learner) are in `.env.example`, `config/ai.php` and `config/import.php`.
 
 Run every check:
@@ -174,6 +179,8 @@ All decisions are recorded as ADRs in [`docs/adr`](docs/adr) (Vietnamese). The o
 | [0016](docs/adr/0016-api-responses-as-data-with-generated-types.md) | API responses as Data objects with generated TypeScript types |
 | [0018](docs/adr/0018-practice-recommendations-in-learner-profile.md) | Practice recommendations live in LearnerProfile, reading passages through an Exam contract |
 | [0019](docs/adr/0019-question-numbers-follow-position.md) | In a draft, question numbers follow position and are renumbered on every structure change |
+| [0020](docs/adr/0020-account-deletion.md) | Deleting an account: the App runs each domain's own erase action in one transaction; files go after commit |
+| [0021](docs/adr/0021-archive-exams-instead-of-deleting.md) | Exams are archived, never deleted one by one, so attempts and statistics keep pointing at them |
 
 ## Repository map
 
