@@ -140,6 +140,45 @@ describe('import list', () => {
 		).toBeInTheDocument()
 	})
 
+	it('deletes a failed import after confirming (AC5)', async () => {
+		const failed = importJobFixture({
+			id: 2,
+			title: 'Broken scan',
+			status: 'failed',
+			failureCode: 'invalid_ai_response',
+			examVersionId: null,
+		})
+		const { requests } = mockFetch({
+			'GET /api/me': loggedIn,
+			'GET /sanctum/csrf-cookie': csrfCookieRoute,
+			'GET /api/imports': [list(failed), list()],
+			'DELETE /api/imports/2': { status: 204 },
+		})
+		const { user } = renderApp('/imports')
+
+		await user.click(await screen.findByRole('button', { name: 'Xoá import Broken scan' }))
+		const dialog = screen.getByRole('dialog', { name: 'Xoá lượt import này?' })
+		expect(dialog).toHaveTextContent('file PDF đã tải lên sẽ bị xoá')
+		await user.click(within(dialog).getByRole('button', { name: 'Xoá' }))
+
+		expect(await screen.findByText('Chưa có lượt import nào')).toBeInTheDocument()
+		expect(requests.some((request) => request.method === 'DELETE')).toBe(true)
+	})
+
+	it('offers delete only on a failed import (AC5)', async () => {
+		mockFetch({
+			'GET /api/me': loggedIn,
+			'GET /api/imports': list(
+				importJobFixture({ id: 1, title: 'Done', status: 'succeeded' }),
+				importJobFixture({ id: 2, title: 'Running', status: 'extracting', examVersionId: null }),
+			),
+		})
+		renderApp('/imports')
+
+		await screen.findByRole('article', { name: 'Done' })
+		expect(screen.queryByRole('button', { name: /^Xoá import/ })).not.toBeInTheDocument()
+	})
+
 	it('invites the learner to upload when there are no imports', async () => {
 		mockFetch({ 'GET /api/me': loggedIn, 'GET /api/imports': list() })
 		renderApp('/imports')

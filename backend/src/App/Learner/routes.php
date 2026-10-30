@@ -9,6 +9,7 @@ use App\Learner\Controllers\ArchiveExamController;
 use App\Learner\Controllers\CreateNewVersionController;
 use App\Learner\Controllers\CurrentLearnerController;
 use App\Learner\Controllers\DeleteAccountController;
+use App\Learner\Controllers\DeleteImportController;
 use App\Learner\Controllers\ListAttemptsInProgressController;
 use App\Learner\Controllers\ListExamsController;
 use App\Learner\Controllers\ListImportsController;
@@ -49,10 +50,11 @@ Route::middleware('auth:sanctum')->group(function (): void {
     // Account deletion (SPEC US-04, ADR-0020); profile and password are Fortify routes.
     Route::delete('/user', DeleteAccountController::class);
 
-    // PDF imports (SPEC US-10, US-11).
+    // PDF imports (SPEC US-10, US-11; deleting a failed one: US-11 AC5).
     Route::post('/imports', StartImportController::class)->middleware('throttle:'.AiRateLimits::IMPORT);
     Route::get('/imports', ListImportsController::class);
     Route::get('/imports/{importJob}', ShowImportController::class)->can('view', 'importJob');
+    Route::delete('/imports/{importJob}', DeleteImportController::class)->can('update', 'importJob');
     Route::post('/imports/{importJob}/retry', RetryImportController::class)->can('update', 'importJob')->middleware('throttle:'.AiRateLimits::IMPORT);
 
     // Taking a Reading test (SPEC US-30–US-32).

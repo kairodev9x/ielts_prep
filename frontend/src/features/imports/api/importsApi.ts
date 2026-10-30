@@ -47,6 +47,11 @@ export async function retryImport(id: number): Promise<ImportJob> {
 	)
 }
 
+/** SPEC US-11 AC5: a failed import and its PDF; 204. */
+export async function deleteImport(id: number): Promise<void> {
+	await apiRequest(`/api/imports/${String(id)}`, { method: 'DELETE' })
+}
+
 function appendPageRange(form: FormData, key: string, range: PageRange) {
 	form.append(`${key}[from]`, String(range.from))
 	form.append(`${key}[to]`, String(range.to))

@@ -1,5 +1,6 @@
 import { queryOptions, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import {
+	deleteImport,
 	fetchImports,
 	retryImport,
 	startImport,
@@ -36,6 +37,15 @@ export function useRetryImport() {
 
 	return useMutation({
 		mutationFn: (id: number) => retryImport(id),
+		onSuccess: () => queryClient.invalidateQueries({ queryKey: queryKeys.imports }),
+	})
+}
+
+export function useDeleteImport(id: number) {
+	const queryClient = useQueryClient()
+
+	return useMutation({
+		mutationFn: () => deleteImport(id),
 		onSuccess: () => queryClient.invalidateQueries({ queryKey: queryKeys.imports }),
 	})
 }

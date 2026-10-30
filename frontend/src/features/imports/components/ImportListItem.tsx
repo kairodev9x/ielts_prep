@@ -1,3 +1,4 @@
+import { DeleteImportButton } from '@/features/imports/components/DeleteImportButton'
 import { ImportStatusBadge } from '@/features/imports/components/ImportStatusBadge'
 import { failureMessage, formatTokens } from '@/features/imports/importStatus'
 import { formatDateTime } from '@/shared/lib/format'
@@ -18,7 +19,7 @@ function pages(range: PageRange): string {
 	return range.from === range.to ? String(range.from) : `${String(range.from)}–${String(range.to)}`
 }
 
-/** One row of S-11: what was imported, where it stands, and the next step. */
+/** One row of S-11: what was imported, where it stands, and the next step (retry or delete a failed one). */
 export function ImportListItem({
 	importJob,
 	onRetry,
@@ -65,15 +66,18 @@ export function ImportListItem({
 					<Alert variant="error" className="flex-1">
 						{retryError ?? failureMessage(importJob)}
 					</Alert>
-					<Button
-						variant="secondary"
-						isLoading={isRetrying}
-						onClick={() => {
-							onRetry(importJob.id)
-						}}
-					>
-						Thử lại
-					</Button>
+					<div className="flex gap-2">
+						<Button
+							variant="secondary"
+							isLoading={isRetrying}
+							onClick={() => {
+								onRetry(importJob.id)
+							}}
+						>
+							Thử lại
+						</Button>
+						<DeleteImportButton importId={importJob.id} title={importJob.title} />
+					</div>
 				</div>
 			)}
 
