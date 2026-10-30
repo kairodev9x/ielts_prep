@@ -28,6 +28,7 @@ function setup(exams: ExamSummary[], routes: Record<string, MockResponse | MockR
 		'GET /api/me': loggedIn,
 		'GET /sanctum/csrf-cookie': csrfCookieRoute,
 		'GET /api/exams': { body: { data: exams } },
+		'GET /api/exams?archived=1': { body: { data: [] } },
 		...routes,
 	})
 	return { ...api, ...renderApp('/exams') }

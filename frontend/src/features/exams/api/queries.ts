@@ -2,6 +2,7 @@ import { queryOptions, useMutation, useQuery, useQueryClient } from '@tanstack/r
 import {
 	addQuestion,
 	addQuestionGroup,
+	archiveExam,
 	type BlankExamInput,
 	createNewVersion,
 	fetchExams,
@@ -13,6 +14,8 @@ import {
 	type QuestionInput,
 	removeQuestion,
 	removeQuestionGroup,
+	renameExam,
+	restoreExam,
 	reviseQuestion,
 	reviseQuestionGroup,
 	revisePassage,
@@ -23,7 +26,43 @@ import { queryKeys } from '@/shared/api/queryKeys'
 import { type ExamVersion } from '@/types/api/exams'
 
 export function useExams() {
-	return useQuery({ queryKey: queryKeys.exams, queryFn: fetchExams })
+	return useQuery({ queryKey: queryKeys.exams, queryFn: () => fetchExams() })
+}
+
+/** SPEC US-22 AC2: read with the library, so its count shows without opening it. */
+export function useArchivedExams() {
+	return useQuery({ queryKey: queryKeys.archivedExams, queryFn: () => fetchExams(true) })
+}
+
+export function useRenameExam(examId: number) {
+	const queryClient = useQueryClient()
+	return useMutation({
+		mutationFn: (title: string) => renameExam(examId, title),
+		onSuccess: () => {
+			void queryClient.invalidateQueries({ queryKey: queryKeys.exams })
+			void queryClient.invalidateQueries({ queryKey: queryKeys.recommendations })
+		},
+	})
+}
+
+/** Archiving changes what practice suggests (SPEC US-22 AC1), so suggestions are read again. */
+function useLibraryChange(change: (examId: number) => Promise<void>, examId: number) {
+	const queryClient = useQueryClient()
+	return useMutation({
+		mutationFn: () => change(examId),
+		onSuccess: () => {
+			void queryClient.invalidateQueries({ queryKey: queryKeys.exams })
+			void queryClient.invalidateQueries({ queryKey: queryKeys.recommendations })
+		},
+	})
+}
+
+export function useArchiveExam(examId: number) {
+	return useLibraryChange(archiveExam, examId)
+}
+
+export function useRestoreExam(examId: number) {
+	return useLibraryChange(restoreExam, examId)
 }
 
 export function examVersionQuery(id: number) {

@@ -1,7 +1,11 @@
+import { ArchivedExams } from '@/features/exams/components/ArchivedExams'
 import { ExamLibrary } from '@/features/exams/components/ExamLibrary'
 import { ButtonLink } from '@/shared/ui/ButtonLink'
 
-/** S-20 Thư viện đề, with the two ways to add an exam: a PDF or by hand (SPEC US-13). */
+/**
+ * S-20 Thư viện đề, with the two ways to add an exam: a PDF or by hand (SPEC US-13), and
+ * the archived exams below (SPEC US-22).
+ */
 export function LibraryPage() {
 	return (
 		<div className="flex flex-col gap-6">
@@ -23,6 +27,7 @@ export function LibraryPage() {
 				</div>
 			</header>
 			<ExamLibrary />
+			<ArchivedExams />
 		</div>
 	)
 }

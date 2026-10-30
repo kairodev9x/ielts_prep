@@ -10,14 +10,14 @@ export interface BlankExamValues {
 
 /** SPEC US-13 AC1: a title is required and fits the server's limit. */
 export function validateBlankExam(values: BlankExamValues): FormErrors<BlankExamValues> {
-	const errors: FormErrors<BlankExamValues> = {}
-	const title = values.title.trim()
+	const title = examTitleError(values.title)
+	return title === undefined ? {} : { title }
+}
 
-	if (title === '') {
-		errors.title = 'Vui lòng nhập tên đề.'
-	} else if (title.length > TITLE_MAX_LENGTH) {
-		errors.title = `Tên đề tối đa ${String(TITLE_MAX_LENGTH)} ký tự.`
-	}
-
-	return errors
+/** The title rule, shared with renaming (SPEC US-21 AC1). */
+export function examTitleError(value: string): string | undefined {
+	const title = value.trim()
+	if (title === '') return 'Vui lòng nhập tên đề.'
+	if (title.length > TITLE_MAX_LENGTH) return `Tên đề tối đa ${String(TITLE_MAX_LENGTH)} ký tự.`
+	return undefined
 }

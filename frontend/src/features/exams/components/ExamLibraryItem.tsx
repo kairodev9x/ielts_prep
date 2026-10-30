@@ -1,6 +1,8 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router'
+import { ArchiveExamButton } from '@/features/exams/components/ArchiveExamButton'
 import { PassagePicker } from '@/features/exams/components/PassagePicker'
+import { RenameExamForm } from '@/features/exams/components/RenameExamForm'
 import { useStartAttempt } from '@/features/practice/api/queries'
 import { type StartAttemptInput } from '@/features/practice/api/practiceApi'
 import { describeError } from '@/shared/api/errors'
@@ -13,12 +15,14 @@ import { type ExamSummary } from '@/types/api/exams'
 
 /**
  * One exam of S-20 (SPEC US-20): what the learner has done with it (AC1), then review a
- * draft, or continue, practise or sit a published one (AC2, AC3).
+ * draft, or continue, practise or sit a published one (AC2, AC3); rename or archive it
+ * (US-21, US-22).
  */
 export function ExamLibraryItem({ exam }: { exam: ExamSummary }) {
 	const navigate = useNavigate()
 	const start = useStartAttempt()
 	const [picking, setPicking] = useState(false)
+	const [renaming, setRenaming] = useState(false)
 	const titleId = `exam-${String(exam.id)}-title`
 	const publishedId = exam.publishedVersionId
 
@@ -51,6 +55,16 @@ export function ExamLibraryItem({ exam }: { exam: ExamSummary }) {
 					{exam.draftVersionId !== null && <Badge>Bản nháp</Badge>}
 				</div>
 			</div>
+
+			{renaming && (
+				<RenameExamForm
+					examId={exam.id}
+					title={exam.title}
+					onDone={() => {
+						setRenaming(false)
+					}}
+				/>
+			)}
 
 			<div className="flex flex-wrap gap-2">
 				{exam.draftVersionId !== null && (
@@ -86,6 +100,20 @@ export function ExamLibraryItem({ exam }: { exam: ExamSummary }) {
 						</Button>
 					</>
 				)}
+				<div className="ml-auto flex gap-1">
+					<Button
+						variant="ghost"
+						size="sm"
+						aria-label={`Đổi tên đề ${exam.title}`}
+						aria-expanded={renaming}
+						onClick={() => {
+							setRenaming((open) => !open)
+						}}
+					>
+						Đổi tên
+					</Button>
+					<ArchiveExamButton examId={exam.id} title={exam.title} />
+				</div>
 			</div>
 
 			{picking && publishedId !== null && (

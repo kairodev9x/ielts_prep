@@ -5,7 +5,7 @@ Cập nhật cuối mỗi phiên. Mới nhất ở trên.
 ## Trạng thái hiện tại
 
 - **Milestone:** M10 (tài khoản) xong; tiếp M11 rồi M9; M8, M7, MVP M0–M6 xong
-- **Task tiếp theo:** M11-03. Vẫn chờ API key: chạy thật M2-05, M5-04 (quyết "trường AI không chắc" US-12 AC3 cùng lúc), M2-06 eval, ảnh chụp README
+- **Task tiếp theo:** M11-04. Vẫn chờ API key: chạy thật M2-05, M5-04 (quyết "trường AI không chắc" US-12 AC3 cùng lúc), M2-06 eval, ảnh chụp README
 - **Hoãn (người dùng quyết 2026-10-22):** chạy tay PDF thật của M2-05, chạy thử chấm Writing thật của M5-04, và M2-06 eval — chưa có API key (gói Claude không dùng được cho API); làm sau khi có key. Mock là extractor mặc định.
 - **Đang vướng:** —
 
@@ -61,6 +61,12 @@ Cập nhật cuối mỗi phiên. Mới nhất ở trên.
   - Attempt, outcome, mastery của đề ẩn giữ nguyên; đề ẩn vẫn mở được bằng id.
   - 4 test Action + 4 HTTP test + 1 test reader. Mutation bỏ lọc đề ẩn trong reader / trong thư viện, ẩn lại ghi đè ngày → đỏ.
   - Migrate DB dev: đã chạy.
+- Xong M11-03:
+  - Mỗi đề trên S-20 có **Đổi tên** (`RenameExamForm` mở ngay trong thẻ đề, dùng chung luật tên với S-13 qua `examTitleError`) và **Ẩn đề** (`ArchiveExamButton`, hộp xác nhận nói rõ lịch sử, band, thống kê vẫn giữ).
+  - Dưới thư viện có `ArchivedExams`: nút **Đề đã ẩn (N)** (`aria-expanded`, mặc định đóng, ẩn khi N = 0) → `ArchivedExamItem` với **Hiện lại**. Lỗi tải danh sách đề ẩn chỉ báo ở khối đó, không che thư viện.
+  - `queryKeys.archivedExams` nằm dưới `['exams']`, nên invalidate thư viện thì cả hai danh sách cùng tải lại; đổi tên / ẩn / hiện lại cũng tải lại gợi ý luyện tập.
+  - **Bẫy đã tránh:** `fetchExams(archived = false)` không được truyền thẳng làm `queryFn`, vì TanStack gọi `queryFn` với context (truthy) → thư viện sẽ đọc nhầm đề ẩn. Mutation thử đúng chỗ này → 10 test đỏ.
+  - 5 test luồng. Mutation không ẩn danh sách khi đóng → đỏ.
 
 ### 2026-10-29 (phiên 13 — M8)
 - **Người dùng quyết:**

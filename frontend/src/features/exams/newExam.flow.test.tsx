@@ -28,6 +28,7 @@ function setup(routes: Record<string, MockResponse> = {}, path = '/exams/new') {
 		'GET /api/me': loggedIn,
 		'GET /sanctum/csrf-cookie': csrfCookieRoute,
 		'GET /api/exams': { body: { data: [] } },
+		'GET /api/exams?archived=1': { body: { data: [] } },
 		'POST /api/exams': { status: 201, body: { data: blankDraft } },
 		'GET /api/exam-versions/21': { body: { data: blankDraft } },
 		...routes,

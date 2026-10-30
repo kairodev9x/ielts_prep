@@ -49,8 +49,23 @@ export interface NewQuestionGroupInput {
 	questionCount: number
 }
 
-export async function fetchExams(): Promise<ExamSummary[]> {
-	return readList(readExamSummary)(unwrapData(await apiRequest('/api/exams')), 'data')
+/** The library, or its archived exams (SPEC US-22 AC2). */
+export async function fetchExams(archived = false): Promise<ExamSummary[]> {
+	const path = archived ? '/api/exams?archived=1' : '/api/exams'
+	return readList(readExamSummary)(unwrapData(await apiRequest(path)), 'data')
+}
+
+/** SPEC US-21, US-22: each answers 204; the lists are read again. */
+export async function renameExam(examId: number, title: string): Promise<void> {
+	await apiRequest(`/api/exams/${String(examId)}`, { method: 'PUT', body: { title } })
+}
+
+export async function archiveExam(examId: number): Promise<void> {
+	await apiRequest(`/api/exams/${String(examId)}/archive`, { method: 'POST' })
+}
+
+export async function restoreExam(examId: number): Promise<void> {
+	await apiRequest(`/api/exams/${String(examId)}/restore`, { method: 'POST' })
 }
 
 export async function fetchExamVersion(id: number): Promise<ExamVersion> {
