@@ -16,6 +16,7 @@ import { NewExamPage } from '@/features/exams/pages/NewExamPage'
 import { HomePage } from '@/features/home/pages/HomePage'
 import { ImportsPage } from '@/features/imports/pages/ImportsPage'
 import { ImportUploadPage } from '@/features/imports/pages/ImportUploadPage'
+import { AttemptHistoryPage } from '@/features/practice/pages/AttemptHistoryPage'
 import { AttemptPage } from '@/features/practice/pages/AttemptPage'
 import { StatsPage } from '@/features/profile/pages/StatsPage'
 import { WritingHistoryPage } from '@/features/writing/pages/WritingHistoryPage'
@@ -53,6 +54,7 @@ export const routes: RouteObject[] = [
 							{ path: 'imports', element: <ImportsPage /> },
 							{ path: 'imports/new', element: <ImportUploadPage /> },
 							{ path: 'exam-versions/:examVersionId/review', element: <ExamReviewPage /> },
+							{ path: 'attempts', element: <AttemptHistoryPage /> },
 							{ path: 'attempts/:attemptId', element: <AttemptPage /> },
 							{ path: 'attempts/:attemptId/result', element: <AttemptResultPage /> },
 							{ path: 'writing', element: <WritingHistoryPage /> },

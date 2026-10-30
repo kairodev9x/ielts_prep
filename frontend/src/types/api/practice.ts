@@ -2,6 +2,8 @@
 export type {
 	AttemptInProgressResource as AttemptInProgress,
 	AttemptGroupResource as AttemptGroup,
+	AttemptHistoryItemResource as AttemptHistoryItem,
+	AttemptHistoryPageResource as AttemptHistoryPage,
 	AttemptMode,
 	AttemptQuestionResource as AttemptQuestion,
 	AttemptResource as Attempt,

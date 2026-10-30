@@ -8,6 +8,10 @@ export const queryKeys = {
 	archivedExams: ['exams', 'archived'] as const,
 	attemptsInProgress: ['attempts', 'in-progress'] as const,
 	attempt: (id: number) => ['attempts', id] as const,
+	/** Every filtered list of S-32 sits under this key. */
+	attemptHistory: ['attempts', 'history'] as const,
+	attemptHistoryPage: (examId: number | null, mode: string | null) =>
+		['attempts', 'history', examId, mode] as const,
 	mastery: ['stats', 'mastery'] as const,
 	readingBands: ['stats', 'reading-bands'] as const,
 	recommendations: ['stats', 'recommendations'] as const,

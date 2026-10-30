@@ -5,7 +5,7 @@ Cập nhật cuối mỗi phiên. Mới nhất ở trên.
 ## Trạng thái hiện tại
 
 - **Milestone:** M10, M11 xong; đang M9 (xem lại bài cũ); M8, M7, MVP M0–M6 xong
-- **Task tiếp theo:** M9-02. Vẫn chờ API key: chạy thật M2-05, M5-04 (quyết "trường AI không chắc" US-12 AC3 cùng lúc), M2-06 eval, ảnh chụp README
+- **Task tiếp theo:** M9-03. Vẫn chờ API key: chạy thật M2-05, M5-04 (quyết "trường AI không chắc" US-12 AC3 cùng lúc), M2-06 eval, ảnh chụp README
 - **Hoãn (người dùng quyết 2026-10-22):** chạy tay PDF thật của M2-05, chạy thử chấm Writing thật của M5-04, và M2-06 eval — chưa có API key (gói Claude không dùng được cho API); làm sau khi có key. Mock là extractor mặc định.
 - **Đang vướng:** —
 
@@ -83,6 +83,13 @@ Cập nhật cuối mỗi phiên. Mới nhất ở trên.
   - Exam: `Readers\ExamVersionLabelReader` đặt tên version theo id (đề, các section), cả đề đã ẩn. Controller ghép theo id như S-20 (CONVENTIONS thêm ví dụ này).
   - Lọc theo đề: Practice chỉ biết version (ADR-0014), nên `ListAttemptsRequest::toFilter()` đổi `examId` thành version id của đề đó; đề người khác → 404.
   - 7 HTTP test. Mutation bỏ lọc đã chấm / đảo thứ tự / bỏ lọc đề / bỏ `nextPage` → đỏ.
+- Xong M9-02:
+  - S-32 `/attempts` (`AttemptHistoryPage`), menu **Lịch sử làm bài** (`end`, để màn làm bài `/attempts/7` không bị tô là đang ở lịch sử).
+  - `attemptHistoryFilter.ts`: đọc / ghi `examId`, `mode` trên URL, giá trị lạ thì bỏ qua. `AttemptHistoryFilters`: chọn đề (cả đề đã ẩn, ghi "(đã ẩn)") và chế độ.
+  - `AttemptHistoryList`: `useAttemptHistory` = `useInfiniteQuery` theo `nextPage`; nút **Xem thêm**. Chỉ lỗi lần tải đầu mới thay cả danh sách; lỗi khi tải thêm thì giữ các dòng đang có và báo lỗi. Rỗng: chưa nộp bài nào → link thư viện; lọc không ra → **Xoá bộ lọc**.
+  - `AttemptHistoryItem`: đề, "Thi thử" / "Luyện tập · Passage N: tiêu đề", thời điểm nộp, điểm x/y, band; cả dòng là link tới S-31.
+  - Nộp bài xong thì lịch sử được invalidate (`queryKeys.attemptHistory`).
+  - 6 test luồng + 4 unit. Mutation lỗi tải thêm thay cả danh sách / mọi bộ lọc chung một key cache / bỏ đề đã ẩn khỏi bộ lọc → đỏ.
 
 ### 2026-10-29 (phiên 13 — M8)
 - **Người dùng quyết:**

@@ -1,3 +1,7 @@
+import {
+	type AttemptHistoryFilter,
+	historySearchParams,
+} from '@/features/practice/attemptHistoryFilter'
 import { apiRequest, unwrapData } from '@/shared/api/client'
 import {
 	readBoolean,
@@ -13,6 +17,8 @@ import {
 	type Attempt,
 	type AttemptInProgress,
 	type AttemptGroup,
+	type AttemptHistoryItem,
+	type AttemptHistoryPage,
 	type AttemptMode,
 	type AttemptQuestion,
 	type AttemptResult,
@@ -68,6 +74,18 @@ export async function submitAttempt(id: number): Promise<SubmittedAttempt> {
 
 export async function fetchAttemptResult(id: number): Promise<AttemptResult> {
 	return readResult(unwrapData(await apiRequest(`/api/attempts/${String(id)}/result`)), 'data')
+}
+
+/** SPEC US-34: one page of scored attempts, latest first. */
+export async function fetchAttemptHistory(
+	filter: AttemptHistoryFilter,
+	page: number,
+): Promise<AttemptHistoryPage> {
+	const params = historySearchParams(filter)
+	if (page > 1) params.set('page', String(page))
+	const search = params.toString()
+	const body = await apiRequest(search === '' ? '/api/attempts' : `/api/attempts?${search}`)
+	return readHistoryPage(unwrapData(body), 'data')
 }
 
 const readMode = readOneOf<AttemptMode>(['practice', 'test'])
@@ -196,5 +214,29 @@ function readResult(value: unknown, path: string): AttemptResult {
 		submittedAt: readString(result['submittedAt'], `${path}.submittedAt`),
 		questions: readList(readQuestionResult)(result['questions'], `${path}.questions`),
 		byQuestionType: readList(readTypeResult)(result['byQuestionType'], `${path}.byQuestionType`),
+	}
+}
+
+function readHistoryPage(value: unknown, path: string): AttemptHistoryPage {
+	const page = readRecord(value, path)
+	return {
+		attempts: readList(readHistoryItem)(page['attempts'], `${path}.attempts`),
+		nextPage: readNullable(readNumber)(page['nextPage'], `${path}.nextPage`),
+	}
+}
+
+function readHistoryItem(value: unknown, path: string): AttemptHistoryItem {
+	const item = readRecord(value, path)
+	return {
+		id: readNumber(item['id'], `${path}.id`),
+		examId: readNumber(item['examId'], `${path}.examId`),
+		examTitle: readString(item['examTitle'], `${path}.examTitle`),
+		mode: readMode(item['mode'], `${path}.mode`),
+		sectionPosition: readNullable(readNumber)(item['sectionPosition'], `${path}.sectionPosition`),
+		sectionTitle: readNullable(readString)(item['sectionTitle'], `${path}.sectionTitle`),
+		rawScore: readNumber(item['rawScore'], `${path}.rawScore`),
+		questionCount: readNumber(item['questionCount'], `${path}.questionCount`),
+		band: readNullable(readNumber)(item['band'], `${path}.band`),
+		submittedAt: readString(item['submittedAt'], `${path}.submittedAt`),
 	}
 }

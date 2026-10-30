@@ -8,6 +8,8 @@ const navItems = [
 	{ to: '/', label: 'Trang chủ', end: true },
 	{ to: '/exams', label: 'Đề của tôi', end: false },
 	{ to: '/imports', label: 'Import đề', end: false },
+	// `end`: an attempt being taken (/attempts/7) is not the history.
+	{ to: '/attempts', label: 'Lịch sử làm bài', end: true },
 	{ to: '/writing', label: 'Writing', end: false },
 	{ to: '/stats', label: 'Thống kê', end: false },
 ] as const

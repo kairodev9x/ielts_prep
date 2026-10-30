@@ -1,12 +1,20 @@
-import { queryOptions, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import {
+	queryOptions,
+	useInfiniteQuery,
+	useMutation,
+	useQuery,
+	useQueryClient,
+} from '@tanstack/react-query'
 import {
 	fetchAttempt,
+	fetchAttemptHistory,
 	fetchAttemptResult,
 	fetchAttemptsInProgress,
 	startAttempt,
 	type StartAttemptInput,
 	submitAttempt,
 } from '@/features/practice/api/practiceApi'
+import { type AttemptHistoryFilter } from '@/features/practice/attemptHistoryFilter'
 import { queryKeys } from '@/shared/api/queryKeys'
 
 export function attemptQuery(id: number) {
@@ -20,6 +28,16 @@ export function attemptQuery(id: number) {
 
 export function useAttemptsInProgress() {
 	return useQuery({ queryKey: queryKeys.attemptsInProgress, queryFn: fetchAttemptsInProgress })
+}
+
+/** SPEC US-34 AC4: pages of 20; "Xem thêm" loads the next while there is one. */
+export function useAttemptHistory(filter: AttemptHistoryFilter) {
+	return useInfiniteQuery({
+		queryKey: queryKeys.attemptHistoryPage(filter.examId, filter.mode),
+		queryFn: ({ pageParam }) => fetchAttemptHistory(filter, pageParam),
+		initialPageParam: 1,
+		getNextPageParam: (last) => last.nextPage ?? undefined,
+	})
 }
 
 export function useAttempt(id: number) {
@@ -45,6 +63,7 @@ export function useSubmitAttempt(id: number) {
 		onSuccess: () => {
 			queryClient.removeQueries({ queryKey: queryKeys.attempt(id) })
 			void queryClient.invalidateQueries({ queryKey: queryKeys.attemptsInProgress })
+			void queryClient.invalidateQueries({ queryKey: queryKeys.attemptHistory })
 		},
 	})
 }
