@@ -14,9 +14,10 @@ Milestone làm tuần tự. Mỗi task vừa một phiên Claude Code (thường
 | M10 — Tài khoản (thông tin, đổi / quên mật khẩu, xoá tài khoản) | Xong |
 | M11 — Quản lý dữ liệu (đổi tên / ẩn đề, xoá import lỗi, tạm dừng Luyện tập) | Xong |
 | M9 — Xem lại bài cũ (lịch sử làm bài, xem đề đã publish) | Xong |
+| M12 — Code đọc như viết tay | Đang làm |
 
 - **Hoãn, chờ API key:** chạy thật M2-05 (PDF thật) và M5-04 (chấm Writing thật), M2-06 eval, ảnh chụp README. Quyết "trường AI không chắc" (US-12 AC3) làm cùng M2-05.
-- **Tiếp theo:** chờ người dùng chọn phần sau MVP: Writing Task 1, Listening, Speaking (mục cuối file).
+- **Tiếp theo:** M12, sau đó Listening (người dùng chọn 2026-12-08).
 - Kiểm tra lần cuối: 760 test backend, 291 test frontend, `scripts/check.sh` xanh. Chi tiết từng task ở `PROGRESS.md`.
 
 ---
@@ -162,6 +163,20 @@ Ba milestone dưới đây làm theo thứ tự người dùng chọn (2026-10-2
 - [x] **M9-02** Frontend: S-32 Lịch sử làm bài, bộ lọc trên URL, Xem thêm, link trong menu (US-34).
 - [x] **M9-03** Frontend: S-20 **Xem đề** (S-12 chỉ đọc + Tạo phiên bản mới) và **Xem các lần làm** (US-23).
 
+## M12 — Code đọc như viết tay
+
+Mục tiêu: code đọc như của một Laravel developer giỏi viết tay, không đổi hành vi và không hạ hàng rào chất lượng. Nguồn: báo cáo rà soát ngày 2026-12-08 (tóm tắt trong `PROGRESS.md`). Quy ước: `docs/CONVENTIONS.md` §7.1. Mọi task là refactor; test hiện có là lưới an toàn.
+
+- [x] **M12-01** Quy ước: CONVENTIONS §7.1 (comment, docblock, trình bày), §6 (tên test), §9 (git theo thực tế), dòng controller invokable; `CLAUDE.md`, `backend/CLAUDE.md`, `frontend/CLAUDE.md`; README mục "How this was built".
+- [ ] **M12-02** Backend `src`: bỏ mã SPEC/US/AC/S-xx/§ khỏi comment, xoá docblock chỉ tả UI / HTTP status, viết lại comment nén hoặc bị chép giữa hai domain; giữ phần "vì sao".
+  Xong khi: `grep -rnE '\bSPEC\b|\bUS-[0-9]+|\bAC[0-9]+\b|\bS-[0-9]{2}\b|§' backend/src` rỗng; ADR chỉ còn ở nơi quyết định được thực thi.
+- [ ] **M12-03** Backend `tests` và `database`: bỏ comment `// SPEC …` / `// ADR …` đầu file và comment AC inline.
+- [ ] **M12-04** Frontend `src`: bỏ SPEC/AC trong JSDoc, comment và hậu tố `(ACn)` trong tên test.
+- [ ] **M12-05** Guard: `scripts/check.sh` báo đỏ khi có mã truy vết trong code; ESLint `no-restricted-syntax` chặn mã AC trong tên test (ESLint core, không package mới).
+- [ ] **M12-06** Trình bày: ngắt các dòng > 120 ký tự trong `backend/src`; siết `pint.json` (`phpdoc_line_span`, `method_argument_space: ensure_fully_multiline`, người dùng đã đồng ý 2026-12-08); `check.sh` kiểm độ dài dòng.
+- [ ] **M12-07** Bất biến "attempt đã chấm có điểm" kiểm một lần ở model / VO; bỏ các `?? throw new LogicException` lặp trong Resource + unit test.
+- [ ] **M12-08** Dọn `@throws` / `@param` thừa theo §7.1 (làm tay, không Rector).
+
 ## Sau MVP (chưa chia task)
 
-Writing Task 1 (crop ảnh biểu đồ từ PDF), Listening (upload audio từng Part), Speaking.
+Listening (upload audio từng Part) — làm sau M12. Writing Task 1 (crop ảnh biểu đồ từ PDF), Speaking.

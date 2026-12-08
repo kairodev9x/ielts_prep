@@ -25,9 +25,9 @@ Người dùng đã cho phép: **làm lần lượt các task theo `PLAN.md`, kh
 1. Đọc `PROGRESS.md`, lấy task tiếp theo (một task một lần).
 2. Code + test cùng lúc. Không có test thì task chưa xong.
 3. Chạy `scripts/check.sh` (cùng các bước với CI `.github/workflows/ci.yml`). Phải xanh.
-4. Cập nhật `PROGRESS.md`: đã xong gì, vướng gì, task tiếp theo, quyết định kỹ thuật mới. Tick checkbox trong `PLAN.md`.
-5. Quyết định kiến trúc mới → viết ADR trong `docs/adr/` và nêu rõ khi báo cáo; quyết định lệch ADR đã chấp nhận → dừng lại hỏi.
-6. Task xong và xanh → commit một dòng ngắn, tiếng Anh, Conventional Commits (`feat:`, `fix:`, `refactor:`, `test:`, `docs:`, `chore:`). Không push khi chưa được yêu cầu.
+4. Quyết định kiến trúc mới → viết ADR trong `docs/adr/` và nêu rõ khi báo cáo; quyết định lệch ADR đã chấp nhận → dừng lại hỏi.
+5. Task xong và xanh → tự rà diff theo mục "Viết như người viết tay", rồi commit lên `main` theo `docs/CONVENTIONS.md` §9 (Conventional Commits tiếng Anh, subject ngắn, body khi cần) và push.
+6. Cập nhật `PROGRESS.md` (đã xong gì, vướng gì, task tiếp theo, quyết định kỹ thuật mới) và tick checkbox trong `PLAN.md`, trong commit `docs:` riêng (gộp nhiều task được).
 7. Riêng **M1-09** (review reference implementation): luôn dừng lại chờ người dùng review.
 
 ## Luật cứng (vi phạm = làm lại)
@@ -43,6 +43,15 @@ Người dùng đã cho phép: **làm lần lượt các task theo `PLAN.md`, kh
 - **Không commit** `.env`, khoá API, hay file PDF đề có bản quyền (fixtures thật để trong `backend/tests/Fixtures/private/`, đã gitignore).
 - Không thêm package mới mà chưa hỏi.
 - Không tắt / hạ level / thêm baseline cho Deptrac, Larastan, ESLint để cho qua. Sửa code.
+
+## Viết như người viết tay
+
+Repo là portfolio: code phải đọc như của một Laravel developer giỏi viết tay. Chi tiết ở `docs/CONVENTIONS.md` §7.1.
+
+- Không mã SPEC/US/AC/S-xx/mã task/§ trong code, comment hay tên test. Truy vết nằm ở `PROGRESS.md` và commit.
+- Không docblock kể lại tên class/method; backend không tả UI hay HTTP status.
+- Ngắt dòng dài; không nén logic vào một dòng để controller "trông mỏng".
+- Trước khi commit, tự rà diff: xoá comment kể lại code; comment còn lại phải trả lời "vì sao"; không có hai comment giống nhau ở hai file.
 
 ## Cấu trúc repo
 

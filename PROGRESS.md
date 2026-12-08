@@ -4,12 +4,23 @@ Cập nhật cuối mỗi phiên. Mới nhất ở trên.
 
 ## Trạng thái hiện tại
 
-- **Milestone:** M10 (tài khoản), M11 (quản lý dữ liệu), M9 (xem lại bài cũ) xong; M8, M7, MVP M0–M6 xong
-- **Task tiếp theo:** chờ người dùng chọn phần tiếp theo (Writing Task 1, Listening, Speaking). Vẫn chờ API key: chạy thật M2-05, M5-04 (quyết "trường AI không chắc" US-12 AC3 cùng lúc), M2-06 eval, ảnh chụp README
+- **Milestone:** M12 (code đọc như viết tay) đang làm; M0–M11 xong
+- **Task tiếp theo:** M12-02. Sau M12: Listening (người dùng chọn 2026-12-08). Vẫn chờ API key: chạy thật M2-05, M5-04 (quyết "trường AI không chắc" US-12 AC3 cùng lúc), M2-06 eval, ảnh chụp README
 - **Hoãn (người dùng quyết 2026-10-22):** chạy tay PDF thật của M2-05, chạy thử chấm Writing thật của M5-04, và M2-06 eval — chưa có API key (gói Claude không dùng được cho API); làm sau khi có key. Mock là extractor mặc định.
-- **Đang vướng:** —
+- **Đang vướng:** máy Windows hiện tại chưa có toolchain (PHP 7.4 thay vì 8.3, Node 20 thay vì 24, không có qpdf, Docker Desktop đang dừng, chưa `composer install` / `npm ci`) → chưa chạy được `scripts/check.sh`. Các task M12 có đổi code chờ môi trường.
 
 ## Nhật ký
+
+### 2026-12-08 (phiên 15 — M12-01)
+- Người dùng giao toàn quyền điều phối dự án, review, commit và push; chỉ hỏi khi cần quyết định.
+- Rà soát "code trông như AI viết" (agent nghiên cứu đối chiếu laravel/framework v8, laravel/pulse v1, spatie/laravel-data 2, monica, cashier, laravel.io, guideline Spatie). Kết luận: kiến trúc Beyond CRUD không phải dấu hiệu AI; dấu hiệu là mã SPEC/ADR/AC rải trong code và tên test (176/354 file `backend/src`), docblock tả UI / HTTP status, giọng comment nén đồng đều, comment chép giữa domain, 119 dòng > 120 ký tự, `?? throw new LogicException` lặp trong Resource, và nhịp commit.
+- **Người dùng quyết:**
+  - Minh bạch việc dùng AI: giữ trailer, README thêm mục "How this was built", không viết lại lịch sử.
+  - Hai chỗ CONVENTIONS lệch code → sửa tài liệu theo code: controller invokable cho mỗi use case; commit thẳng `main`, scope tuỳ chọn.
+  - Đồng ý siết `pint.json` (M12-06).
+  - Sau M12 làm Listening.
+- **Mình quyết (điều phối):** giữ DTO cho Action 2 ID (reference implementation M1, `CONVENTIONS` §1); không thêm Rector; PLAN/PROGRESS cập nhật trong commit `docs:` riêng.
+- Xong M12-01: CONVENTIONS §7.1 mới, §6, §9, dòng controller; `CLAUDE.md` thêm mục "Viết như người viết tay" và quy trình commit + push; `backend/CLAUDE.md`, `frontend/CLAUDE.md`; README; PLAN thêm M12.
 
 ### 2026-10-29 (phiên 14 — M10, M11, M9)
 - Rà soát tính năng: thiếu lịch sử làm bài Reading, quản lý tài khoản, quên mật khẩu, xem đề đã publish từ thư viện (nút "Tạo phiên bản mới" chỉ thấy ngay sau khi publish), đổi tên / ẩn đề, xoá import lỗi, tạm dừng bài Luyện tập.
@@ -392,6 +403,8 @@ Cập nhật cuối mỗi phiên. Mới nhất ở trên.
 - Còn mở: cách làm CSS frontend (trước M0-07); nguồn bảng quy đổi band (M3-05); công cụ cắt trang PDF (M2-02).
 
 ## Ghi chú (việc thấy cần làm nhưng ngoài phạm vi task)
+
+- **[M12-01]** Chưa làm, chờ khi có lý do: (1) Action 2 ID nhận tham số trực tiếp thay vì DTO — hiện `ArchiveExam`, `RestoreExam`, `RunExtraction` nhận ID còn 10 Action khác nhận DTO 2 trường, không nhất quán; (2) chuỗi email đặt lại mật khẩu sang `lang/vi.json` (trùng câu hỏi mở về bản địa hoá ở ARCHITECTURE §13).
 
 - **[M8-09] Nhỏ:**
   - ARCHITECTURE liệt kê event `ListeningAudioAttached` (thuộc Listening, chưa làm).

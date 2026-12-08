@@ -94,6 +94,7 @@ Cookie session của Sanctum, không token. `shared/api/client.ts` lo hết:
 - Logic thuần → unit test cạnh file (`validation.test.ts`, `redirect.test.ts`).
 - Component UI dùng chung → test hành vi và a11y (`TextField.test.tsx`).
 - Luồng người dùng → test tích hợp với `renderApp(path)` + `mockFetch({...})`, đi theo AC trong SPEC (`authFlow.test.tsx`). Truy vấn bằng role/label như người dùng, không bằng class.
+- Tên test là câu hành vi, không mã SPEC/AC: `it('registers and opens the home page')`, không `… (AC1)`. JSDoc chỉ khi thêm thông tin ngoài type, một dòng khi được; không `SPEC US-xx` trong comment (`docs/CONVENTIONS.md` §7.1).
 
 ## Những lỗi hay mắc — đừng làm
 

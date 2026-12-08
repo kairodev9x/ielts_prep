@@ -84,6 +84,11 @@ Ví dụ "người học publish một phiên bản đề":
 | Sửa `deptrac.php` / `phpstan.neon` / `pint.json` để hết lỗi | Sửa code; nếu rule sai thì hỏi + ADR |
 | `@phpstan-ignore`, baseline, ép kiểu `(string)` chỉ để PHPStan im | Sửa nguyên nhân (type thật, DTO, validate) |
 | Gọi Claude API thật trong test | Mock adapter hoặc `Http::fake()` |
+| `/** "Đổi tên" in the library (SPEC US-21): 204, … */` trên controller | Không docblock; status đọc được trong code |
+| `// SPEC US-30 AC3: …`, `(ADR-0007)` cuối câu, `// ADR-0007, SPEC US-30.` đầu file test | Chỉ giữ phần "vì sao"; ADR chỉ khi code trông như sai nếu không biết quyết định |
+| `$attempt->raw_score ?? throw new LogicException(...)` lặp trong nhiều Resource | Bất biến kiểm một lần ở model / VO |
+| Một dòng 150+ ký tự với 3 lời gọi lồng nhau | Biến trung gian; mỗi tham số / mỗi lời gọi một dòng |
+| Chép nguyên một comment sang Action của domain khác | Viết lại theo ngữ cảnh, hoặc bỏ |
 
 ## Laravel 13 — kết quả kiểm chứng
 

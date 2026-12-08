@@ -182,6 +182,10 @@ All decisions are recorded as ADRs in [`docs/adr`](docs/adr) (Vietnamese). The o
 | [0020](docs/adr/0020-account-deletion.md) | Deleting an account: the App runs each domain's own erase action in one transaction; files go after commit |
 | [0021](docs/adr/0021-archive-exams-instead-of-deleting.md) | Exams are archived, never deleted one by one, so attempts and statistics keep pointing at them |
 
+## How this was built
+
+I build this project with Claude Code as a pair programmer, and the commit trailers say so. My part is the product and the engineering judgement: the spec and acceptance criteria, the architecture and every ADR, the conventions the code must follow, the quality gates (Deptrac, Larastan at max level, strict ESLint, CI), and reviewing each change before it lands. `CLAUDE.md` files and `.claude/hooks` are the guardrails that keep the AI inside those rules.
+
 ## Repository map
 
 ```
