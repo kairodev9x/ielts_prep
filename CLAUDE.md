@@ -1,4 +1,8 @@
-# CLAUDE.md — IELTS Prep
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
+## IELTS Prep
 
 App ôn thi IELTS có AI. Điểm khác biệt: **import đề từ PDF** thành đề làm trên web, và dùng lịch sử làm bài để **cá nhân hoá** luyện tập. Side project cá nhân, đồng thời là portfolio — chất lượng code quan trọng ngang tính năng.
 
@@ -20,7 +24,7 @@ Người dùng đã cho phép: **làm lần lượt các task theo `PLAN.md`, kh
 
 1. Đọc `PROGRESS.md`, lấy task tiếp theo (một task một lần).
 2. Code + test cùng lúc. Không có test thì task chưa xong.
-3. Chạy kiểm tra (`scripts/check.sh` khi đã có từ M0-04; trước đó chạy từng lệnh ở mục Lệnh). Phải xanh.
+3. Chạy `scripts/check.sh` (cùng các bước với CI `.github/workflows/ci.yml`). Phải xanh.
 4. Cập nhật `PROGRESS.md`: đã xong gì, vướng gì, task tiếp theo, quyết định kỹ thuật mới. Tick checkbox trong `PLAN.md`.
 5. Quyết định kiến trúc mới → viết ADR trong `docs/adr/` và nêu rõ khi báo cáo; quyết định lệch ADR đã chấp nhận → dừng lại hỏi.
 6. Task xong và xanh → commit một dòng ngắn, tiếng Anh, Conventional Commits (`feat:`, `fix:`, `refactor:`, `test:`, `docs:`, `chore:`). Không push khi chưa được yêu cầu.
@@ -52,9 +56,30 @@ scripts/   check.sh (chạy mọi kiểm tra)
 docker-compose.yml  MySQL 8.0 (port 3307)
 ```
 
+## Bức tranh tổng thể
+
+Modular monolith (ADR-0001). Backend chia ba lớp: `src/Domain` (nghiệp vụ) ← `src/Support` (adapter: AI, qpdf) ← `src/App` (HTTP, provider, ghép domain với adapter). Domain không bao giờ import `App` hay `Support`; Deptrac (`backend/deptrac.php`) ép điều này.
+
+Năm domain + `Shared`:
+
+```
+PDF ──▶ Import ──CreatesExamDraft──▶ Exam (Draft) ──review/sửa──▶ Exam (Published)
+                                                                   │
+                                          PublishedExamReader ◀────┘
+                                                   │
+Learner ──làm bài──▶ Practice ──AttemptScored──▶ LearnerProfile
+Learner ──nộp bài──▶ Assessment ──EssayGraded──▶ LearnerProfile
+```
+
+- Gọi chéo domain = interface trong `Contracts/` của domain chủ, Action implement nó, binding trong `src/App/Providers/<Domain>ServiceProvider`. Báo kết quả = event (`ShouldDispatchAfterCommit`, chỉ mang ID). LearnerProfile chỉ nghe event, không ai gọi vào để ghi.
+- Vòng đời (`ImportJob`, `ExamVersion`, `WritingSubmission`, `Attempt`) là state machine tự viết (`Shared\States`, ADR-0015), không so sánh chuỗi status.
+- Import PDF và chấm Writing chạy trên queue `database` (queue `ai`); job chỉ mang ID. Không có API key → adapter Mock là binding mặc định (và luôn là binding trong `testing`).
+- Response API là Data object (spatie/laravel-data); type TS của SPA sinh từ đó vào `frontend/src/types/api/generated.ts` (ADR-0016). Đổi Resource/Data → chạy `php artisan typescript:transform` và commit file sinh ra; `check.sh` và CI đỏ nếu file lệch.
+- Xoá tài khoản do `App\Actions\Account\DeleteAccount` điều phối, gọi `Erase…Of` của từng domain (ADR-0020). Bảng mới có `learner_id` phải được xoá ở đó — có test đọc schema để bắt.
+
 ## Yêu cầu môi trường
 
-PHP 8.3+ (kèm extension Laravel cần), Composer 2, Node ≥ 20 LTS, Docker, `qpdf` (cắt trang PDF khi import, `sudo apt install qpdf`). Thiếu → dừng và báo người dùng, không tự cài bằng sudo.
+PHP 8.3+ (kèm extension Laravel cần), Composer 2, Node 24 (theo `frontend/.nvmrc`), Docker, `qpdf` (cắt trang PDF khi import, `sudo apt install qpdf`). Thiếu → dừng và báo người dùng, không tự cài bằng sudo.
 
 ## Hook đang bật (`.claude/settings.json`)
 
@@ -64,7 +89,7 @@ PHP 8.3+ (kèm extension Laravel cần), Composer 2, Node ≥ 20 LTS, Docker, `q
 
 ## Lệnh
 
-Cập nhật mục này khi scaffold xong (task M0).
+Test backend chạy trên MySQL `ielts_prep_test` của Docker (cấu hình trong `backend/phpunit.xml`, không cần `.env`) → phải `docker compose up -d` trước.
 
 ```bash
 docker compose up -d                 # MySQL 8.0 tại 127.0.0.1:3307
@@ -73,12 +98,18 @@ cd backend && php artisan queue:work --queue=ai,default  # worker cho import PDF
 cd backend && php artisan schedule:work                  # tự nộp attempt hết giờ
 cd frontend && nvm use && npm run dev  # SPA tại :5173 (proxy /api, /sanctum sang :8000); Node 24 theo .nvmrc
 
-scripts/check.sh                     # mọi kiểm tra bên dưới (tạo ở M0-04)
+scripts/check.sh                     # mọi kiểm tra bên dưới + API types + vite build (giống CI)
 
 # Kiểm tra backend
 cd backend && vendor/bin/pint --test && vendor/bin/deptrac analyse && vendor/bin/phpstan analyse --memory-limit=1G && php artisan test
 # Kiểm tra frontend
 cd frontend && nvm use && npm run format:check && npm run lint && npm run typecheck && npm run test
+
+# Chạy một test
+cd backend && php artisan test --filter=PublishExamVersion       # theo tên class / method
+cd backend && php artisan test --testsuite=Domain                # Domain | App | Support
+cd frontend && npx vitest run src/features/account               # theo đường dẫn file / thư mục
+cd frontend && npx vitest run -t "tên test"                      # theo tên test
 ```
 
 ## Ngôn ngữ
