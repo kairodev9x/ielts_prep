@@ -4,8 +4,8 @@ Cập nhật cuối mỗi phiên. Mới nhất ở trên.
 
 ## Trạng thái hiện tại
 
-- **Milestone:** M12 (code đọc như viết tay) đang làm; M0–M11 xong
-- **Task tiếp theo:** M12-02. Sau M12: Listening (người dùng chọn 2026-12-08). Vẫn chờ API key: chạy thật M2-05, M5-04 (quyết "trường AI không chắc" US-12 AC3 cùng lúc), M2-06 eval, ảnh chụp README
+- **Milestone:** M0–M11 và M12-01 xong. **Repo đóng băng** (tag `laravel-final`): backend được viết lại bằng Go ở repo mới, PostgreSQL, giữ frontend React và hợp đồng API (người dùng quyết 2026-12-08).
+- **Task tiếp theo:** không còn task ở repo này; xem PLAN của repo Go. Vẫn chờ API key: chạy thật M2-05, M5-04 (quyết "trường AI không chắc" US-12 AC3 cùng lúc), M2-06 eval, ảnh chụp README
 - **Hoãn (người dùng quyết 2026-10-22):** chạy tay PDF thật của M2-05, chạy thử chấm Writing thật của M5-04, và M2-06 eval — chưa có API key (gói Claude không dùng được cho API); làm sau khi có key. Mock là extractor mặc định.
 - **Đang vướng:** máy Windows hiện tại chưa có toolchain (PHP 7.4 thay vì 8.3, Node 20 thay vì 24, không có qpdf, Docker Desktop đang dừng, chưa `composer install` / `npm ci`) → chưa chạy được `scripts/check.sh`. Các task M12 có đổi code chờ môi trường.
 
@@ -20,6 +20,7 @@ Cập nhật cuối mỗi phiên. Mới nhất ở trên.
   - Đồng ý siết `pint.json` (M12-06).
   - Sau M12 làm Listening.
 - **Mình quyết (điều phối):** giữ DTO cho Action 2 ID (reference implementation M1, `CONVENTIONS` §1); không thêm Rector; PLAN/PROGRESS cập nhật trong commit `docs:` riêng.
+- **Chuyển hướng (người dùng quyết, cùng ngày):** người dùng chuyển nghề sang Go; viết lại backend bằng Go thuần (không Laravel Go, bản beta 0.1 mới ra 2026-12-02), ở **repo mới**, **PostgreSQL**, Claude viết toàn bộ code. Giữ frontend React và hợp đồng 38 endpoint. Huỷ M12-02 → M12-08 ở repo này; M12-04 làm ở repo Go.
 - Xong M12-01: CONVENTIONS §7.1 mới, §6, §9, dòng controller; `CLAUDE.md` thêm mục "Viết như người viết tay" và quy trình commit + push; `backend/CLAUDE.md`, `frontend/CLAUDE.md`; README; PLAN thêm M12.
 
 ### 2026-10-29 (phiên 14 — M10, M11, M9)

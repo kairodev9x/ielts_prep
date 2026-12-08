@@ -14,10 +14,10 @@ Milestone làm tuần tự. Mỗi task vừa một phiên Claude Code (thường
 | M10 — Tài khoản (thông tin, đổi / quên mật khẩu, xoá tài khoản) | Xong |
 | M11 — Quản lý dữ liệu (đổi tên / ẩn đề, xoá import lỗi, tạm dừng Luyện tập) | Xong |
 | M9 — Xem lại bài cũ (lịch sử làm bài, xem đề đã publish) | Xong |
-| M12 — Code đọc như viết tay | Đang làm |
+| M12 — Code đọc như viết tay | Dừng sau M12-01 (chuyển sang Go) |
 
+- **2026-12-08: người dùng quyết viết lại backend bằng Go ở repo mới (PostgreSQL), giữ frontend React và hợp đồng API.** Repo này đóng băng làm bản tham chiếu, tag `laravel-final`. Mọi task còn mở bên dưới không làm ở repo này nữa; phần còn giá trị (chạy AI thật, eval, dọn frontend, Listening) chuyển sang PLAN của repo Go.
 - **Hoãn, chờ API key:** chạy thật M2-05 (PDF thật) và M5-04 (chấm Writing thật), M2-06 eval, ảnh chụp README. Quyết "trường AI không chắc" (US-12 AC3) làm cùng M2-05.
-- **Tiếp theo:** M12, sau đó Listening (người dùng chọn 2026-12-08).
 - Kiểm tra lần cuối: 760 test backend, 291 test frontend, `scripts/check.sh` xanh. Chi tiết từng task ở `PROGRESS.md`.
 
 ---
@@ -164,6 +164,8 @@ Ba milestone dưới đây làm theo thứ tự người dùng chọn (2026-10-2
 - [x] **M9-03** Frontend: S-20 **Xem đề** (S-12 chỉ đọc + Tạo phiên bản mới) và **Xem các lần làm** (US-23).
 
 ## M12 — Code đọc như viết tay
+
+> **Dừng sau M12-01** (2026-12-08): backend chuyển sang Go ở repo mới. M12-04 (dọn frontend) làm ở repo Go, vì frontend được mang sang; các task dọn backend PHP huỷ.
 
 Mục tiêu: code đọc như của một Laravel developer giỏi viết tay, không đổi hành vi và không hạ hàng rào chất lượng. Nguồn: báo cáo rà soát ngày 2026-12-08 (tóm tắt trong `PROGRESS.md`). Quy ước: `docs/CONVENTIONS.md` §7.1. Mọi task là refactor; test hiện có là lưới an toàn.
 
